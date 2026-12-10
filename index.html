@@ -3117,7 +3117,7 @@ function renderFriendList(list){
   if(onlineListData && onlineListData.length) setTimeout(()=>renderOnlineUsers(onlineListData), 50);
   let box = el('friendListBox'); if(!box) return;
   if(!list.length){ box.innerHTML = '<div style="color:#94a3b8;font-size:13px">Belum ada temen. Cari di atas / pencet + di orang online.</div>'; return; }
-  box.innerHTML = list.map(u=>`<div style="display:flex;align-items:center;gap:8px;background:#1e293b;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px">${avatarHTML(u.avatar,32)}<div style="flex:1;text-align:left"><b>${esc(u.display_name)}</b><br><span style="font-size:11px;color:#a7f3d0">@${esc(u.id)} ${(onlineListData||[]).some(o=>String(o.id||'').toLowerCase()===String(u.id||'').toLowerCase()) ? 'Online' : u.status}</span></div><button class="btn btn-gold" style="width:auto;padding:8px 10px;font-size:12px" onclick="openPrivateChat('${esc(u.id)}','${esc(u.display_name)}')">💬 CHAT</button><button class="btn btn-dark" style="width:auto;padding:8px 10px;font-size:12px" onclick="if(confirm('Hapus ${esc(u.display_name)} dari temen?')) socket.emit('removeFriend',{myId:myUserId(),friendId:'${esc(u.id)}'})">🗑️</button></div>`).join('');
+  box.innerHTML = list.map(u=>`<div style="display:flex;align-items:center;gap:8px;background:#1e293b;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px">${avatarHTML(u.avatar,32)}<div style="flex:1;text-align:left"><b>${esc(u.display_name)}</b>${u.bolang_title ? `<div style="font-size:10px;background:#f59e0b;color:#000;font-weight:900;padding:2px 8px;border-radius:999px;display:inline-block;margin-top:2px">🏆 ${esc(u.bolang_title)}</div>` : ''}<br><span style="font-size:11px;color:#a7f3d0">@${esc(u.id)} ${(onlineListData||[]).some(o=>String(o.id||'').toLowerCase()===String(u.id||'').toLowerCase()) ? 'Online' : u.status}</span></div><button class="btn btn-gold" style="width:auto;padding:8px 10px;font-size:12px" onclick="openPrivateChat('${esc(u.id)}','${esc(u.display_name)}')">💬 CHAT</button><button class="btn btn-dark" style="width:auto;padding:8px 10px;font-size:12px" onclick="if(confirm('Hapus ${esc(u.display_name)} dari temen?')) socket.emit('removeFriend',{myId:myUserId(),friendId:'${esc(u.id)}'})">🗑️</button></div>`).join('');
 }
 function inviteFriend(toId){
   if(!myCode){ toast('Bikin meja dulu baru bisa undang!'); return; }
@@ -4032,10 +4032,7 @@ function bolangRenderTitleList(){
   let all = bolangAllTitles();
   let html = all.map(t=>bolangTitleRow(t)).join('');
   let lm = document.getElementById('bolangTitleList'); if(lm) lm.innerHTML = html;
-  let pt = document.getElementById('profileBolangTitle'); if(pt) pt.innerText = '🏆 ' + (bolangActiveTitle || '???');
-  // FIX: hitung cuma title yang bisa dipilih, SANG PETUALANG gak dihitung
-  let selectableUnlocked = (bolangTitles || []).filter(t => t !== 'SANG PETUALANG').length;
-  let pc = document.getElementById('profileBolangTitleCount'); if(pc) pc.innerText = selectableUnlocked + ' / ' + all.length + ' kebuka';
+  // MINOR FIX: profileBolangTitle + profileBolangTitleCount udah dihapus HTML-nya, jadi barisnya dihapus juga biar gak kode mati
 }
 function bolangSetActiveTitle(t){
   if(t === 'SANG PETUALANG'){ toast('🏆 SANG PETUALANG itu title otomatis abis Desa, gak usah dipilih!'); return; }
@@ -4320,11 +4317,20 @@ function bolangSaveNow(){
     try{
       let _tok = '';
       try{ _tok = sessionStorage.getItem('mahjong_auth_token') || ''; }catch(e){}
-      await fetch('/api/bolang-save', {
+      let _res = await fetch('/api/bolang-save', {
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body: JSON.stringify({ id: uid, coins: bolangCoins, story_done: bolangStoryDone, has_entered: bolangHasEntered, level: bolangLevel, floor: bolangFloor, titles: bolangTitles, active_title: bolangActiveTitle, authToken: _tok })
       });
+      // MINOR FIX: kalo server nolak karena loncat level, kasih tau user + balik ke data server, biar gak ngira ke-save padahal ditolak
+      // PENTING: di server.txt baris 373, field-nya namanya 'err', bukan 'error', jadi dicek 2-2nya biar gak kelewat
+      try{
+        let _j = await _res.json();
+        if(_j && (_j.err === 'LEVEL_LONCAT' || _j.error === 'LEVEL_LONCAT')){
+          toast('⛔ Level loncat ditolak server! Level lu tetep ' + _j.oldLevel + ', gak bisa langsung ke ' + _j.tryLevel);
+          setTimeout(()=>{ try{ bolangLoadFromDB(); }catch(e){} }, 800);
+        }
+      }catch(e){}
     }catch(e){ console.log('BOLANG SAVE NOW GAGAL:', e); }
     bolangSaving = false;
   })();
