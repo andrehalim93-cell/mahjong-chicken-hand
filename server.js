@@ -229,7 +229,8 @@ function bolangMapTitle_6D(t){
     'MACAO CHAMPION':'NAGA PUTIH MACAO',
     'BANDAR MACAO':'NAGA PUTIH MACAO',
     'CHINA CHAMPION':'KAISAR NAGA',
-    'RAJA MAHJONG':'RAJA MAHJONG'
+    'RAJA MAHJONG':'RAJA MAHJONG',
+    'KING OF MAHJONG':'RAJA MAHJONG',
   };
   return m[t] || t;
 }
