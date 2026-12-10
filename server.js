@@ -393,6 +393,8 @@ if(lv > oldLevel + 1){
       return res.json({ok:true, data: r2.data, warn:'BOLANG_COLUMNS_MISSING'});
     }
     if(error) throw error;
+    // FIX REALTIME LEADERBOARD: kasih tau semua HP yang lagi online kalo ada yang baru dapet / ganti title, biar leaderboard-nya bisa auto-refresh tanpa pencet refresh
+    try{ io.emit('leaderboardUpdated', { id: id, bolang_title: at2 }); }catch(e){}
     return res.json({ok:true, data: data});
   }catch(e){ console.log('BOLANG-SAVE EX:', e); return res.json({ok:false, error:'Server error'}); }
 });
