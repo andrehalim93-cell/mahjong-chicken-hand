@@ -44,7 +44,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const onlineUsers = new Map(); // userId(lowercase) -> { socketId, id, display_name, avatar, roomCode }
 function normId(v){ return String(v||'').trim().toLowerCase(); }
 function getOnlineList(){
-  return [...onlineUsers.values()].map(u=>({ id:u.id, display_name:u.display_name, avatar:u.avatar||'🧑', roomCode:u.roomCode||'', status: u.roomCode ? 'Di Meja' : 'Online' }));
+  return [...onlineUsers.values()].map(u=>({ id:u.id, display_name:u.display_name, avatar:u.avatar||'🧑', roomCode:u.roomCode||'', bolang_title:u.bolang_title||'', status: u.roomCode ? 'Di Meja' : 'Online' }));
 }
 function broadcastOnline(){ io.emit('onlineUsersUpdated', getOnlineList()); }
 function getSocketByUserId(uid){
@@ -53,7 +53,13 @@ function getSocketByUserId(uid){
 }
 async function getUserPublicById(uid){
   let { data } = await supabase.from('users').select('id, display_name, avatar, hu').eq('id', normId(uid)).maybeSingle();
-  return data || null;
+  if(!data) return null;
+  // FIX: tempelin title
+  try{
+    let { data: bp } = await supabase.from('bolang_progress').select('active_title').eq('user_id', normId(uid)).maybeSingle();
+    data.bolang_title = bp?.active_title || '';
+  }catch(e){ data.bolang_title = ''; }
+  return data;
 }
 async function getFriendsFor(uid){
   uid = normId(uid);
@@ -63,7 +69,7 @@ async function getFriendsFor(uid){
     let otherId = r.from_id===uid ? r.to_id : r.from_id;
     let p = await getUserPublicById(otherId);
     let on = onlineUsers.get(otherId);
-    out.push({ id: otherId, display_name: p?.display_name||otherId, avatar: p?.avatar||'🧑', hu: p?.hu||0, status: on ? (on.roomCode ? 'Di Meja' : 'Online') : 'Offline', roomCode: on?.roomCode||'' });
+    out.push({ id: otherId, display_name: p?.display_name||otherId, avatar: p?.avatar||'🧑', hu: p?.hu||0, status: on ? (on.roomCode ? 'Di Meja' : 'Online') : 'Offline', roomCode: on?.roomCode||'' , bolang_title: p?.bolang_title || '' });
   }
   return out;
 }
@@ -407,7 +413,14 @@ app.get('/api/leaderboard', async (req,res)=>{
   try{
     let { data, error } = await supabase.from('users').select('id, display_name, avatar, hu').order('hu', { ascending:false }).limit(100);
     if(error) throw error;
-    let users = (data||[]).map(u=>({ id:u.id, display_name:u.display_name, avatar:u.avatar||'🧑', hu:u.hu||0 }));
+    // FIX: ambil title dari bolang_progress, biar leaderboard bisa nampilin title
+    let ids = (data||[]).map(u=>u.id);
+    let titleMap = {};
+    if(ids.length){
+      let { data: bp } = await supabase.from('bolang_progress').select('user_id, active_title').in('user_id', ids);
+      (bp||[]).forEach(r=>{ if(r.active_title) titleMap[r.user_id] = r.active_title; });
+    }
+    let users = (data||[]).map(u=>({ id:u.id, display_name:u.display_name, avatar:u.avatar||'🧑', hu:u.hu||0, bolang_title: titleMap[u.id] || '' }));
     res.json({ ok:true, users });
   }catch(e){ console.log('LEADERBOARD EX:', e); res.json({ ok:false, users:[] }); }
 });
