@@ -540,15 +540,25 @@ function addLog(room, msg){ emitToRoom(room, 'gameLog', { msg }); }
 
 // FIX BUG 4: jangan kirim hand asli, cuma handCount
 function publicPlayers(room){
-  return room.players.map(p=>({
-    name:p.name, isBot:p.isBot, level:p.level||'',
-    botLevel: p.level||'easy',
-    hostId: room.players.find(x=>x.isHost)?.id,
-    id:p.id, isHost:p.isHost,
-    handCount:p.hand.length,
-    avatar:p.avatar||'🧑',
-    melds:p.melds, discards:p.discards, flowers:p.flowers
-  }));
+  return room.players.map(p=>{
+    // FIX: ambil title dari onlineUsers pake userId pemainnya (yang ada di room.players, bukan di publicPlayers)
+    let uid = (p.userId || '').toString().toLowerCase();
+    let title = '';
+    if(uid && onlineUsers.get(uid)) title = onlineUsers.get(uid).bolang_title || '';
+    // Fallback: kalo pemainnya nyimpen title langsung di object-nya (abis join), pake itu
+    if(!title && p.bolang_title) title = p.bolang_title;
+    return {
+      name:p.name, isBot:p.isBot, level:p.level||'',
+      botLevel: p.level||'easy',
+      hostId: room.players.find(x=>x.isHost)?.id,
+      id:p.id, isHost:p.isHost,
+      handCount:p.hand.length,
+      avatar:p.avatar||'🧑',
+      melds:p.melds, discards:p.discards, flowers:p.flowers,
+      bolang_title: title,
+      userId: p.userId || ''
+    };
+  });
 }
 function clearTurnTimer(room){ if(room.turnTimer){ clearTimeout(room.turnTimer); room.turnTimer=null; } }
 // ===== MODE PRO TAHAP 3: hukuman HU palsu, potong 3 detik giliran SEKARANG =====
@@ -1274,7 +1284,7 @@ io.on('connection', (socket)=>{
     mode: mode==='tanding' ? 'tanding' : (mode==='pro' ? 'pro' : 'latihan'),
     hostName: (name||'Player').trim()
   };
-    let host = { id:socket.id, name:(name||'Player').trim(), isBot:false, isHost:true, hand:[], melds:[], discards:[], flowers:[], level:'', avatar: avatar||'🧑', userId:_uid };
+    let host = { id:socket.id, name:(name||'Player').trim(), isBot:false, isHost:true, hand:[], melds:[], discards:[], flowers:[], level:'', avatar: avatar||'🧑', userId:_uid, bolang_title: (onlineUsers.get(_uid||'')?.bolang_title || '') };
   room.players.push(host);
     rooms[code]=room; socket.join(code);
   if(socket.myUserId){ let u = onlineUsers.get(socket.myUserId); if(u){ u.roomCode = code; onlineUsers.set(socket.myUserId, u); } socket.myRoomCode = code; broadcastOnline(); }
@@ -1308,7 +1318,7 @@ io.on('connection', (socket)=>{
       }
       socket.emit('errorMsg','Nama udah dipake! Ganti nama lain!'); return;
     }
-    let p = { id:socket.id, name:cleanName, isBot:false, isHost:false, hand:[], melds:[], discards:[], flowers:[], level:'', avatar: avatar || '🧑', userId: socket.myUserId||'' };
+    let p = { id:socket.id, name:cleanName, isBot:false, isHost:false, hand:[], melds:[], discards:[], flowers:[], level:'', avatar: avatar || '🧑', userId: socket.myUserId||'', bolang_title: (onlineUsers.get((socket.myUserId||'').toLowerCase())?.bolang_title || '') };
        room.players.push(p);
     socket.join(code);
     if(socket.myUserId){ let u = onlineUsers.get(socket.myUserId); if(u){ u.roomCode = code; onlineUsers.set(socket.myUserId, u); } socket.myRoomCode = code; broadcastOnline(); }
