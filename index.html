@@ -4006,7 +4006,7 @@ function bolangTitleRow(t){
     + imgHtml
     + '<div style="font-size:16px">' + emoji + '</div>'
     + '<div style="font-weight:900;color:' + (unlocked ? '#fde68a' : '#64748b') + ';font-size:12px;line-height:1.2;min-height:28px">' + name + '</div>'
-    + '<div style="font-size:10px;color:#94a3b8">Lewat ' + city + '</div>' + btn + '</div>';
+    + '<div style="font-size:10px;color:#94a3b8">' + city + '</div>' + btn + '</div>';
 }
 function bolangRenderTitleList(){
   let all = bolangAllTitles();
@@ -6039,7 +6039,7 @@ updateAchLabel();
 <div id="bolangTitleModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10005;align-items:center;justify-content:center;padding:16px">
   <div style="background:#0f172a;border:2px solid #f59e0b;border-radius:20px;padding:18px;max-width:420px;width:100%;text-align:center;color:#fff">
     <div style="font-size:22px;font-weight:900">🏆 PILIH TITLE</div>
-    <div style="color:#94a3b8;font-size:12px;margin:6px 0 12px">Yang kebuka bisa dipake. Yang ???, lewat kotanya dulu.</div>
+    <div style="color:#94a3b8;font-size:12px;margin:6px 0 12px">Mainkan Mode Bolang untuk mendapatkan Title</div>
     <div id="bolangTitleList" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center;max-height:360px;overflow:auto"></div>
     <button class="btn btn-dark" style="margin-top:14px;width:100%" onclick="bolangCloseTitleModal()">❌ TUTUP</button>
   </div>
