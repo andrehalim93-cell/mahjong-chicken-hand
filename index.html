@@ -3494,7 +3494,7 @@ const BOLANG_LEVELS = [
       { floor:4, name:'LANTAI 5', bet:1750000, bots:['hard','extreme','extreme'], checkpoint:54, next:{ kind:'floor', ticket:'VIP', price:20000000, minMoney:15000000, toLevel:9, toFloor:5 } },
       { floor:5, name:'LANTAI 6', bet:2000000, bots:['extreme','extreme','extreme'], checkpoint:55, next:{ kind:'city', ticket:'PESAWAT+TOKEN', price:30000000, minMoney:10000000, toLevel:10, toFloor:0, note:'Pesawat 15jt + Token 15jt' } }
     ]},
-  { level:10, city:'AUSTRALIA', title:'KING OF MAHJONG', desc:'Turnamen Australia 64 orang. 4 grup, 1 juara. Yang menang jadi KING OF MAHJONG.', work:{ job:'PENYANYI BAR DI CAFE', hours:3, reward:0, emoji:'🎤' },
+  { level:10, city:'AUSTRALIA', title:'RAJA MAHJONG', desc:'Turnamen Australia 64 orang. 4 grup, 1 juara. Yang menang jadi RAJA MAHJONG.', work:{ job:'PENYANYI BAR DI CAFE', hours:3, reward:0, emoji:'🎤' },
     floors:[
     { floor:0, name:'TURNAMEN AUSTRALIA', bet:0, bots:['extreme','extreme','extreme'], checkpoint:56, next:null }
     ]}
@@ -3691,7 +3691,7 @@ function bolangWorkTestOff(){ try{ localStorage.removeItem('bolang_work_test'); 
 try{ bolangWorkLoadLocal(); }catch(e){}
 // ===== 6F: TURNAMEN AUSTRALIA 64 ORANG =====
 // Excel: 64 org, 4 grup A-D @16, random. Per grup: Babak 1 (16->4 meja->4 pemenang) -> Semifinal Grup (4->1 juara grup) -> Final (4 juara grup -> KING). Lu cuma main 3 meja: Babak 1, Semifinal Grup, Final. Meja lain disimulasikan.
-// Hadiah: cuma title KING OF MAHJONG, gak ada koin. Kalah sekali = gugur -> cafe 3 jam -> ikut lagi dari awal, grup di-random lagi.
+// Hadiah: cuma title RAJA MAHJONG, gak ada koin. Kalah sekali = gugur -> cafe 3 jam -> ikut lagi dari awal, grup di-random lagi.
 let bolangTourney = null; // {group:'A', stage:0, wins:0} stage 0=Babak1, 1=Semifinal Grup, 2=Final
 let bolangInTourney = false;
 let bolangCafe = null; // {startedAt, endAt}
@@ -3728,7 +3728,7 @@ function bolangOpenTourneyModal(){
       } else status = ' • (disimulasi)';
       html += mark + '<b>GRUP ' + g + '</b> (16 org)' + status + '<br>';
     });
-    html += '↓<br><b>FINAL:</b> 4 Juara Grup → <b>KING OF MAHJONG 👑</b><br>';
+    html += '↓<br><b>FINAL:</b> 4 Juara Grup → <b>RAJA MAHJONG 👑</b><br>';
     html += 'Menang lu: <b>' + (bolangTourney.wins || 0) + ' / 3</b> • Grup lu: <b>' + bolangTourney.group + '</b>';
     b.innerHTML = html;
   }
@@ -3801,12 +3801,12 @@ function bolangTourneyOnResult(isWin, isDraw){
   }
   bolangTourney.wins = (bolangTourney.wins || 0) + 1;
   if(bolangTourney.stage === 2){
-    // MENANG FINAL = KING OF MAHJONG
+    // MENANG FINAL = RAJA MAHJONG
     bolangTourney = null; bolangTourneySave();
-    if(!(bolangTitles || []).includes('KING OF MAHJONG')) bolangTitles.push('KING OF MAHJONG');
-    bolangActiveTitle = 'KING OF MAHJONG';
+    if(!(bolangTitles || []).includes('RAJA MAHJONG')) bolangTitles.push('RAJA MAHJONG');
+    bolangActiveTitle = 'RAJA MAHJONG';
     bolangSaveToDB();
-    toast('👑 KING OF MAHJONG! Lu juara Turnamen Australia 64 orang!');
+    toast('👑 RAJA MAHJONG! Lu juara Turnamen Australia 64 orang!');
     setTimeout(()=>{ try{ bolangEnterWorld(); }catch(e){} }, 600);
     return;
   }
@@ -3942,7 +3942,7 @@ function bolangRenderWorld(){
   if(shopInfo){
     let info = bolangNextInfo();
     if(!info) shopInfo.innerText = '🏆 Udah mentok! Tunggu TAHAP 7.';
-    else if(info.next.toLevel >= BOLANG_LEVELS.length) shopInfo.innerText = '🏆 Udah mentok! Tamatkan Turnamen Australia buat jadi KING OF MAHJONG.';
+    else if(info.next.toLevel >= BOLANG_LEVELS.length) shopInfo.innerText = '🏆 Udah mentok! Tamatkan Turnamen Australia buat jadi RAJA MAHJONG.';
     else if(info.isCity) shopInfo.innerText = '🛒 Ke ' + info.destName + ': Beli tiket ' + info.next.ticket + ' ' + info.next.price.toLocaleString('id-ID') + ' + sisa ' + info.next.minMoney.toLocaleString('id-ID') + ' (butuh total ' + info.need.toLocaleString('id-ID') + ')';
     else shopInfo.innerText = '🛒 Ke ' + info.destName + ': Uang minimal ' + info.need.toLocaleString('id-ID') + ', beli tiket ' + info.next.ticket + ' ' + info.next.price.toLocaleString('id-ID');
   }
@@ -3951,14 +3951,14 @@ function bolangRenderWorld(){
 function bolangAllTitles(){
   let arr = [];
   try{ (BOLANG_LEVELS || []).forEach(L=>{ if(L && L.title && !arr.includes(L.title)) arr.push(L.title); }); }catch(e){}
-  if(!arr.includes('KING OF MAHJONG')) arr.push('KING OF MAHJONG');
+  if(!arr.includes('RAJA MAHJONG')) arr.push('RAJA MAHJONG');
   return arr;
 }
 function bolangTitleCity(t){
   try{
     let L = (BOLANG_LEVELS || []).find(x=>x && x.title === t);
     if(L) return L.city;
-    if(t === 'KING OF MAHJONG') return 'TAMAT GAME';
+    if(t === 'RAJA MAHJONG') return 'TAMAT GAME';
   }catch(e){}
   return '?';
 }
@@ -4210,7 +4210,7 @@ function bolangLoadLocal(){
     let f = Number(localStorage.getItem('bolang_floor') || 0);
     if(Number.isFinite(l) && l >= 0 && l < BOLANG_LEVELS.length) bolangLevel = l;
     if(Number.isFinite(f) && f >= 0 && f < (BOLANG_LEVELS[bolangLevel].floors || []).length) bolangFloor = f;
-    let _mapT = (x)=>{ let _m = {'ADVENTURE':'SANG PETUALANG','JAKARTA CHAMPION':'JAWARA JAKARTA','SINGAPORE CHAMPION':'SINGA MERLION','MALAYSIA CHAMPION':'PENDEKAR MALAYA','JAPAN CHAMPION':'RONIN MAHJONG','TAIWAN CHAMPION':'NAGA FORMOSA','KOREAN CHAMPION':'BINTANG SEOUL','HONGKONG CHAMPION':'RAJA KOWLOON','MACAO CHAMPION':'NAGA PUTIH MACAO','BANDAR MACAO':'NAGA PUTIH MACAO','CHINA CHAMPION':'KAISAR NAGA','RAJA MAHJONG':'KING OF MAHJONG'}; return _m[x] || x; };
+    let _mapT = (x)=>{ let _m = {'ADVENTURE':'SANG PETUALANG','JAKARTA CHAMPION':'JAWARA JAKARTA','SINGAPORE CHAMPION':'SINGA MERLION','MALAYSIA CHAMPION':'PENDEKAR MALAYA','JAPAN CHAMPION':'RONIN MAHJONG','TAIWAN CHAMPION':'NAGA FORMOSA','KOREAN CHAMPION':'BINTANG SEOUL','HONGKONG CHAMPION':'RAJA KOWLOON','MACAO CHAMPION':'NAGA PUTIH MACAO','BANDAR MACAO':'NAGA PUTIH MACAO','CHINA CHAMPION':'KAISAR NAGA','RAJA MAHJONG':'RAJA MAHJONG'}; return _m[x] || x; };
     let t = JSON.parse(localStorage.getItem('bolang_titles') || '[]');
     if(Array.isArray(t)) bolangTitles = t.map(x=> _mapT(x));
     let at = localStorage.getItem('bolang_active_title') || '';
@@ -5984,7 +5984,7 @@ updateAchLabel();
       <button id="bolangTourneyBtn" class="btn btn-gold" onclick="bolangTourneyPlay()" style="flex:1">🏆 MAIN BABAK 1</button>
       <button class="btn btn-dark" onclick="bolangCloseTourneyModal()" style="flex:1">❌ TUTUP</button>
     </div>
-    <div style="font-size:11px;color:#94a3b8;margin-top:10px">Menang 3x = KING OF MAHJONG. Kalah sekali = gugur, nunggu 3 jam di cafe.</div>
+    <div style="font-size:11px;color:#94a3b8;margin-top:10px">Menang 3x = RAJA MAHJONG. Kalah sekali = gugur, nunggu 3 jam di cafe.</div>
   </div>
 </div>
 <!-- 6F: MODAL CAFE 3 JAM - NUNGGU JADWAL BERIKUTNYA -->
