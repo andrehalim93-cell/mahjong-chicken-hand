@@ -3968,6 +3968,8 @@ function bolangAllTitles(){
   let arr = [];
   try{ (BOLANG_LEVELS || []).forEach(L=>{ if(L && L.title && !arr.includes(L.title)) arr.push(L.title); }); }catch(e){}
   if(!arr.includes('RAJA MAHJONG')) arr.push('RAJA MAHJONG');
+  // FIX: SANG PETUALANG gak usah masuk daftar pilih, ini title otomatis abis Desa
+  arr = arr.filter(t => t !== 'SANG PETUALANG');
   return arr;
 }
 function bolangTitleCity(t){
@@ -4011,9 +4013,12 @@ function bolangRenderTitleList(){
   let html = all.map(t=>bolangTitleRow(t)).join('');
   let lm = document.getElementById('bolangTitleList'); if(lm) lm.innerHTML = html;
   let pt = document.getElementById('profileBolangTitle'); if(pt) pt.innerText = '🏆 ' + (bolangActiveTitle || '???');
-  let pc = document.getElementById('profileBolangTitleCount'); if(pc) pc.innerText = (bolangTitles || []).length + ' / ' + all.length + ' kebuka';
+  // FIX: hitung cuma title yang bisa dipilih, SANG PETUALANG gak dihitung
+  let selectableUnlocked = (bolangTitles || []).filter(t => t !== 'SANG PETUALANG').length;
+  let pc = document.getElementById('profileBolangTitleCount'); if(pc) pc.innerText = selectableUnlocked + ' / ' + all.length + ' kebuka';
 }
 function bolangSetActiveTitle(t){
+  if(t === 'SANG PETUALANG'){ toast('🏆 SANG PETUALANG itu title otomatis abis Desa, gak usah dipilih!'); return; }
   if(!(bolangTitles || []).includes(t)){ toast('🔒 Title itu masih ???, lewat kotanya dulu!'); return; }
   if(bolangActiveTitle === t){ toast('✅ Udah dipake: ' + t); return; }
   bolangActiveTitle = t;
