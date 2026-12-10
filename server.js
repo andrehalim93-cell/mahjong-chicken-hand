@@ -353,6 +353,19 @@ app.post('/api/bolang-save', async (req,res)=>{
     tt = tt.filter(t=>BOLANG_VALID_TITLES_6C.indexOf(t) <= maxIdx);
         let at2raw = bolangMapTitle_6D(active_title);
     let at2 = (typeof at2raw === 'string' && tt.includes(at2raw)) ? at2raw : (tt.length ? tt[tt.length-1] : '');
+    // ===== FIX CARA 1: ANTI LONCAT LEVEL VIA CONSOLE =====
+// Ambil level lama dari database dulu, jangan percaya level dari HP mentah-mentah
+let oldLevel = 0;
+try{
+  let { data: oldData } = await supabase.from('bolang_progress').select('level').eq('user_id', id).maybeSingle();
+  if(oldData && typeof oldData.level === 'number') oldLevel = oldData.level;
+}catch(e){ oldLevel = 0; }
+
+// Akun baru (belum ada di DB) dianggap level 0, jadi max boleh ke level 1 doang
+// Akun lama level 2, max boleh ke level 3 doang, gak boleh langsung ke 10
+if(lv > oldLevel + 1){
+  return res.json({ ok:false, err:'LEVEL_LONCAT', oldLevel: oldLevel, tryLevel: lv });
+}
     let payload = {
       user_id: id,
       coins: safeCoins,
