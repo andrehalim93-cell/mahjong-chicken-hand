@@ -6122,54 +6122,60 @@ updateAchLabel();
     <div style="color:#cbd5e1;font-size:12px;margin-top:6px">Sabar ya, Bolang lagi di jalan...</div>
   </div>
 </div>
-<!-- BOLANG 3D DI DUNIA BOLANG - Ranger, muter pelan, tanpa tombol -->
-<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
-<script src="https://unpkg.com/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script>
+<!-- BOLANG 3D DI DUNIA BOLANG - Ranger, muter pelan, tanpa tombol, auto-jalan -->
+<script src="https://unpkg.com/three@0.147.0/build/three.min.js"></script>
+<script src="https://unpkg.com/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 let bolangWorld3dStarted = false;
-let bolangWorld3dMixer = null, bolangWorld3dModel = null;
-let bolangWorld3dClock = new THREE.Clock();
 function bolangWorld3dInit(){
   if(bolangWorld3dStarted) return;
   let canvas = document.getElementById('bolangWorld3dCanvas');
-  if(!canvas || typeof THREE === 'undefined') return;
+  if(!canvas) { console.log('BOLANG 3D: canvas gak ketemu'); return; }
+  if(typeof THREE === 'undefined' || !THREE.GLTFLoader){ console.log('BOLANG 3D: THREE / GLTFLoader gak ke-load'); return; }
   bolangWorld3dStarted = true;
+  console.log('BOLANG 3D: init jalan');
+  // PENTING: kasih ukuran bener ke canvas, kalo gak, renderer-nya 300x150, ke-potong
+  canvas.width = 280; canvas.height = 280;
   let renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+  renderer.setSize(280, 280, false);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   let scene = new THREE.Scene();
   let camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
   camera.position.set(0, 1.35, 3.1);
   camera.lookAt(0, 0.95, 0);
-  scene.add(new THREE.AmbientLight(0xffffff, 1.3));
+  scene.add(new THREE.AmbientLight(0xffffff, 1.4));
   let light = new THREE.DirectionalLight(0xffffff, 1.6);
   light.position.set(2, 4, 3);
   scene.add(light);
-  let loader = new THREE.GLTFLoader();
-  loader.load('bolang.glb', (gltf)=>{
-    bolangWorld3dModel = gltf.scene;
-    bolangWorld3dModel.scale.set(1.05, 1.05, 1.05);
-    bolangWorld3dModel.position.y = -0.95;
-    scene.add(bolangWorld3dModel);
-    // Animasi Idle_A kalo ada, kalo gak ada pake animasi pertama
-    bolangWorld3dMixer = new THREE.AnimationMixer(bolangWorld3dModel);
+  let mixer = null, model = null;
+  let clock = new THREE.Clock();
+  new THREE.GLTFLoader().load('bolang.glb', (gltf)=>{
+    console.log('BOLANG 3D: file ke-load, animasi:', gltf.animations.map(a=>a.name));
+    model = gltf.scene;
+    model.scale.set(1.05, 1.05, 1.05);
+    model.position.y = -0.95;
+    scene.add(model);
+    mixer = new THREE.AnimationMixer(model);
     let idleClip = gltf.animations.find(c=>/idle/i.test(c.name)) || gltf.animations[0];
-    if(idleClip) bolangWorld3dMixer.clipAction(idleClip).play();
+    if(idleClip) mixer.clipAction(idleClip).play();
   }, undefined, (e)=>{
     console.log('BOLANG 3D GAGAL LOAD:', e);
-    // Kalo file belum ke-upload, balikin ke emoji lama biar gak kosong
-    if(canvas) canvas.style.display = 'none';
   });
   (function animate(){
     requestAnimationFrame(animate);
-    let delta = bolangWorld3dClock.getDelta();
-    if(bolangWorld3dMixer) bolangWorld3dMixer.update(delta);
-    // Muter pelan, sesuai request lu, gak ada tombol
-    if(bolangWorld3dModel) bolangWorld3dModel.rotation.y += 0.005;
+    let delta = clock.getDelta();
+    if(mixer) mixer.update(delta);
+    if(model) model.rotation.y += 0.005;
     renderer.render(scene, camera);
   })();
 }
-// Jalanin pas Dunia Bolang dibuka, bukan pas load awal (biar gak berat di Home)
-let _oldBolangEnterWorld = typeof bolangEnterWorld === 'function' ? bolangEnterWorld : null;
+// Auto-jalan: cek tiap 500ms, kalo Dunia Bolang kebuka, langsung init
+setInterval(()=>{
+  let w = document.getElementById('bolangWorld');
+  if(w && w.style.display !== 'none' && !bolangWorld3dStarted){
+    bolangWorld3dInit();
+  }
+}, 500);
 </script>
 </body>
 </html>
