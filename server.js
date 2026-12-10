@@ -1154,12 +1154,12 @@ function endGameWin(room, winnerName, msg, winningTile){
 io.on('connection', (socket)=>{
   console.log('User connected:', socket.id);
   // ----- TEMEN: DAFTAR ONLINE -----
-  socket.on('registerOnline', async ({ id, display_name, avatar, authToken })=>{
+  socket.on('registerOnline', async ({ id, display_name, avatar, authToken, bolang_title })=>{
   id = normId(id); if(!id) return;
   // FIX OFFLINE: status online jangan ditolak cuma karena token basi / server abis restart (authTokens di memori kehapus). Daftar online aja, token cuma buat validasi aksi sensitif.
   if(authToken){ let at = authTokens.get(authToken); if(at && at.exp>Date.now() && at.userId===id) socket.authToken=authToken; }
   socket.myUserId = id;
-    onlineUsers.set(id, { socketId: socket.id, id, display_name: display_name||id, avatar: avatar||'🧑', roomCode: socket.myRoomCode||'' });
+    onlineUsers.set(id, { socketId: socket.id, id, display_name: display_name||id, avatar: avatar||'🧑', roomCode: socket.myRoomCode||'', bolang_title: bolang_title || '' });
     broadcastOnline();
   });
 
