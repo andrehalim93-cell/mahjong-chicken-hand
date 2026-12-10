@@ -3238,6 +3238,19 @@ function closeFriendInvite(){ el('friendInviteModal').style.display='none'; }
 // Listener temen - tempel di bawah semua socket.on yang udah ada, jangan hapus yang lama
 socket.on('searchUserResult', renderSearchResult);
 socket.on('onlineUsersUpdated', renderOnlineUsers);
+// FIX REALTIME LEADERBOARD: kalo ada yang baru dapet / ganti title, auto-refresh leaderboard kalo tab-nya lagi kebuka
+// Dikasih jeda 3 detik biar gak spam reload kalo orangnya ganti title berkali-kali / save berkali-kali
+let _lastLeaderboardAutoRefresh = 0;
+socket.on('leaderboardUpdated', ()=>{
+  try{
+    let tab = document.getElementById('tab-leaderboard');
+    if(!tab || tab.classList.contains('hidden')) return;
+    let now = Date.now();
+    if(now - _lastLeaderboardAutoRefresh < 3000) return;
+    _lastLeaderboardAutoRefresh = now;
+    loadLeaderboardTab();
+  }catch(e){}
+});
 socket.on('friendList', renderFriendList);
 socket.on('friendPending', renderPending);
 socket.on('friendOk', m=>{
