@@ -4423,7 +4423,9 @@ function loadLeaderboardTab(){
     let myIdx = list.findIndex(u=>currentUser && u.id===currentUser.id);
     if(myIdx >= 0){
       let u = list[myIdx];
-            el('leaderboardMyRank').innerHTML = '<div style="background:rgba(0,0,0,.45);color:#fde68a;border:1px solid #facc15;border-radius:12px;padding:10px 12px;font-weight:900;font-size:13px">⭐ Kamu peringkat #' + (myIdx+1) + ' — ' + gelarLabel(u.hu||0) + ' • 🏆 ' + (u.hu||0) + ' HU' + ((u.bolang_title || (isMe && bolangActiveTitle ? bolangActiveTitle : '')) ? ' • 🏆 ' + esc(u.bolang_title || bolangActiveTitle) : '') + '</div>';
+      // FIX: jangan pake isMe di sini, isMe baru ada di dalam list.map di bawah. Pake cek langsung currentUser.id
+      let myTitle = u.bolang_title || ((currentUser && u.id===currentUser.id) ? (bolangActiveTitle || '') : '');
+      el('leaderboardMyRank').innerHTML = '<div style="background:rgba(0,0,0,.45);color:#fde68a;border:1px solid #facc15;border-radius:12px;padding:10px 12px;font-weight:900;font-size:13px">⭐ Kamu peringkat #' + (myIdx+1) + ' — ' + gelarLabel(u.hu||0) + ' • 🏆 ' + (u.hu||0) + ' HU' + (myTitle ? ' • 🏆 ' + esc(myTitle) : '') + '</div>';
     }
     el('leaderboardList').innerHTML = list.map((u,i)=>{
       let rank = i+1;
