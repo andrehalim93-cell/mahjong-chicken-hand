@@ -3082,7 +3082,7 @@ function renderSearchResult(list){
     let btn = isFriend
       ? `<button class="btn btn-gold" style="width:auto;padding:8px 12px;font-size:12px" onclick="openPrivateChat('${esc(u.id)}','${esc(u.display_name)}')">💬 CHAT</button>`
       : `<button class="btn btn-gold" style="width:auto;padding:8px 12px;font-size:12px" onclick="sendFriendRequest('${esc(u.id)}')">+ ADD</button>`;
-    return `<div style="display:flex;align-items:center;gap:8px;background:#1e293b;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px">${avatarHTML(u.avatar,32)}<div style="flex:1;text-align:left"><b>${esc(u.display_name)}</b><br><span style="font-size:11px;color:#a7f3d0">@${esc(u.id)} • ${u.status}</span></div>${btn}</div>`;
+    return `<div style="display:flex;align-items:center;gap:8px;background:#1e293b;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px">${avatarHTML(u.avatar,32)}<div style="flex:1;text-align:left"><b>${esc(u.display_name)}</b>${u.bolang_title ? `<div style="font-size:10px;background:#f59e0b;color:#000;font-weight:900;padding:2px 8px;border-radius:999px;display:inline-block;margin-top:2px">🏆 ${esc(u.bolang_title)}</div>` : ''}<br><span style="font-size:11px;color:#a7f3d0">@${esc(u.id)} • ${u.status}</span></div>${btn}</div>`;
   }).join('');
 }
 function sendFriendRequest(toId){ socket.emit('sendFriendRequest', { fromId: myUserId(), toId }); toast('Mengirim request...'); }
@@ -4019,7 +4019,7 @@ function bolangTitleRow(t){
   let btn = '';
   if(!unlocked) btn = '<div style="margin-top:6px;background:#334155;color:#94a3b8;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:900">🔒 TERKUNCI</div>';
   else if(isActive) btn = '<div style="margin-top:6px;background:#22c55e;color:#000;padding:5px 8px;border-radius:20px;font-size:11px;font-weight:900">✅ DIPAKAI</div>';
-  else btn = '<button onclick="bolangSetActiveTitle(\'' + t.replace(/'/g, "\\'") + '\')" style="margin-top:6px;background:#f59e0b;color:#000;border:none;padding:5px 12px;border-radius:20px;font-weight:900;cursor:pointer;font-size:11px">PAKAI</button>';
+ else btn = '<button onclick="event.stopPropagation();bolangSetActiveTitle(\'' + t.replace(/'/g, "\\'") + '\')" style="margin-top:6px;background:#f59e0b;color:#000;border:none;padding:5px 12px;border-radius:20px;font-weight:900;cursor:pointer;font-size:11px">PAKAI</button>';
   // FIX: kartu bisa diklik semua, imgHtml dimasukin ke return, emoji dipake buat fallback
   let click = unlocked && !isActive ? ' onclick="bolangSetActiveTitle(\'' + t.replace(/'/g, "\\'") + '\')" style="cursor:pointer"' : ' style="cursor:default"';
   return '<div' + click + ' style="background:#1e293b;border:2px solid ' + (isActive ? '#22c55e' : (unlocked ? '#f59e0b' : '#334155')) + ';border-radius:14px;padding:10px 6px">'
