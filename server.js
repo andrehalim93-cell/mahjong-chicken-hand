@@ -414,11 +414,17 @@ app.get('/api/leaderboard', async (req,res)=>{
     let { data, error } = await supabase.from('users').select('id, display_name, avatar, hu').order('hu', { ascending:false }).limit(100);
     if(error) throw error;
     // FIX: ambil title dari bolang_progress, biar leaderboard bisa nampilin title
+    // Kalo active_title kosong, pake title terakhir yang kebuka, biar gak kosong padahal udah punya title
     let ids = (data||[]).map(u=>u.id);
     let titleMap = {};
     if(ids.length){
-      let { data: bp } = await supabase.from('bolang_progress').select('user_id, active_title').in('user_id', ids);
-      (bp||[]).forEach(r=>{ if(r.active_title) titleMap[r.user_id] = r.active_title; });
+      let { data: bp } = await supabase.from('bolang_progress').select('user_id, active_title, titles').in('user_id', ids);
+      (bp||[]).forEach(r=>{
+        let t = r.active_title || '';
+        if(!t && Array.isArray(r.titles) && r.titles.length) t = r.titles[r.titles.length-1];
+        // SANG PETUALANG tetep ditampilin, karena itu title pertama, biar yang baru beres Desa langsung ada pill-nya
+        if(t) titleMap[r.user_id] = t;
+      });
     }
     let users = (data||[]).map(u=>({ id:u.id, display_name:u.display_name, avatar:u.avatar||'🧑', hu:u.hu||0, bolang_title: titleMap[u.id] || '' }));
     res.json({ ok:true, users });
