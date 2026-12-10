@@ -3057,7 +3057,7 @@ function myUserId(){ return currentUser ? String(currentUser.id||'').toLowerCase
 function registerOnlineFriend(){
   if(!currentUser || !socket) return;
   let _tok=''; try{ _tok=sessionStorage.getItem('mahjong_auth_token')||''; }catch(e){}
-socket.emit('registerOnline', { id: myUserId(), display_name: currentUser.display_name, avatar: currentUser.avatar, authToken:_tok });
+socket.emit('registerOnline', { id: myUserId(), display_name: currentUser.display_name, avatar: currentUser.avatar, authToken:_tok, bolang_title: bolangActiveTitle || '' });
 }
 function refreshFriends(){
   if(!currentUser) return;
