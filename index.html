@@ -3097,7 +3097,7 @@ function renderOnlineUsers(list){
     let btn = isFriend
       ? `<button class="btn btn-gold" style="width:auto;padding:8px 12px;font-size:12px" onclick="openPrivateChat('${esc(u.id)}','${esc(u.display_name)}')">💬 CHAT</button>`
       : `<button class="btn btn-gold" style="width:auto;padding:8px 12px;font-size:12px" onclick="sendFriendRequest('${esc(u.id)}')">+ ADD</button>`;
-    return `<div style="display:flex;align-items:center;gap:8px;background:#1e293b;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px">${avatarHTML(u.avatar,32)}<div style="flex:1;text-align:left"><b>${esc(u.display_name)}</b><br><span style="font-size:11px;color:#a7f3d0">@${esc(u.id)} • ${u.status}${u.roomCode ? ' • Meja '+u.roomCode : ''}</span></div>${btn}</div>`;
+        return `<div style="display:flex;align-items:center;gap:8px;background:#1e293b;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px">${avatarHTML(u.avatar,32)}<div style="flex:1;text-align:left"><b>${esc(u.display_name)}</b>${u.bolang_title ? `<div style="font-size:10px;background:#f59e0b;color:#000;font-weight:900;padding:2px 8px;border-radius:999px;display:inline-block;margin-top:2px">🏆 ${esc(u.bolang_title)}</div>` : ''}<br><span style="font-size:11px;color:#a7f3d0">@${esc(u.id)} • ${u.status}${u.roomCode ? ' • Meja '+u.roomCode : ''}</span></div>${btn}</div>`;
   }).join('');
 }
 function renderPending(list){
@@ -3161,7 +3161,7 @@ function openFriendChatList(){
     if(fb){
       let friends = friendListData || [];
       if(!friends.length) fb.innerHTML = '<div style="color:#94a3b8;font-size:13px">Belum ada temen. Add dulu di tab TEMEN.</div>';
-      else fb.innerHTML = friends.map(u=>`<div style="display:flex;align-items:center;gap:8px;background:#1e293b;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px">${avatarHTML(u.avatar,32)}<div style="flex:1;text-align:left"><b>${esc(u.display_name)}</b><br><span style="font-size:11px;color:#a7f3d0">@${esc(u.id)} • ${(onlineListData||[]).some(o=>String(o.id||'').toLowerCase()===String(u.id||'').toLowerCase()) ? 'Di Meja' : u.status}</span></div><button class="btn btn-gold" style="width:auto;padding:8px 12px;font-size:12px" onclick="closeInviteFriends();openPrivateChat('${esc(u.id)}','${esc(u.display_name)}')">💬 CHAT</button></div>`).join('');
+      else fb.innerHTML = friends.map(u=>`<div style="display:flex;align-items:center;gap:8px;background:#1e293b;border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px">${avatarHTML(u.avatar,32)}<div style="flex:1;text-align:left"><b>${esc(u.display_name)}</b>${u.bolang_title ? `<div style="font-size:10px;background:#f59e0b;color:#000;font-weight:900;padding:2px 8px;border-radius:999px;display:inline-block;margin-top:2px">🏆 ${esc(u.bolang_title)}</div>` : ''}<br><span style="font-size:11px;color:#a7f3d0">@${esc(u.id)} • ${(onlineListData||[]).some(o=>String(o.id||'').toLowerCase()===String(u.id||'').toLowerCase()) ? 'Di Meja' : u.status}</span></div><button class="btn btn-gold" style="width:auto;padding:8px 12px;font-size:12px" onclick="closeInviteFriends();openPrivateChat('${esc(u.id)}','${esc(u.display_name)}')">💬 CHAT</button></div>`).join('');
     }
     let ob = el('inviteOnlineList');
     if(ob) ob.innerHTML = '<div style="color:#94a3b8;font-size:13px">Pas di halaman depan / lagi main, cuma bisa chat sama temen yang udah di-add.</div>';
@@ -4427,7 +4427,7 @@ let rowColor = (rank<=3) ? '#422006' : '#fff';
             let isLegend = isLegendAvatar(u.avatar);
       return '<tr class="'+(isLegend?'legend-row':'')+'" style="background:'+(isLegend?'':rowBg)+';color:'+rowColor+';border-top:1px solid rgba(255,255,255,.12)">'
         + '<td style="padding:8px 6px;text-align:center">' + leaderboardAvatarHTML(u, 32) + '</td>'
-        + '<td style="padding:8px;text-align:left"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px">' + medal + leaderboardNameHTML(u) + '</b><span style="font-size:11px;opacity:.75">@' + esc(u.id) + '</span></td>'
+        + '<td style="padding:8px;text-align:left"><b style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px">' + medal + leaderboardNameHTML(u) + '</b><span style="font-size:11px;opacity:.75">@' + esc(u.id) + '</span>' + (u.bolang_title ? '<div style="font-size:10px;background:#f59e0b;color:#000;font-weight:900;padding:2px 8px;border-radius:999px;display:inline-block;margin-top:2px">🏆 ' + esc(u.bolang_title) + '</div>' : (isMe && bolangActiveTitle ? '<div style="font-size:10px;background:#f59e0b;color:#000;font-weight:900;padding:2px 8px;border-radius:999px;display:inline-block;margin-top:2px">🏆 ' + esc(bolangActiveTitle) + '</div>' : '')) + '</td>'
         + '<td style="padding:8px;text-align:center"><span class="rankBadge">' + gelarLabel(u.hu||0) + '</span></td>'
         + '<td style="padding:8px;text-align:center"><b>🏆 ' + (u.hu||0) + '</b></td>'
         + '</tr>';
@@ -5049,7 +5049,7 @@ applyTileColor(currentTileColor);
     let pos = posMap[idx] || 'top';
     let slot = slots[pos];
     let isTurn = p.name===turn;
-               slot.innerHTML = `<div class="playerChip ${isTurn?'turn':''} ${p.isBot?botLevelClass(p):''}" style="${p.isBot?botSeatStyle(p):''}" data-name="${esc(p.name)}">${p.isBot?'🤖 ':avatarHTML(p.avatar, 22)}<span class="nm">${botDisplayName(p)}</span>${p.isBot?`<span class="botLvl">${botLevelLabel(p)}</span>`:''}<small>• ${p.handCount} tile${p.flowers.length?` • 🌸 ${p.flowers.length} bunga`:''}</small></div><div class="miniHand" style="display:flex;gap:2px;justify-content:center">${Array(Math.min(p.handCount,13)).fill(backTileHTML()).join('')}</div>`;
+               slot.innerHTML = `<div class="playerChip ${isTurn?'turn':''} ${p.isBot?botLevelClass(p):''}" style="${p.isBot?botSeatStyle(p):''}" data-name="${esc(p.name)}">${p.isBot?'🤖 ':avatarHTML(p.avatar, 22)}<span class="nm">${botDisplayName(p)}</span>${p.bolang_title ? `<div style="font-size:10px;background:#f59e0b;color:#000;font-weight:900;padding:2px 6px;border-radius:999px;display:inline-block">🏆 ${esc(p.bolang_title)}</div>` : ''}${p.isBot?`<span class="botLvl">${botLevelLabel(p)}</span>`:''}<small>• ${p.handCount} tile${p.flowers.length?` • 🌸 ${p.flowers.length} bunga`:''}</small></div><div class="miniHand" style="display:flex;gap:2px;justify-content:center">${Array(Math.min(p.handCount,13)).fill(backTileHTML()).join('')}</div>`;
     let meldHtml = p.melds.map(m=>`<div class="meld">${[...m.tiles].sort((a,b)=>(a.num||0)-(b.num||0)).map(t=>tileMini(t)).join('')}</div>`).join('');
     if(meldHtml && meldSlots[pos]) meldSlots[pos].innerHTML = meldHtml;
   });
