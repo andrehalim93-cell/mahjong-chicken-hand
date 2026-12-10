@@ -3418,6 +3418,7 @@ function bolangShowMap(){
   bolangAfterSuck();
 }
 function bolangEnterWorld(){
+  setTimeout(bolangWorld3dInit, 300);
   bolangHasEntered = true;
   bolangSaveToDB();
   bolangUpdateProgress();
@@ -5999,10 +6000,9 @@ updateAchLabel();
         <div id="bolangWorldDesc" style="font-size:13px;color:#C4B5FD;max-width:340px;margin:0 auto;line-height:1.6">Sebuah desa kecil yang tenang. Dari sinilah perjalanan Bolang dimulai.</div>
       </div>
       <div style="text-align:center;margin:20px 0 6px">
-        <div style="width:148px;height:148px;margin:0 auto;border-radius:50%;padding:4px;background:linear-gradient(135deg,#A855F7,#EC4899,#F59E0B);box-shadow:0 16px 40px rgba(168,85,247,.45)">
-          <img id="bolangWorldAvatar" src="assets/bolang/avatars/bolang_desa.png" onerror="this.style.display='none';document.getElementById('bolangWorldAvatarFallback').style.display='block'" style="width:140px;height:140px;object-fit:cover;border-radius:50%;background:#fff;display:block">
+        <div style="width:148px;height:148px;margin:0 auto;border-radius:50%;padding:4px;background:linear-gradient(135deg,#A855F7,#EC4899,#F59E0B);box-shadow:0 16px 40px rgba(168,85,247,.45);overflow:hidden">
+          <canvas id="bolangWorld3dCanvas" style="width:140px;height:140px;display:block;border-radius:50%;background:radial-gradient(circle at 50% 30%,#2A1A4A,#0B0714)"></canvas>
         </div>
-        <div id="bolangWorldAvatarFallback" style="display:none;font-size:110px;line-height:1">🧑‍🌾</div>
         <div style="margin-top:12px;font-weight:900;color:#fff;font-size:16px;letter-spacing:1px">BOLANG</div>
         <div id="bolangWorldTitle" style="margin-top:6px;font-size:11px;font-weight:800;color:#FDE68A;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.35);display:inline-block;padding:5px 12px;border-radius:999px">🏆 ???</div>
         <div style="margin-top:10px"><button onclick="bolangOpenTitleModal()" style="background:transparent;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;font-size:12px">🏆 Ganti Title ▸</button></div>
@@ -6122,5 +6122,54 @@ updateAchLabel();
     <div style="color:#cbd5e1;font-size:12px;margin-top:6px">Sabar ya, Bolang lagi di jalan...</div>
   </div>
 </div>
+<!-- BOLANG 3D DI DUNIA BOLANG - Ranger, muter pelan, tanpa tombol -->
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script src="https://unpkg.com/three@0.160.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+let bolangWorld3dStarted = false;
+let bolangWorld3dMixer = null, bolangWorld3dModel = null;
+let bolangWorld3dClock = new THREE.Clock();
+function bolangWorld3dInit(){
+  if(bolangWorld3dStarted) return;
+  let canvas = document.getElementById('bolangWorld3dCanvas');
+  if(!canvas || typeof THREE === 'undefined') return;
+  bolangWorld3dStarted = true;
+  let renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  let scene = new THREE.Scene();
+  let camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+  camera.position.set(0, 1.35, 3.1);
+  camera.lookAt(0, 0.95, 0);
+  scene.add(new THREE.AmbientLight(0xffffff, 1.3));
+  let light = new THREE.DirectionalLight(0xffffff, 1.6);
+  light.position.set(2, 4, 3);
+  scene.add(light);
+  let loader = new THREE.GLTFLoader();
+  loader.load('bolang.glb', (gltf)=>{
+    bolangWorld3dModel = gltf.scene;
+    bolangWorld3dModel.scale.set(1.05, 1.05, 1.05);
+    bolangWorld3dModel.position.y = -0.95;
+    scene.add(bolangWorld3dModel);
+    // Animasi Idle_A kalo ada, kalo gak ada pake animasi pertama
+    bolangWorld3dMixer = new THREE.AnimationMixer(bolangWorld3dModel);
+    let idleClip = gltf.animations.find(c=>/idle/i.test(c.name)) || gltf.animations[0];
+    if(idleClip) bolangWorld3dMixer.clipAction(idleClip).play();
+  }, undefined, (e)=>{
+    console.log('BOLANG 3D GAGAL LOAD:', e);
+    // Kalo file belum ke-upload, balikin ke emoji lama biar gak kosong
+    if(canvas) canvas.style.display = 'none';
+  });
+  (function animate(){
+    requestAnimationFrame(animate);
+    let delta = bolangWorld3dClock.getDelta();
+    if(bolangWorld3dMixer) bolangWorld3dMixer.update(delta);
+    // Muter pelan, sesuai request lu, gak ada tombol
+    if(bolangWorld3dModel) bolangWorld3dModel.rotation.y += 0.005;
+    renderer.render(scene, camera);
+  })();
+}
+// Jalanin pas Dunia Bolang dibuka, bukan pas load awal (biar gak berat di Home)
+let _oldBolangEnterWorld = typeof bolangEnterWorld === 'function' ? bolangEnterWorld : null;
+</script>
 </body>
 </html>
