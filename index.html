@@ -2479,7 +2479,31 @@ function loginSuccess(user, passwordForSave, showProfile, authToken){
     try{ clearTimeout(window._achSyncTimer); }catch(e){}
     try{ localStorage.removeItem('mj_ach'); }catch(e){}
     let oldId = (currentUser && currentUser.id) ? String(currentUser.id).toLowerCase() : '';
+    // FIX: pake bolang_owner_id di localStorage, biar ketauan ganti akun walau currentUser udah null (abis logout / refresh)
+    let savedOwner = '';
+    try{ savedOwner = localStorage.getItem('bolang_owner_id') || ''; }catch(e){}
     let newId = (user && user.id) ? String(user.id).toLowerCase() : '';
+    if(newId && savedOwner && savedOwner !== newId){
+      localStorage.removeItem('mj_ach');
+      localStorage.removeItem('bolang_coins');
+      localStorage.removeItem('bolang_story_done');
+      localStorage.removeItem('bolang_has_entered');
+      localStorage.removeItem('bolang_level');
+      localStorage.removeItem('bolang_floor');
+      localStorage.removeItem('bolang_titles');
+      localStorage.removeItem('bolang_active_title');
+      localStorage.removeItem('bolang_updated_at');
+      bolangCoins = 0;
+      bolangLevel = 0;
+      bolangFloor = 0;
+      bolangTitles = [];
+      bolangActiveTitle = '';
+      bolangStoryDone = false;
+      bolangHasEntered = false;
+      bolangLoadedFromDB = false;
+    }
+    // Simpen pemilik save Bolang yang sekarang, buat cek ganti akun berikutnya
+    try{ if(newId) localStorage.setItem('bolang_owner_id', newId); }catch(e){}
     if(oldId && newId && oldId !== newId){
       localStorage.removeItem('mj_ach');
       localStorage.removeItem('bolang_coins');
@@ -4329,14 +4353,16 @@ async function bolangLoadFromDB(){
           if(Number.isFinite(t)) bolangLastSaveAt = t;
         }
       } else {
-        // Akun baru, belum ada di server: pake local (biasanya Desa, koin 0)
-        bolangCoins = localBackup.coins;
-        bolangLevel = localBackup.level;
-        bolangFloor = localBackup.floor;
-        bolangTitles = localBackup.titles;
-        bolangActiveTitle = localBackup.active;
+        // FIX: Akun baru, jangan pake local sisa akun lama. Reset total.
+        // Kalo pake local, akun baru bisa kebuka semua title gara-gara HP pernah dipake akun lain / testing Console.
+        bolangCoins = 0;
+        bolangLevel = 0;
+        bolangFloor = 0;
+        bolangTitles = [];
+        bolangActiveTitle = '';
         bolangStoryDone = false;
         bolangHasEntered = false;
+        bolangSaveLocal(); // timpa localStorage lama biar bersih
       }
       bolangLoadedFromDB = true;
       bolangSaveLocal();
