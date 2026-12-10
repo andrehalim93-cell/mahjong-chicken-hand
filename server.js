@@ -1178,10 +1178,19 @@ io.on('connection', (socket)=>{
     q = String(q||'').trim().replace(/[%_\\]/g,''); myId = normId(myId);
     if(!q) return socket.emit('searchUserResult', []);
     // Cari di display_name ATAU id, biar ketik HANI / @hani1 sama-sama ketemu
-    let { data } = await supabase.from('users').select('id, display_name, avatar, hu').or(`display_name.ilike.%${q}%,id.ilike.%${q}%`).limit(10);
+       let { data } = await supabase.from('users').select('id, display_name, avatar, hu').or(`display_name.ilike.%${q}%,id.ilike.%${q}%`).limit(10);
+    // MINOR FIX: ambil title-nya juga, biar hasil cari temen ada pill title-nya
+    let titleMap = {};
+    try{
+      let ids = (data||[]).map(u=>u.id);
+      if(ids.length){
+        let { data: bp } = await supabase.from('bolang_progress').select('user_id, active_title').in('user_id', ids);
+        (bp||[]).forEach(r=>{ if(r.active_title) titleMap[r.user_id] = r.active_title; });
+      }
+    }catch(e){}
     let list = (data||[]).filter(u=>u.id!==myId).map(u=>{
       let on = onlineUsers.get(u.id);
-      return { id:u.id, display_name:u.display_name, avatar:u.avatar||'🧑', hu:u.hu||0, status: on ? (on.roomCode ? 'Di Meja' : 'Online') : 'Offline' };
+      return { id:u.id, display_name:u.display_name, avatar:u.avatar||'🧑', hu:u.hu||0, status: on ? (on.roomCode ? 'Di Meja' : 'Online') : 'Offline', bolang_title: titleMap[u.id] || (on?.bolang_title || '') };
     });
     socket.emit('searchUserResult', list);
   });
