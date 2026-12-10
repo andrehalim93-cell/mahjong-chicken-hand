@@ -4966,14 +4966,19 @@ function showWinModal(d){
     if(d.hand && d.hand.length){ wh.innerHTML = groupHuTiles(d.hand).map(function(g){ return '<div class="huGroup">'+g.map(function(tt){ return tileHTML(tt); }).join('')+'</div>'; }).join(''); wh.querySelectorAll('.t').forEach(function(e2){ e2.style.width='36px'; e2.style.height='50px'; e2.style.cursor='default'; }); if(wl) wl.innerText = ''; }
     else { if(wh) wh.innerHTML=''; if(wl) wl.innerText=''; }
   }catch(e){ console.log('showWinModal isi gagal, tapi modal tetep muncul', e); }
-  // FIX BOT: kalo lawan bot, tombol Rematch jangan nungguin bot. Ganti jadi balik ke lobby, tinggal Start lagi.
+  // FIX BOT REMATCH: kalo lawan bot, jangan balik ke lobby. Langsung rematch, server cuma ngitung manusia (server.txt baris 1452), bot gak perlu vote, jadi langsung start lagi lawan bot yang sama.
   try{
     let hasBot = (currentPlayers||[]).some(p=>p && p.isBot) || (window._achGame && window._achGame.hasBot);
     let rb = document.getElementById('rematchBtn');
     if(rb && hasBot){
       rb.innerText = '🔁 MAIN LAGI LAWAN BOT';
       rb.style.opacity = '1';
-      rb.onclick = function(){ el('winModal').classList.remove('show'); el('winModal').style.display='none'; try{ socket.emit('cancelRematch',{code:myCode}); }catch(e){} backToHome(true); };
+      // PENTING: reset rematchClicked dulu, biar doRematch() gak ke-block return di awal (rematchClicked masih true dari game sebelumnya)
+      rematchClicked = false;
+      rb.onclick = function(){
+        // Jangan cancelRematch, kalo di-cancel vote-nya kehapus. Langsung kirim rematch aja.
+        doRematch();
+      };
     }
   }catch(e){}
     // TAHAP 5: Kalo game ini dari Balai Desa, tombolnya balik ke Desa, bukan ke Home
