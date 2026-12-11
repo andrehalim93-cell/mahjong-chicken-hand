@@ -6162,7 +6162,11 @@ function bolangWorld3dInit(){
     console.log('BOLANG 3D tinggi model:', size.y, 'jarak kamera:', dist);
     // Animasi: cari Idle, kalo gak ada pake yang pertama. Kalo gak ada sama sekali, T-Pose emang bawaan file-nya
     mixer = new THREE.AnimationMixer(model);
-    let idleClip = gltf.animations.find(c=>/idle/i.test(c.name)) || gltf.animations[0];
+    // Paksa Idle_B, Idle_A di file ini tangan-nya masih ngangkang
+let idleClip = gltf.animations.find(c=>c.name === 'Idle_B')
+  || gltf.animations.find(c=>c.name === 'Idle_A')
+  || gltf.animations[0];
+console.log('BOLANG 3D animasi yang di-play:', idleClip ? idleClip.name : 'GAK KETEMU');
     if(idleClip){ mixer.clipAction(idleClip).play(); }
     else { console.log('BOLANG 3D: GAK ADA ANIMASI DI FILE, makanya T-Pose!'); }
   }, undefined, (e)=>{ console.log('BOLANG 3D GAGAL LOAD:', e); });
