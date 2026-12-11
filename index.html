@@ -6190,8 +6190,8 @@ function bolangWorld3dInit(){
         // Reset dulu, biar gak numpuk sama animasi
         b.rotation.set(0, 0, 0);
         // Puter pake X, bukan Z. Z di rig ini cuma twist, X yang nurunin
-        if(/upperarmL/i.test(b.name)) b.rotation.x = 1.4;
-        if(/upperarmR/i.test(b.name)) b.rotation.x = -1.4;
+        if(/upperarmL/i.test(b.name)) b.rotation.z = 1.4;
+        if(/upperarmR/i.test(b.name)) b.rotation.z = -1.4;
       }
     }
     renderer.render(scene, camera);
