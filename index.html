@@ -6183,8 +6183,8 @@ model.traverse((o)=>{ if(o.isBone) console.log(' -', o.name); });
       // Nama tulang bener dari Console lu: upperarmL_3 / upperarmR_3
       let armL = model.getObjectByName('upperarmL_3');
       let armR = model.getObjectByName('upperarmR_3');
-      if(armL) armL.rotation.z = 1.4;
-      if(armR) armR.rotation.z = -1.4;
+      if(armL) armL.rotation.z = -1.4;
+      if(armR) armR.rotation.z = 1.4;
     }
     renderer.render(scene, camera);
   })();
