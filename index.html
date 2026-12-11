@@ -6130,19 +6130,15 @@ let bolangWorld3dStarted = false;
 function bolangWorld3dInit(){
   if(bolangWorld3dStarted) return;
   let canvas = document.getElementById('bolangWorld3dCanvas');
-  if(!canvas) { console.log('BOLANG 3D: canvas gak ketemu'); return; }
-  if(typeof THREE === 'undefined' || !THREE.GLTFLoader){ console.log('BOLANG 3D: THREE / GLTFLoader gak ke-load'); return; }
+  if(!canvas) return;
+  if(typeof THREE === 'undefined' || !THREE.GLTFLoader){ console.log('BOLANG 3D: THREE gak ke-load'); return; }
   bolangWorld3dStarted = true;
-  console.log('BOLANG 3D: init jalan');
-  // PENTING: kasih ukuran bener ke canvas, kalo gak, renderer-nya 300x150, ke-potong
   canvas.width = 520; canvas.height = 800;
   let renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
-  renderer.setSize(260, 400, false);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(260, 400, false);
   let scene = new THREE.Scene();
   let camera = new THREE.PerspectiveCamera(35, 260/400, 0.1, 100);
-  camera.position.set(0, 1.0, 5.4);
-  camera.lookAt(0, 0.9, 0);
   scene.add(new THREE.AmbientLight(0xffffff, 1.4));
   let light = new THREE.DirectionalLight(0xffffff, 1.6);
   light.position.set(2, 4, 3);
@@ -6150,19 +6146,26 @@ function bolangWorld3dInit(){
   let mixer = null, model = null;
   let clock = new THREE.Clock();
   new THREE.GLTFLoader().load('bolang.glb', (gltf)=>{
-    console.log('BOLANG 3D: file ke-load, animasi:', gltf.animations.map(a=>a.name));
+    console.log('BOLANG 3D animasi:', gltf.animations.map(a=>a.name));
     model = gltf.scene;
-    model.scale.set(0.85, 0.85, 0.85);
-    model.position.y = -1.45;
     scene.add(model);
+    // AUTO-FIT: ukur model-nya, taro tengahnya di 0,0,0, biar gak kepotong
+    let box = new THREE.Box3().setFromObject(model);
+    let center = box.getCenter(new THREE.Vector3());
+    let size = box.getSize(new THREE.Vector3());
+    model.position.sub(center); // geser biar tengah model pas di tengah layar
+    // Kamera mundur otomatis sesuai tinggi model
+    let maxDim = Math.max(size.x, size.y, size.z);
+    let dist = maxDim / (2 * Math.tan(THREE.MathUtils.degToRad(35) / 2)) * 1.15;
+    camera.position.set(0, 0, dist);
+    camera.lookAt(0, 0, 0);
+    console.log('BOLANG 3D tinggi model:', size.y, 'jarak kamera:', dist);
+    // Animasi: cari Idle, kalo gak ada pake yang pertama. Kalo gak ada sama sekali, T-Pose emang bawaan file-nya
     mixer = new THREE.AnimationMixer(model);
-    console.log('BOLANG 3D animasi yang ada:', gltf.animations.map(a=>a.name));
-let idleClip = gltf.animations.find(c=>/idle/i.test(c.name)) || gltf.animations[0];
-if(!idleClip) console.log('BOLANG 3D: GAK ADA ANIMASI, makanya T-Pose!');
-    if(idleClip) mixer.clipAction(idleClip).play();
-  }, undefined, (e)=>{
-    console.log('BOLANG 3D GAGAL LOAD:', e);
-  });
+    let idleClip = gltf.animations.find(c=>/idle/i.test(c.name)) || gltf.animations[0];
+    if(idleClip){ mixer.clipAction(idleClip).play(); }
+    else { console.log('BOLANG 3D: GAK ADA ANIMASI DI FILE, makanya T-Pose!'); }
+  }, undefined, (e)=>{ console.log('BOLANG 3D GAGAL LOAD:', e); });
   (function animate(){
     requestAnimationFrame(animate);
     let delta = clock.getDelta();
@@ -6171,7 +6174,6 @@ if(!idleClip) console.log('BOLANG 3D: GAK ADA ANIMASI, makanya T-Pose!');
     renderer.render(scene, camera);
   })();
 }
-// Auto-jalan: cek tiap 500ms, kalo Dunia Bolang kebuka, langsung init
 setInterval(()=>{
   let w = document.getElementById('bolangWorld');
   if(w && w.style.display !== 'none' && !bolangWorld3dStarted){
