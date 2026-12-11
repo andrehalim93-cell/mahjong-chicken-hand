@@ -6174,7 +6174,17 @@ console.log('BOLANG 3D animasi yang di-play:', idleClip ? idleClip.name : 'GAK K
     requestAnimationFrame(animate);
     let delta = clock.getDelta();
     if(mixer) mixer.update(delta);
-    if(model) model.rotation.y += 0.005;
+    if(model){
+      model.rotation.y += 0.005;
+      // Paksa tangan turun, timpa animasi yang masih ngangkang
+      model.traverse((o)=>{
+        if(o.isBone && /upperarm/i.test(o.name)){
+          // Ready Player Me: putar bahu ke bawah, jangan biarin T-Pose
+          if(/left/i.test(o.name)) o.rotation.z = -0.15;
+          if(/right/i.test(o.name)) o.rotation.z = 0.15;
+        }
+      });
+    }
     renderer.render(scene, camera);
   })();
 }
