@@ -6133,6 +6133,7 @@ function bolangWorld3dInit(){
   if(!canvas) return;
   if(typeof THREE === 'undefined' || !THREE.GLTFLoader){ console.log('BOLANG 3D: THREE gak ke-load'); return; }
   bolangWorld3dStarted = true;
+  console.log('BOLANG 3D: init jalan');
   canvas.width = 520; canvas.height = 800;
   let renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -6145,50 +6146,53 @@ function bolangWorld3dInit(){
   scene.add(light);
   let mixer = null, model = null;
   let clock = new THREE.Clock();
+  let bolangArmBones = [];
   new THREE.GLTFLoader().load('bolang.glb', (gltf)=>{
     console.log('BOLANG 3D animasi:', gltf.animations.map(a=>a.name));
     model = gltf.scene;
     scene.add(model);
-    // AUTO-FIT: ukur model-nya, taro tengahnya di 0,0,0, biar gak kepotong
+    // Simpen semua tulang tangan sekali aja (_1, _2, _3), biar gak traverse tiap frame
+    model.traverse((o)=>{ if(o.isBone && /upperarm/i.test(o.name)) bolangArmBones.push(o); });
+    console.log('BOLANG 3D tulang tangan ketemu:', bolangArmBones.map(b=>b.name));
+    // AUTO-FIT: ukur model-nya, taro tengahnya di 0,0,0, biar full sampe kaki, gak kepotong
     let box = new THREE.Box3().setFromObject(model);
     let center = box.getCenter(new THREE.Vector3());
     let size = box.getSize(new THREE.Vector3());
-    model.position.sub(center); // geser biar tengah model pas di tengah layar
+    model.position.sub(center);
     // Kamera mundur otomatis sesuai tinggi model
     let maxDim = Math.max(size.x, size.y, size.z);
     let dist = maxDim / (2 * Math.tan(THREE.MathUtils.degToRad(35) / 2)) * 1.15;
     camera.position.set(0, 0, dist);
     camera.lookAt(0, 0, 0);
     console.log('BOLANG 3D tinggi model:', size.y, 'jarak kamera:', dist);
-    // Animasi: cari Idle, kalo gak ada pake yang pertama. Kalo gak ada sama sekali, T-Pose emang bawaan file-nya
+    // Animasi: paksa Idle_B persis, jangan /idle/ (soalnya ke-ambil Jump_Idle duluan)
     mixer = new THREE.AnimationMixer(model);
-    // Paksa Idle_B, Idle_A di file ini tangan-nya masih ngangkang
-let idleClip = gltf.animations.find(c=>c.name === 'Idle_B')
-  || gltf.animations.find(c=>c.name === 'Idle_A')
-  || gltf.animations[0];
-console.log('BOLANG 3D animasi yang di-play:', idleClip ? idleClip.name : 'GAK KETEMU');
-    window.bolangModel = model;
-console.log('BOLANG 3D TULANG:');
-model.traverse((o)=>{ if(o.isBone) console.log(' -', o.name); });
+    let idleClip = gltf.animations.find(c=>c.name === 'Idle_B')
+      || gltf.animations.find(c=>c.name === 'Idle_A')
+      || gltf.animations[0];
+    console.log('BOLANG 3D animasi yang di-play:', idleClip ? idleClip.name : 'GAK KETEMU');
     if(idleClip){ mixer.clipAction(idleClip).play(); }
     else { console.log('BOLANG 3D: GAK ADA ANIMASI DI FILE, makanya T-Pose!'); }
   }, undefined, (e)=>{ console.log('BOLANG 3D GAGAL LOAD:', e); });
   (function animate(){
     requestAnimationFrame(animate);
     let delta = clock.getDelta();
-        if(mixer) mixer.update(delta);
+    // 1. Animasi jalan dulu
+    if(mixer) mixer.update(delta);
+    // 2. Baru kita timpa, biar gak balik ke T-Pose lagi
     if(model){
       model.rotation.y += 0.005;
-      // Paksa tangan turun tiap frame, timpa Idle_B yang T-Pose
-      // Nama tulang bener dari Console lu: upperarmL_3 / upperarmR_3
-      let armL = model.getObjectByName('upperarmL_3');
-      let armR = model.getObjectByName('upperarmR_3');
-      if(armL) armL.rotation.z = -1.4;
-      if(armR) armR.rotation.z = 1.4;
+      // Paksa tangan turun tiap frame, puter SEMUA upperarm (_1, _2, _3)
+      // Soalnya GLB ini ada 3 skeleton numpuk, yang keliatan itu _1
+      for(let b of bolangArmBones){
+        if(/upperarmL/i.test(b.name)) b.rotation.z = 1.4;
+        if(/upperarmR/i.test(b.name)) b.rotation.z = -1.4;
+      }
     }
     renderer.render(scene, camera);
   })();
 }
+// Auto-jalan: cek tiap 500ms, kalo Dunia Bolang kebuka, langsung init
 setInterval(()=>{
   let w = document.getElementById('bolangWorld');
   if(w && w.style.display !== 'none' && !bolangWorld3dStarted){
