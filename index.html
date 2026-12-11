@@ -6176,17 +6176,15 @@ model.traverse((o)=>{ if(o.isBone) console.log(' -', o.name); });
   (function animate(){
     requestAnimationFrame(animate);
     let delta = clock.getDelta();
-    if(mixer) mixer.update(delta);
+        if(mixer) mixer.update(delta);
     if(model){
       model.rotation.y += 0.005;
-      // Paksa tangan turun, timpa animasi yang masih ngangkang
-      model.traverse((o)=>{
-        if(o.isBone && /upperarm/i.test(o.name)){
-          // Ready Player Me: putar bahu ke bawah, jangan biarin T-Pose
-          if(/left/i.test(o.name)) o.rotation.z = -0.15;
-          if(/right/i.test(o.name)) o.rotation.z = 0.15;
-        }
-      });
+      // Paksa tangan turun tiap frame, timpa Idle_B yang T-Pose
+      // Nama tulang bener dari Console lu: upperarmL_3 / upperarmR_3
+      let armL = model.getObjectByName('upperarmL_3');
+      let armR = model.getObjectByName('upperarmR_3');
+      if(armL) armL.rotation.z = 1.4;
+      if(armR) armR.rotation.z = -1.4;
     }
     renderer.render(scene, camera);
   })();
