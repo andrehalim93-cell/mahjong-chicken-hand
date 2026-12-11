@@ -6000,8 +6000,8 @@ updateAchLabel();
         <div id="bolangWorldDesc" style="font-size:13px;color:#C4B5FD;max-width:340px;margin:0 auto;line-height:1.6">Sebuah desa kecil yang tenang. Dari sinilah perjalanan Bolang dimulai.</div>
       </div>
       <div style="text-align:center;margin:20px 0 6px">
-        <div style="width:148px;height:148px;margin:0 auto;border-radius:50%;padding:4px;background:linear-gradient(135deg,#A855F7,#EC4899,#F59E0B);box-shadow:0 16px 40px rgba(168,85,247,.45);overflow:hidden">
-          <canvas id="bolangWorld3dCanvas" style="width:140px;height:140px;display:block;border-radius:50%;background:radial-gradient(circle at 50% 30%,#2A1A4A,#0B0714)"></canvas>
+        <div style="width:260px;height:320px;margin:0 auto;background:transparent">
+          <canvas id="bolangWorld3dCanvas" style="width:260px;height:320px;display:block;background:transparent"></canvas>
         </div>
         <div style="margin-top:12px;font-weight:900;color:#fff;font-size:16px;letter-spacing:1px">BOLANG</div>
         <div id="bolangWorldTitle" style="margin-top:6px;font-size:11px;font-weight:800;color:#FDE68A;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.35);display:inline-block;padding:5px 12px;border-radius:999px">🏆 ???</div>
@@ -6135,14 +6135,14 @@ function bolangWorld3dInit(){
   bolangWorld3dStarted = true;
   console.log('BOLANG 3D: init jalan');
   // PENTING: kasih ukuran bener ke canvas, kalo gak, renderer-nya 300x150, ke-potong
-  canvas.width = 280; canvas.height = 280;
+  canvas.width = 520; canvas.height = 640;
   let renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
-  renderer.setSize(280, 280, false);
+  renderer.setSize(260, 320, false);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   let scene = new THREE.Scene();
-  let camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-  camera.position.set(0, 1.35, 3.1);
-  camera.lookAt(0, 0.95, 0);
+  let camera = new THREE.PerspectiveCamera(35, 260/320, 0.1, 100);
+  camera.position.set(0, 1.1, 4.2);
+  camera.lookAt(0, 1.0, 0);
   scene.add(new THREE.AmbientLight(0xffffff, 1.4));
   let light = new THREE.DirectionalLight(0xffffff, 1.6);
   light.position.set(2, 4, 3);
@@ -6152,8 +6152,8 @@ function bolangWorld3dInit(){
   new THREE.GLTFLoader().load('bolang.glb', (gltf)=>{
     console.log('BOLANG 3D: file ke-load, animasi:', gltf.animations.map(a=>a.name));
     model = gltf.scene;
-    model.scale.set(1.05, 1.05, 1.05);
-    model.position.y = -0.95;
+    model.scale.set(0.95, 0.95, 0.95);
+    model.position.y = -1.05;
     scene.add(model);
     mixer = new THREE.AnimationMixer(model);
     let idleClip = gltf.animations.find(c=>/idle/i.test(c.name)) || gltf.animations[0];
