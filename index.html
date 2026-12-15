@@ -5988,7 +5988,7 @@ updateAchLabel();
 </div>
 <!-- BOLANG - TAHAP 3R: DUNIA BOLANG FULL SCREEN, BERSIH, BEDA DARI HOME -->
 <div id="bolangWorld" style="display:none;position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;z-index:10002;background:#0B0714">
-     <div id="bolangWorldBg" style="height:100vh;height:100dvh;overflow:hidden;background-image:url('aset/desa-bg.jpg');background-size:100% 100%;background-position:center;background-repeat:no-repeat;padding:10px;padding-bottom:10px;font-family:system-ui,-apple-system,sans-serif">
+     <div id="bolangWorldBg" style="position:relative;height:100vh;height:100dvh;overflow:hidden;background-image:url('aset/desa-bg.jpg');background-size:100% 100%;background-position:center;background-repeat:no-repeat;padding:10px;padding-bottom:10px;font-family:system-ui,-apple-system,sans-serif">
     <div style="max-width:480px;margin:0 auto">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(10px);padding:8px 14px;border-radius:999px;color:#fff;font-weight:800;font-size:13px">🪙 <span id="bolangWorldCoins">0</span> <span style="color:#FDE68A">KOIN</span></div>
@@ -5999,25 +5999,21 @@ updateAchLabel();
         <h1 id="bolangWorldCity" style="margin:10px 0 6px;font-size:38px;line-height:1;font-weight:900;letter-spacing:-1px;background:linear-gradient(90deg,#fff,#F0ABFC,#FDE68A);-webkit-background-clip:text;-webkit-text-fill-color:transparent;color:#fff">DESA</h1>
         <div id="bolangWorldDesc" style="font-size:13px;color:#C4B5FD;max-width:340px;margin:0 auto;line-height:1.6">Sebuah desa kecil yang tenang. Dari sinilah perjalanan Bolang dimulai.</div>
       </div>
-      <div style="text-align:center;margin:20px 0 6px">
-<div style="width:200px;height:280px;margin:0 auto;background:transparent">
-<canvas id="bolangWorld3dCanvas" style="width:200px;height:280px;display:block;background:transparent"></canvas>
-      </div>
+<div style="text-align:center;margin:20px 0 6px;position:relative">
+<!-- BOLANG DI DEPAN RUMAH GUBUK (kiri bawah), kecil, gak lebih gede dari rumah -->
+<div style="position:absolute;left:2%;bottom:-40px;width:130px;height:190px;background:transparent;z-index:5">
+<canvas id="bolangWorld3dCanvas" style="width:130px;height:190px;display:block;background:transparent"></canvas>
+</div>
+<div style="height:190px"></div>
         <div style="margin-top:12px;font-weight:900;color:#fff;font-size:16px;letter-spacing:1px">BOLANG</div>
         <div id="bolangWorldTitle" style="margin-top:6px;font-size:11px;font-weight:800;color:#FDE68A;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.35);display:inline-block;padding:5px 12px;border-radius:999px">🏆 ???</div>
         <div style="margin-top:10px"><button onclick="bolangOpenTitleModal()" style="background:transparent;border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:999px;padding:8px 16px;font-weight:800;cursor:pointer;font-size:12px">🏆 Ganti Title ▸</button></div>
       </div>
-      <div style="margin-top:20px;display:flex;flex-direction:column;gap:12px">
-        <button onclick="bolangOpenBalaiDesa()" style="border:none;border-radius:24px;padding:20px;text-align:left;color:#fff;cursor:pointer;background:linear-gradient(135deg,#7C3AED,#DB2777);box-shadow:0 16px 32px rgba(219,39,119,.35)">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <div><div style="font-size:11px;opacity:.85;font-weight:800;letter-spacing:1px">MAIN SEKARANG</div><div style="font-size:22px;font-weight:900;margin-top:4px">Balai Desa</div><div style="font-size:12px;opacity:.85;margin-top:4px">Gas main Mahjong di sini 🔥</div></div>
-            <div style="width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:26px">🀄</div>
-          </div>
-          <div style="margin-top:14px;background:#fff;color:#111;display:inline-block;padding:9px 16px;border-radius:999px;font-weight:900;font-size:13px">▶ Main Sekarang</div>
-        </button>
-        <button onclick="bolangOpenShop()" style="border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);backdrop-filter:blur(10px);color:#fff;border-radius:20px;padding:15px;font-weight:900;cursor:pointer;font-size:14px">🛒 Shop - Beli Tiket Naik</button>
-      </div>
-      <div style="text-align:center;color:#7C6AA8;font-size:11px;margin-top:18px">Bolang • Jadi Raja Mahjong 👑</div>
+<!-- HOTSPOT KLIK GEDUNG - invisible, nempel di gambar -->
+<!-- Balai Desa: pencet gedungnya -> buka Main Sekarang -->
+<button onclick="bolangOpenBalaiDesa()" style="position:absolute;left:30%;top:36%;width:40%;height:16%;background:transparent;border:none;cursor:pointer;z-index:6" aria-label="Balai Desa"></button>
+<!-- Loket Tiket Bus: pencet loketnya -> buka Shop -->
+<button onclick="bolangOpenShop()" style="position:absolute;left:62%;top:53%;width:24%;height:14%;background:transparent;border:none;cursor:pointer;z-index:6" aria-label="Loket Tiket Bus"></button>
     </div>
   </div>
 </div>
