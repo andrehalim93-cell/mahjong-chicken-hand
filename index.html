@@ -5986,30 +5986,29 @@ updateAchLabel();
     </div>
   </div>
 </div>
+<style>@keyframes bolangTapPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}</style>
 <!-- BOLANG - TAHAP 3R: DUNIA BOLANG FULL SCREEN, BERSIH, BEDA DARI HOME -->
 <div id="bolangWorld" style="display:none;position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;z-index:10002;background:#0B0714">
      <div id="bolangWorldBg" style="position:relative;height:100vh;height:100dvh;overflow:hidden;background-image:url('aset/desa-bg.jpg');background-size:100% 100%;background-position:center;background-repeat:no-repeat;padding:10px;padding-bottom:10px;font-family:system-ui,-apple-system,sans-serif">
-    <div style="max-width:480px;margin:0 auto">
+ <!-- BOLANG DI TANAH DEPAN RUMAH GUBUK -->
+<div style="position:absolute;left:5%;bottom:12%;width:90px;height:130px;background:transparent;z-index:5">
+<canvas id="bolangWorld3dCanvas" style="width:90px;height:130px;display:block;background:transparent"></canvas>
+</div>   
+       <div style="max-width:480px;margin:0 auto">
       <div style="display:flex;justify-content:space-between;align-items:center">
 <div style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(10px);padding:8px 14px;border-radius:999px;color:#fff;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.3)">🪙 <span id="bolangWorldCoins">0</span> <span style="color:#FDE68A">KOIN</span></div>
 <button onclick="bolangExitWorld()" style="background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.4);color:#fff;padding:9px 14px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕ Keluar</button>
       </div>
       <div style="text-align:center;margin-top:22px">
 <h1 id="bolangWorldCity" style="margin:10px 0 6px;font-size:38px;line-height:1;font-weight:900;letter-spacing:-1px;color:#422006;text-shadow:0 2px 0 #fff,0 0 12px rgba(255,255,255,.9)">DESA</h1>
-<div id="bolangWorldDesc" style="font-size:13px;color:#1A2E1A;max-width:340px;margin:0 auto;line-height:1.6;background:rgba(255,255,255,.85);padding:6px 12px;border-radius:999px;font-weight:700">Sebuah desa kecil yang tenang. Dari sinilah perjalanan Bolang dimulai.</div>
+<div id="bolangWorldDesc" style="font-size:13px;color:#422006;max-width:340px;margin:0 auto;line-height:1.6;background:transparent;padding:0;font-weight:800;text-shadow:0 1px 0 #fff,0 0 8px rgba(255,255,255,.9)">Sebuah desa kecil yang tenang. Dari sinilah perjalanan Bolang dimulai.</div>
       </div>
 <div style="text-align:center;margin:20px 0 6px;position:relative">
-<!-- BOLANG DI DEPAN RUMAH GUBUK (kiri bawah), kecil, gak lebih gede dari rumah -->
-<div style="position:absolute;left:3%;bottom:-10px;width:90px;height:130px;background:transparent;z-index:5">
-<canvas id="bolangWorld3dCanvas" style="width:90px;height:130px;display:block;background:transparent"></canvas>
-</div>
-<div style="height:130px"></div>
 </div>
 <!-- HOTSPOT KLIK GEDUNG - invisible, nempel di gambar -->
 <!-- Balai Desa: pencet gedungnya -> buka Main Sekarang -->
-<button onclick="bolangOpenBalaiDesa()" style="position:absolute;left:30%;top:36%;width:40%;height:16%;background:transparent;border:none;cursor:pointer;z-index:6" aria-label="Balai Desa"></button>
-<!-- Loket Tiket Bus: pencet loketnya -> buka Shop -->
-<button onclick="bolangOpenShop()" style="position:absolute;left:62%;top:53%;width:24%;height:14%;background:transparent;border:none;cursor:pointer;z-index:6" aria-label="Loket Tiket Bus"></button>
+<button onclick="bolangOpenBalaiDesa()" style="position:absolute;left:32%;top:34%;background:#FDE68A;color:#422006;border:2px solid #fff;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:900;cursor:pointer;z-index:6;box-shadow:0 4px 12px rgba(0,0,0,.3);animation:bolangTapPulse 1.2s ease-in-out infinite">👆 TAP BALAI DESA</button>
+<button onclick="bolangOpenShop()" style="position:absolute;left:60%;top:52%;background:#FDE68A;color:#422006;border:2px solid #fff;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:900;cursor:pointer;z-index:6;box-shadow:0 4px 12px rgba(0,0,0,.3);animation:bolangTapPulse 1.2s ease-in-out infinite">👆 TAP LOKET</button>
     </div>
   </div>
 </div>
@@ -6156,6 +6155,7 @@ function bolangWorld3dInit(){
     let center = box.getCenter(new THREE.Vector3());
     let size = box.getSize(new THREE.Vector3());
     model.position.sub(center);
+    window.bolangBaseY = model.position.y;
     // Kamera mundur otomatis sesuai tinggi model
     let maxDim = Math.max(size.x, size.y, size.z);
     let dist = maxDim / (2 * Math.tan(THREE.MathUtils.degToRad(35) / 2)) * 1.15;
@@ -6179,10 +6179,12 @@ function bolangWorld3dInit(){
     // 1. Animasi jalan dulu
     if(mixer) mixer.update(delta);
     // 2. Baru kita timpa, biar gak balik ke T-Pose lagi
-    if(model){
-       model.rotation.y = 0;
-      // Paksa tangan turun tiap frame, puter SEMUA upperarm (_1, _2, _3)
-      // Soalnya GLB ini ada 3 skeleton numpuk, yang keliatan itu _1
+  if(model){
+  // Gerak random: lompat kecil + goyang kiri-kanan, biar hidup
+  let t = clock.getElapsedTime();
+  model.position.y = (window.bolangBaseY || 0) + Math.abs(Math.sin(t * 2.2)) * 0.08;
+  model.rotation.y = Math.sin(t * 0.8) * 0.25;
+  model.rotation.z = Math.sin(t * 2.2) * 0.03;
 for(let b of bolangArmBones){
   b.rotation.copy(b.userData.orig);
   // Angka kunci dari slider yang udah pas: X 2.1, Y -1.2, Z -0.6
