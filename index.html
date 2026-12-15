@@ -6144,25 +6144,19 @@ updateAchLabel();
   </div>
 </div>
 <!-- TAHAP 6B: SHOP TIKET -->
-<div id="bolangShopModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10004;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#0f172a;border:2px solid #f59e0b;border-radius:20px;padding:22px;max-width:420px;width:100%;text-align:center">
+<!-- SHOP - CUMA BUAT BELI TIKET -->
+<div id="bolangShopModal" onclick="if(event.target===this) bolangCloseShop()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10004;align-items:center;justify-content:center;padding:16px;overflow-y:auto">
+  <div style="background:#0f172a;border:2px solid #f59e0b;border-radius:20px;padding:22px;max-width:420px;width:100%;text-align:center;position:relative;max-height:90vh;overflow-y:auto;margin:auto">
+    <button onclick="bolangCloseShop()" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:#dc2626;color:#fff;border:none;font-size:16px;font-weight:900;cursor:pointer;z-index:2">✕</button>
     <div style="font-size:50px">🛒</div>
     <h2 style="color:#fde68a;margin:8px 0">LOKET TIKET</h2>
     <div style="background:rgba(0,0,0,.4);border-radius:14px;padding:12px;margin:12px 0;font-size:13px;color:#fff;line-height:1.7;text-align:left">
-📍 Posisi: <b id="bolangShopPos">DESA</b><br>
-🎯 Tujuan: <b id="bolangShopDest">JAKARTA</b><br>
-🎟️ Tiket: <b id="bolangShopTicket">BUS - 50.000</b><br>
-🪙 Koin: <b id="bolangShopCoins">0</b><br>
-<b id="bolangShopTicketStatus">🎟️ Tiket: BELUM PUNYA</b><br>
+      📍 Posisi: <b id="bolangShopPos">DESA</b><br>
+      🎯 Tujuan: <b id="bolangShopDest">JAKARTA</b><br>
+      🎟️ Tiket: <b id="bolangShopTicket">BUS - 50.000</b><br>
+      🪙 Koin: <b id="bolangShopCoins">0</b><br>
+      <b id="bolangShopTicketStatus">🎟️ Tiket: BELUM PUNYA</b><br>
     </div>
-    <div id="bolangBusWarn" style="display:none;color:#fca5a5;font-size:12px;margin-bottom:10px"></div>
-    <div style="display:flex;gap:10px">
-      <button id="bolangBusGoBtn" class="btn btn-gold" onclick="bolangBusDepart()" style="flex:1">🚌 BERANGKAT</button>
-      <button class="btn btn-dark" onclick="bolangCloseBus()" style="flex:1">❌ BATAL</button>
-    </div>
-    <button onclick="bolangCloseBus();bolangOpenShop();" style="margin-top:10px;background:transparent;border:1px solid #f59e0b;color:#fde68a;padding:8px 12px;border-radius:999px;font-weight:900;cursor:pointer;width:100%;font-size:12px">🎟️ BELUM PUNYA TIKET? BELI DI LOKET</button>
-  </div>
-</div>
     <div id="bolangShopWarn" style="display:none;color:#fca5a5;font-size:12px;margin-bottom:10px"></div>
     <div style="display:flex;gap:10px">
       <button id="bolangShopBuyBtn" class="btn btn-gold" onclick="bolangBuyTicket()" style="flex:1">🎟️ BELI TIKET DOANG</button>
@@ -6170,9 +6164,11 @@ updateAchLabel();
     </div>
   </div>
 </div>
-<!-- POPUP BUS - KLIK BUS DI JALAN RAYA -->
-<div id="bolangBusModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10004;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#0f172a;border:2px solid #f59e0b;border-radius:20px;padding:22px;max-width:420px;width:100%;text-align:center">
+
+<!-- BUS - KLIK BUS DI JALAN RAYA -->
+<div id="bolangBusModal" onclick="if(event.target===this) bolangCloseBus()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10004;align-items:center;justify-content:center;padding:16px;overflow-y:auto">
+  <div style="background:#0f172a;border:2px solid #f59e0b;border-radius:20px;padding:22px;max-width:420px;width:100%;text-align:center;position:relative;max-height:90vh;overflow-y:auto;margin:auto">
+    <button onclick="bolangCloseBus()" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:#dc2626;color:#fff;border:none;font-size:16px;font-weight:900;cursor:pointer;z-index:2">✕</button>
     <div style="font-size:50px">🚌</div>
     <h2 style="color:#fde68a;margin:8px 0">BUS BERANGKAT</h2>
     <div style="background:rgba(0,0,0,.4);border-radius:14px;padding:12px;margin:12px 0;font-size:13px;color:#fff;line-height:1.7;text-align:left">
@@ -6184,6 +6180,14 @@ updateAchLabel();
       💰 Sisa koin minimal buat berangkat: <b id="bolangBusReq">50.000</b><br>
       🏆 Title kalo pindah kota: <b id="bolangShopTitle">-</b>
     </div>
+    <div id="bolangBusWarn" style="display:none;color:#fca5a5;font-size:12px;margin-bottom:10px"></div>
+    <div style="display:flex;gap:10px">
+      <button id="bolangBusGoBtn" class="btn btn-gold" onclick="bolangBusDepart()" style="flex:1">🚌 BERANGKAT</button>
+      <button class="btn btn-dark" onclick="bolangCloseBus()" style="flex:1">❌ BATAL</button>
+    </div>
+    <button onclick="bolangCloseBus();bolangOpenShop();" style="margin-top:10px;background:transparent;border:1px solid #f59e0b;color:#fde68a;padding:8px 12px;border-radius:999px;font-weight:900;cursor:pointer;width:100%;font-size:12px">🎟️ BELUM PUNYA TIKET? BELI DI LOKET</button>
+  </div>
+</div>
 <!-- TAHAP 6B: ANIMASI PERJALANAN BUS / PESAWAT -->
 <div id="bolangTravelModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:10005;align-items:center;justify-content:center;padding:16px">
   <div style="text-align:center">
