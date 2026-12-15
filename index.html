@@ -6123,7 +6123,7 @@ function bolangWorld3dInit(){
   if(typeof THREE === 'undefined' || !THREE.GLTFLoader){ console.log('BOLANG 3D: THREE gak ke-load'); return; }
   bolangWorld3dStarted = true;
   console.log('BOLANG 3D: init jalan');
-canvas.width = 520; canvas.height = 860;
+canvas.width = 520; canvas.height = 800;
 let renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.setSize(260, 400, false);
@@ -6152,8 +6152,10 @@ let camera = new THREE.PerspectiveCamera(35,260/400, 0.1, 100);
     let box = new THREE.Box3().setFromObject(model);
     let center = box.getCenter(new THREE.Vector3());
     let size = box.getSize(new THREE.Vector3());
-    model.position.sub(center);
-    window.bolangBaseY = model.position.y;
+model.position.sub(center);
+window.bolangBaseY = model.position.y;
+window.bolangBaseX = model.position.x;
+window.bolangBaseZ = model.position.z;
     // Kamera mundur otomatis sesuai tinggi model
     let maxDim = Math.max(size.x, size.y, size.z);
     let dist = maxDim / (2 * Math.tan(THREE.MathUtils.degToRad(35) / 2)) * 1.15;
@@ -6194,9 +6196,10 @@ let camera = new THREE.PerspectiveCamera(35,260/400, 0.1, 100);
   }
   let act = window.bolangAction;
   // Reset dulu ke posisi awal
-  model.position.y = window.bolangBaseY || 0;
-  model.position.x = 0;
-  model.rotation.set(0, 0, 0);
+model.position.y = window.bolangBaseY || 0;
+model.position.x = window.bolangBaseX || 0;
+model.position.z = window.bolangBaseZ || 0;
+model.rotation.set(0, 0, 0);
   // 1. DIEM GOYANG
   if(act === 'idle'){
     model.rotation.y = Math.sin(t * 1.2) * 0.25;
