@@ -6154,8 +6154,7 @@ function bolangWorld3dInit(){
     let center = box.getCenter(new THREE.Vector3());
     let size = box.getSize(new THREE.Vector3());
     model.position.sub(center);
-window.bolangBaseY = model.position.y - 0.25; // turunin 0.25 biar kepala gak mentok atas
-model.position.y = window.bolangBaseY;
+    window.bolangBaseY = model.position.y;
     // Kamera mundur otomatis sesuai tinggi model
     let maxDim = Math.max(size.x, size.y, size.z);
     let dist = maxDim / (2 * Math.tan(THREE.MathUtils.degToRad(35) / 2)) * 1.15;
