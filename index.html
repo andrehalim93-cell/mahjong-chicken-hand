@@ -5986,7 +5986,6 @@ updateAchLabel();
     </div>
   </div>
 </div>
-<style>@keyframes bolangTapPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}</style>
 <!-- BOLANG - TAHAP 3R: DUNIA BOLANG FULL SCREEN, BERSIH, BEDA DARI HOME -->
 <div id="bolangWorld" style="display:none;position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;z-index:10002;background:#0B0714">
      <div id="bolangWorldBg" style="position:relative;height:100vh;height:100dvh;overflow:hidden;background-image:url('aset/desa-bg.jpg');background-size:100% 100%;background-position:center;background-repeat:no-repeat;padding:10px;padding-bottom:10px;font-family:system-ui,-apple-system,sans-serif">
@@ -6007,8 +6006,8 @@ updateAchLabel();
 </div>
 <!-- HOTSPOT KLIK GEDUNG - invisible, nempel di gambar -->
 <!-- Balai Desa: pencet gedungnya -> buka Main Sekarang -->
-<button onclick="bolangOpenBalaiDesa()" style="position:absolute;left:32%;top:34%;background:#FDE68A;color:#422006;border:2px solid #fff;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:900;cursor:pointer;z-index:6;box-shadow:0 4px 12px rgba(0,0,0,.3);animation:bolangTapPulse 1.2s ease-in-out infinite">👆 TAP BALAI DESA</button>
-<button onclick="bolangOpenShop()" style="position:absolute;left:60%;top:52%;background:#FDE68A;color:#422006;border:2px solid #fff;border-radius:999px;padding:6px 10px;font-size:11px;font-weight:900;cursor:pointer;z-index:6;box-shadow:0 4px 12px rgba(0,0,0,.3);animation:bolangTapPulse 1.2s ease-in-out infinite">👆 TAP LOKET</button>
+<button onclick="bolangOpenBalaiDesa()" aria-label="Balai Desa" style="position:absolute;left:30%;top:36%;width:42%;height:16%;background:transparent;border:none;cursor:pointer;z-index:6;opacity:0"></button>
+<button onclick="bolangOpenShop()" aria-label="Loket Tiket Bus" style="position:absolute;left:62%;top:53%;width:26%;height:14%;background:transparent;border:none;cursor:pointer;z-index:6;opacity:0"></button>
     </div>
   </div>
 </div>
@@ -6124,12 +6123,12 @@ function bolangWorld3dInit(){
   if(typeof THREE === 'undefined' || !THREE.GLTFLoader){ console.log('BOLANG 3D: THREE gak ke-load'); return; }
   bolangWorld3dStarted = true;
   console.log('BOLANG 3D: init jalan');
-  canvas.width = 520; canvas.height = 800;
-  let renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.setSize(260, 400, false);
-  let scene = new THREE.Scene();
-  let camera = new THREE.PerspectiveCamera(35, 260/400, 0.1, 100);
+canvas.width = 180; canvas.height = 260;
+let renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(90, 130, false);
+let scene = new THREE.Scene();
+let camera = new THREE.PerspectiveCamera(35, 90/130, 0.1, 100);
   scene.add(new THREE.AmbientLight(0xffffff, 1.4));
   let light = new THREE.DirectionalLight(0xffffff, 1.6);
   light.position.set(2, 4, 3);
