@@ -5993,6 +5993,11 @@ updateAchLabel();
 <div style="position:absolute;left:5%;bottom:12%;width:260px;height:400px;background:transparent;z-index:5;transform:scale(0.35);transform-origin:bottom left;pointer-events:none">
 <canvas id="bolangWorld3dCanvas" style="width:260px;height:400px;display:block;background:transparent"></canvas>
 </div>
+<!-- HOTSPOT SESUAI GAMBAR, GAK TUMPANG TINDIH -->
+<!-- Balai Desa: gedung tengah, X 28-62%, Y 38-58% -->
+<button onclick="bolangOpenBalaiDesa()" aria-label="Balai Desa" style="position:absolute;left:28%;top:38%;width:34%;height:20%;background:transparent;border:none;cursor:pointer;z-index:6;opacity:0"></button>
+<!-- Loket: gedung kecil kanan, X 66-88%, Y 56-72% -->
+<button onclick="bolangOpenShop()" aria-label="Loket Tiket Bus" style="position:absolute;left:66%;top:56%;width:22%;height:16%;background:transparent;border:none;cursor:pointer;z-index:7;opacity:0"></button>
        <div style="max-width:480px;margin:0 auto">
       <div style="display:flex;justify-content:space-between;align-items:center">
 <div style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(10px);padding:8px 14px;border-radius:999px;color:#fff;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.3)">🪙 <span id="bolangWorldCoins">0</span> <span style="color:#FDE68A">KOIN</span></div>
@@ -6006,8 +6011,6 @@ updateAchLabel();
 </div>
 <!-- HOTSPOT KLIK GEDUNG - invisible, nempel di gambar -->
 <!-- Balai Desa: pencet gedungnya -> buka Main Sekarang -->
-<button onclick="bolangOpenBalaiDesa()" aria-label="Balai Desa" style="position:absolute;left:30%;top:36%;width:42%;height:16%;background:transparent;border:none;cursor:pointer;z-index:6;opacity:0"></button>
-<button onclick="bolangOpenShop()" aria-label="Loket Tiket Bus" style="position:absolute;left:62%;top:53%;width:26%;height:14%;background:transparent;border:none;cursor:pointer;z-index:6;opacity:0"></button>
     </div>
   </div>
 </div>
