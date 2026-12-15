@@ -5990,9 +5990,9 @@ updateAchLabel();
 <div id="bolangWorld" style="display:none;position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;z-index:10002;background:#0B0714">
      <div id="bolangWorldBg" style="position:relative;height:100vh;height:100dvh;overflow:hidden;background-image:url('aset/desa-bg.jpg');background-size:100% 100%;background-position:center;background-repeat:no-repeat;padding:10px;padding-bottom:10px;font-family:system-ui,-apple-system,sans-serif">
  <!-- BOLANG DI TANAH DEPAN RUMAH GUBUK -->
-<div style="position:absolute;left:5%;bottom:12%;width:90px;height:130px;background:transparent;z-index:5">
-<canvas id="bolangWorld3dCanvas" style="width:90px;height:130px;display:block;background:transparent"></canvas>
-</div>   
+<div style="position:absolute;left:5%;bottom:12%;width:260px;height:400px;background:transparent;z-index:5;transform:scale(0.35);transform-origin:bottom left;pointer-events:none">
+<canvas id="bolangWorld3dCanvas" style="width:260px;height:400px;display:block;background:transparent"></canvas>
+</div>
        <div style="max-width:480px;margin:0 auto">
       <div style="display:flex;justify-content:space-between;align-items:center">
 <div style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(10px);padding:8px 14px;border-radius:999px;color:#fff;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.3)">🪙 <span id="bolangWorldCoins">0</span> <span style="color:#FDE68A">KOIN</span></div>
@@ -6123,12 +6123,12 @@ function bolangWorld3dInit(){
   if(typeof THREE === 'undefined' || !THREE.GLTFLoader){ console.log('BOLANG 3D: THREE gak ke-load'); return; }
   bolangWorld3dStarted = true;
   console.log('BOLANG 3D: init jalan');
-canvas.width = 180; canvas.height = 260;
+canvas.width = 520; canvas.height = 860;
 let renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-renderer.setSize(90, 130, false);
+renderer.setSize(260, 400, false);
 let scene = new THREE.Scene();
-let camera = new THREE.PerspectiveCamera(35, 90/130, 0.1, 100);
+let camera = new THREE.PerspectiveCamera(35,260/400, 0.1, 100);
   scene.add(new THREE.AmbientLight(0xffffff, 1.4));
   let light = new THREE.DirectionalLight(0xffffff, 1.6);
   light.position.set(2, 4, 3);
