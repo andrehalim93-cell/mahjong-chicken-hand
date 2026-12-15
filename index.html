@@ -3536,6 +3536,15 @@ const BOLANG_LEVELS = [
 // Posisi sekarang. Default Desa Lantai 0. Di-load dari server di 6C.
 let bolangLevel = 0;
 let bolangFloor = 0;
+// TIKET: dipisah dari berangkat. Beli di Loket, pake di Bus.
+let bolangOwnedTicket = null; // {toLevel, toFloor, ticket, price}
+try{ bolangOwnedTicket = JSON.parse(localStorage.getItem('bolang_ticket')||'null'); }catch(e){ bolangOwnedTicket = null; }
+function bolangTicketKey(info){ return info.next.toLevel + '-' + info.next.toFloor; }
+function bolangHasTicketFor(info){
+  if(!bolangOwnedTicket || !info) return false;
+  return bolangOwnedTicket.toLevel === info.next.toLevel && bolangOwnedTicket.toFloor === info.next.toFloor;
+}
+function bolangSaveTicket(){ try{ localStorage.setItem('bolang_ticket', JSON.stringify(bolangOwnedTicket)); }catch(e){} }
   // Title yang udah kebuka. Mulai kosong, SANG PETUALANG baru dapet abis lewat Desa, sisanya ??? sampe tamat kota itu.
   let bolangTitles = [];
   // 6C revisi: mulai tanpa title. Kalo belum ada title, tampil ???.
@@ -4079,65 +4088,88 @@ function bolangNextInfo(){
 function bolangOpenShop(){
   let info = bolangNextInfo();
   if(!info) return toast('Udah mentok, gak ada tujuan lagi.');
-  if(info.next.toLevel >= BOLANG_LEVELS.length){
-    toast('🔒 Turnamen Australia belum dibuka. Tunggu TAHAP 7.');
-    return;
-  }
+  if(info.next.toLevel >= BOLANG_LEVELS.length){ toast('🔒 Turnamen Australia belum dibuka.'); return; }
   let pos = document.getElementById('bolangShopPos'); if(pos) pos.innerText = bolangLevelObj().city + ' - ' + bolangFloorObj().name;
   let dest = document.getElementById('bolangShopDest'); if(dest) dest.innerText = info.destName;
   let tk = document.getElementById('bolangShopTicket'); if(tk) tk.innerText = info.next.ticket + ' - ' + info.next.price.toLocaleString('id-ID');
   let rq = document.getElementById('bolangShopReq');
   if(rq){
-    if(info.isCity) rq.innerText = 'Koin >= ' + info.need.toLocaleString('id-ID') + ' (' + info.next.price.toLocaleString('id-ID') + ' tiket + sisa ' + info.next.minMoney.toLocaleString('id-ID') + ')';
-    else rq.innerText = 'Koin >= ' + info.need.toLocaleString('id-ID') + ', abis itu dipotong ' + info.next.price.toLocaleString('id-ID') + ' buat tiket';
+    if(info.isCity) rq.innerText = 'Harga tiket: ' + info.next.price.toLocaleString('id-ID') + ' | Sisa koin minimal pas berangkat: ' + info.next.minMoney.toLocaleString('id-ID');
+    else rq.innerText = 'Harga tiket: ' + info.next.price.toLocaleString('id-ID') + ' | Sisa koin minimal pas berangkat: ' + info.next.minMoney.toLocaleString('id-ID');
   }
   let cn = document.getElementById('bolangShopCoins'); if(cn) cn.innerText = bolangCoins.toLocaleString('id-ID');
   let tt = document.getElementById('bolangShopTitle');
   if(tt) tt.innerText = info.isCity ? ('Dapet title: ' + bolangLevelObj().title) : 'Gak dapet title, title cuma pas pindah kota';
+  // Status tiket
+  let st = document.getElementById('bolangShopTicketStatus');
+  if(st) st.innerText = bolangHasTicketFor(info) ? '🎟️ Tiket: UDAH PUNYA - tinggal klik Bus buat berangkat!' : '🎟️ Tiket: BELUM PUNYA';
   let warn = document.getElementById('bolangShopWarn');
   let btn = document.getElementById('bolangShopBuyBtn');
-  if(bolangCoins < info.need){
-    if(warn){ warn.style.display = 'block'; warn.innerText = '❌ Koin kurang ' + (info.need - bolangCoins).toLocaleString('id-ID') + ' lagi. Menangin dulu di ' + bolangFloorObj().name + '.'; }
-    if(btn){ btn.innerText = '❌ KOIN KURANG'; btn.style.opacity = '0.5'; }
+  if(bolangHasTicketFor(info)){
+    if(warn){ warn.style.display='block'; warn.innerText='✅ Tiket udah dibeli. Tutup ini, klik gambar Bus di jalan raya buat berangkat.'; }
+    if(btn){ btn.innerText='✅ UDAH PUNYA TIKET'; btn.style.opacity='0.5'; }
+  } else if(bolangCoins < info.next.price){
+    if(warn){ warn.style.display='block'; warn.innerText='❌ Koin kurang buat beli tiket. Butuh '+info.next.price.toLocaleString('id-ID')+', koin lu '+bolangCoins.toLocaleString('id-ID')+'.'; }
+    if(btn){ btn.innerText='❌ KOIN KURANG'; btn.style.opacity='0.5'; }
   } else {
-    if(warn) warn.style.display = 'none';
-    if(btn){ btn.innerText = '✅ BELI + BERANGKAT (' + info.next.price.toLocaleString('id-ID') + ')'; btn.style.opacity = '1'; }
+    if(warn) warn.style.display='none';
+    if(btn){ btn.innerText='🎟️ BELI TIKET DOANG ('+info.next.price.toLocaleString('id-ID')+')'; btn.style.opacity='1'; }
   }
-  let m = document.getElementById('bolangShopModal'); if(m) m.style.display = 'flex';
+  let m = document.getElementById('bolangShopModal'); if(m) m.style.display='flex';
 }
 function bolangCloseShop(){
-  let m = document.getElementById('bolangShopModal'); if(m) m.style.display = 'none';
+  let m = document.getElementById('bolangShopModal'); if(m) m.style.display='none';
 }
+// SHOP SEKARANG CUMA BELI TIKET, GAK BERANGKAT
 function bolangBuyTicket(){
   let info = bolangNextInfo();
   if(!info) return;
-    if(info.next.toLevel > 10){ toast('🔒 Turnamen Australia belum dibuka.'); return; }
-  if(bolangCoins < info.need){
-    toast('❌ Koin kurang! Butuh ' + info.need.toLocaleString('id-ID') + ', koin lu ' + bolangCoins.toLocaleString('id-ID') + '.');
-    bolangOpenShop();
-    return;
+  if(bolangHasTicketFor(info)){ toast('🎟️ Tiket udah punya, tinggal klik Bus!'); bolangOpenShop(); return; }
+  if(bolangCoins < info.next.price){
+    toast('❌ Koin kurang buat beli tiket! Butuh '+info.next.price.toLocaleString('id-ID'));
+    bolangOpenShop(); return;
   }
   bolangCoins -= info.next.price;
+  bolangOwnedTicket = { toLevel: info.next.toLevel, toFloor: info.next.toFloor, ticket: info.next.ticket, price: info.next.price };
+  bolangSaveTicket();
+  bolangSaveNow();
+  toast('🎟️ Tiket '+info.next.ticket+' kebeli! Klik gambar Bus di jalan raya buat berangkat.');
+  bolangOpenShop();
+}
+// KLIK BUS = BERANGKAT, CEK TIKET + SISA KOIN
+function bolangClickBus(){
+  let info = bolangNextInfo();
+  if(!info) return toast('🏆 Udah mentok, gak ada tujuan lagi.');
+  if(!bolangHasTicketFor(info)){
+    toast('🎟️ Belum punya tiket! Beli dulu di Loket.');
+    bolangOpenShop(); return;
+  }
+  if(bolangCoins < info.next.minMoney){
+    toast('❌ Koin sisa kurang! Buat berangkat ke '+info.destName+' butuh sisa koin '+info.next.minMoney.toLocaleString('id-ID')+', koin lu '+bolangCoins.toLocaleString('id-ID')+'. Menangin dulu di '+bolangFloorObj().name+'.');
+    return;
+  }
+  // Lolos: tiket ada + sisa koin cukup
   if(info.isCity){
     let t = bolangLevelObj().title;
-    if(t && !(bolangTitles || []).includes(t)) bolangTitles.push(t);
-    if(t){ toast('🏆 TITLE BARU KEBUKA: ' + t + '!'); bolangActiveTitle = t; }
+    if(t && !(bolangTitles||[]).includes(t)) bolangTitles.push(t);
+    if(t){ toast('🏆 TITLE BARU KEBUKA: '+t+'!'); bolangActiveTitle = t; }
   }
   bolangLevel = info.next.toLevel;
   bolangFloor = info.next.toFloor;
+  bolangOwnedTicket = null; // tiket kepake
+  bolangSaveTicket();
   bolangSaveNow();
-  bolangCloseShop();
   let tm = document.getElementById('bolangTravelModal');
   let em = document.getElementById('bolangTravelEmoji');
   let tx = document.getElementById('bolangTravelText');
   if(em) em.innerText = info.isCity ? (info.next.ticket === 'BUS' ? '🚌' : '✈️') : '🛗';
-  if(tx) tx.innerText = info.isCity ? ('OTW ke ' + BOLANG_LEVELS[bolangLevel].city + '...') : ('OTW ke ' + BOLANG_LEVELS[bolangLevel].floors[bolangFloor].name + '...');
-  if(tm) tm.style.display = 'flex';
+  if(tx) tx.innerText = info.isCity ? ('OTW ke '+BOLANG_LEVELS[bolangLevel].city+'...') : ('OTW ke '+BOLANG_LEVELS[bolangLevel].floors[bolangFloor].name+'...');
+  if(tm) tm.style.display='flex';
   setTimeout(()=>{
-    if(tm) tm.style.display = 'none';
+    if(tm) tm.style.display='none';
     bolangUpdateProgress();
     bolangRenderWorld();
-    toast('📍 Nyampe di ' + BOLANG_LEVELS[bolangLevel].city + ' - ' + BOLANG_LEVELS[bolangLevel].floors[bolangFloor].name + '!');
+    toast('📍 Nyampe di '+BOLANG_LEVELS[bolangLevel].city+' - '+BOLANG_LEVELS[bolangLevel].floors[bolangFloor].name+'!');
   }, 1200);
 }
 // ===== BOLANG - TAHAP 3: STORYTELLER + MODAL 10.000 =====
@@ -6002,6 +6034,8 @@ updateAchLabel();
       <div style="display:flex;justify-content:space-between;align-items:center">
 <div style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(10px);padding:8px 14px;border-radius:999px;color:#fff;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.3)">🪙 <span id="bolangWorldCoins">0</span> <span style="color:#FDE68A">KOIN</span></div>
 <button onclick="bolangExitWorld()" style="background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.4);color:#fff;padding:9px 14px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕ Keluar</button>
+<!-- BUS: di jalan raya bawah, X 28-90%, Y 80-98% - klik buat berangkat -->
+<button onclick="bolangClickBus()" aria-label="Bus Berangkat" style="position:absolute;left:28%;top:80%;width:62%;height:18%;background:transparent;border:none;cursor:pointer;z-index:7;opacity:0"></button>      
       </div>
       <div style="text-align:center;margin-top:22px">
 <h1 id="bolangWorldCity" style="margin:10px 0 6px;font-size:38px;line-height:1;font-weight:900;letter-spacing:-1px;color:#422006;text-shadow:0 2px 0 #fff,0 0 12px rgba(255,255,255,.9)">DESA</h1>
@@ -6093,15 +6127,16 @@ updateAchLabel();
     <div style="font-size:50px">🛒</div>
     <h2 style="color:#fde68a;margin:8px 0">LOKET TIKET</h2>
     <div style="background:rgba(0,0,0,.4);border-radius:14px;padding:12px;margin:12px 0;font-size:13px;color:#fff;line-height:1.7;text-align:left">
-      📍 Posisi: <b id="bolangShopPos">DESA</b><br>
-      🎯 Tujuan: <b id="bolangShopDest">JAKARTA</b><br>
-      🎟️ Tiket: <b id="bolangShopTicket">BUS - 50.000</b><br>
-      🪙 Koin: <b id="bolangShopCoins">0</b><br>
-      🏆 Title kalo pindah kota: <b id="bolangShopTitle">-</b>
+📍 Posisi: <b id="bolangShopPos">DESA</b><br>
+🎯 Tujuan: <b id="bolangShopDest">JAKARTA</b><br>
+🎟️ Tiket: <b id="bolangShopTicket">BUS - 50.000</b><br>
+🪙 Koin: <b id="bolangShopCoins">0</b><br>
+<b id="bolangShopTicketStatus">🎟️ Tiket: BELUM PUNYA</b><br>
+🏆 Title kalo pindah kota: <b id="bolangShopTitle">-</b>
     </div>
     <div id="bolangShopWarn" style="display:none;color:#fca5a5;font-size:12px;margin-bottom:10px"></div>
     <div style="display:flex;gap:10px">
-      <button id="bolangShopBuyBtn" class="btn btn-gold" onclick="bolangBuyTicket()" style="flex:1">✅ BELI + BERANGKAT</button>
+      <button id="bolangShopBuyBtn" class="btn btn-gold" onclick="bolangBuyTicket()" style="flex:1">🎟️ BELI TIKET DOANG</button>
       <button class="btn btn-dark" onclick="bolangCloseShop()" style="flex:1">❌ BATAL</button>
     </div>
   </div>
