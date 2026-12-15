@@ -4134,11 +4134,8 @@ function bolangBuyTicket(){
   toast('🎟️ Tiket '+info.next.ticket+' kebeli! Klik gambar Bus di jalan raya buat berangkat.');
   bolangOpenShop();
 }
-// KLIK BUS = BERANGKAT, CEK TIKET + SISA KOIN
-// KLIK BUS = BUKA POPUP BUS, BUKAN LANGSUNG BERANGKAT
-function bolangClickBus(){
-  bolangOpenBus();
-}
+// KLIK BUS = BUKA POPUP BUS
+function bolangClickBus(){ bolangOpenBus(); }
 function bolangOpenBus(){
   let info = bolangNextInfo();
   if(!info) return toast('🏆 Udah mentok, gak ada tujuan lagi.');
@@ -4157,7 +4154,7 @@ function bolangOpenBus(){
     if(warn){ warn.style.display='block'; warn.innerText='❌ Tiket belum ada. Pencet tombol BELI DI LOKET di bawah.'; }
     if(btn){ btn.innerText='❌ BELUM ADA TIKET'; btn.style.opacity='0.5'; }
   } else if(bolangCoins < info.next.minMoney){
-    if(warn){ warn.style.display='block'; warn.innerText='❌ Koin sisa kurang! Butuh sisa '+info.next.minMoney.toLocaleString('id-ID')+', koin lu '+bolangCoins.toLocaleString('id-ID')+'.'; }
+    if(warn){ warn.style.display='block'; warn.innerText='❌ Koin sisa kurang! Butuh sisa '+info.next.minMoney.toLocaleString('id-ID'); }
     if(btn){ btn.innerText='❌ KOIN KURANG'; btn.style.opacity='0.5'; }
   } else {
     if(warn) warn.style.display='none';
@@ -4168,12 +4165,11 @@ function bolangOpenBus(){
 function bolangCloseBus(){
   let m = document.getElementById('bolangBusModal'); if(m) m.style.display='none';
 }
-// TOMBOL BERANGKAT DI POPUP BUS
 function bolangBusDepart(){
   let info = bolangNextInfo();
   if(!info) return;
   if(!bolangHasTicketFor(info)){ toast('🎟️ Belum punya tiket! Beli dulu di Loket.'); return; }
-  if(bolangCoins < info.next.minMoney){ toast('❌ Koin sisa kurang! Butuh sisa '+info.next.minMoney.toLocaleString('id-ID')); return; }
+  if(bolangCoins < info.next.minMoney){ toast('❌ Koin sisa kurang!'); return; }
   if(info.isCity){
     let t = bolangLevelObj().title;
     if(t && !(bolangTitles||[]).includes(t)) bolangTitles.push(t);
@@ -4185,34 +4181,6 @@ function bolangBusDepart(){
   bolangSaveTicket();
   bolangSaveNow();
   bolangCloseBus();
-  let tm = document.getElementById('bolangTravelModal');
-  let em = document.getElementById('bolangTravelEmoji');
-  let tx = document.getElementById('bolangTravelText');
-  if(em) em.innerText = info.isCity ? (info.next.ticket === 'BUS' ? '🚌' : '✈️') : '🛗';
-  if(tx) tx.innerText = info.isCity ? ('OTW ke '+BOLANG_LEVELS[bolangLevel].city+'...') : ('OTW ke '+BOLANG_LEVELS[bolangLevel].floors[bolangFloor].name+'...');
-  if(tm) tm.style.display='flex';
-  setTimeout(()=>{
-    if(tm) tm.style.display='none';
-    bolangUpdateProgress();
-    bolangRenderWorld();
-    toast('📍 Nyampe di '+BOLANG_LEVELS[bolangLevel].city+' - '+BOLANG_LEVELS[bolangLevel].floors[bolangFloor].name+'!');
-  }, 1200);
-}
-  if(bolangCoins < info.next.minMoney){
-    toast('❌ Koin sisa kurang! Buat berangkat ke '+info.destName+' butuh sisa koin '+info.next.minMoney.toLocaleString('id-ID')+', koin lu '+bolangCoins.toLocaleString('id-ID')+'. Menangin dulu di '+bolangFloorObj().name+'.');
-    return;
-  }
-  // Lolos: tiket ada + sisa koin cukup
-  if(info.isCity){
-    let t = bolangLevelObj().title;
-    if(t && !(bolangTitles||[]).includes(t)) bolangTitles.push(t);
-    if(t){ toast('🏆 TITLE BARU KEBUKA: '+t+'!'); bolangActiveTitle = t; }
-  }
-  bolangLevel = info.next.toLevel;
-  bolangFloor = info.next.toFloor;
-  bolangOwnedTicket = null; // tiket kepake
-  bolangSaveTicket();
-  bolangSaveNow();
   let tm = document.getElementById('bolangTravelModal');
   let em = document.getElementById('bolangTravelEmoji');
   let tx = document.getElementById('bolangTravelText');
