@@ -6152,7 +6152,12 @@ function bolangWorld3dInit(){
     model = gltf.scene;
     scene.add(model);
     // Simpen semua tulang tangan sekali aja (_1, _2, _3), biar gak traverse tiap frame
-    model.traverse((o)=>{ if(o.isBone && /upperarm/i.test(o.name)) bolangArmBones.push(o); });
+    model.traverse((o)=>{ 
+  if(o.isBone && /upperarm/i.test(o.name)){ 
+    o.userData.orig = o.rotation.clone(); 
+    bolangArmBones.push(o); 
+  } 
+});
     console.log('BOLANG 3D tulang tangan ketemu:', bolangArmBones.map(b=>b.name));
     // AUTO-FIT: ukur model-nya, taro tengahnya di 0,0,0, biar full sampe kaki, gak kepotong
     let box = new THREE.Box3().setFromObject(model);
@@ -6187,9 +6192,10 @@ function bolangWorld3dInit(){
       // Paksa tangan turun tiap frame, puter SEMUA upperarm (_1, _2, _3)
       // Soalnya GLB ini ada 3 skeleton numpuk, yang keliatan itu _1
 for(let b of bolangArmBones){
-  b.rotation.set(0, 0, 0);
-  if(/upperarmL/i.test(b.name)) b.rotation.x = -0.7;
-  if(/upperarmR/i.test(b.name)) b.rotation.x = -0.7;
+  // Balikin ke posisi asli dulu, baru ditambah, bukan di-reset ke 0
+  b.rotation.copy(b.userData.orig);
+  if(/upperarmL/i.test(b.name)) b.rotation.z += 1.4;
+  if(/upperarmR/i.test(b.name)) b.rotation.z -= 1.4;
 }
     }
     renderer.render(scene, camera);
