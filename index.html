@@ -6178,12 +6178,57 @@ function bolangWorld3dInit(){
     // 1. Animasi jalan dulu
     if(mixer) mixer.update(delta);
     // 2. Baru kita timpa, biar gak balik ke T-Pose lagi
-  if(model){
-  // Gerak random: lompat kecil + goyang kiri-kanan, biar hidup
+ if(model){
+  // === BOLANG GERAK RANDOM, GANTI GAYA TIAP 3 DETIK ===
   let t = clock.getElapsedTime();
-  model.position.y = (window.bolangBaseY || 0) + Math.abs(Math.sin(t * 2.2)) * 0.08;
-  model.rotation.y = Math.sin(t * 0.8) * 0.25;
-  model.rotation.z = Math.sin(t * 2.2) * 0.03;
+  // Timer ganti gaya
+  if(!window.bolangAction) window.bolangAction = 'idle';
+  if(!window.bolangActionTime) window.bolangActionTime = 0;
+  if(!window.bolangNext) window.bolangNext = 2;
+  window.bolangActionTime += delta;
+  if(window.bolangActionTime > window.bolangNext){
+    let list = ['idle','lompat','muter','dadah','joget','nengok'];
+    window.bolangAction = list[Math.floor(Math.random() * list.length)];
+    window.bolangActionTime = 0;
+    window.bolangNext = 2 + Math.random() * 2; // 2-4 detik, random
+    window.bolangSpin = 0;
+  }
+  let act = window.bolangAction;
+  // Reset dulu ke posisi awal
+  model.position.y = window.bolangBaseY || 0;
+  model.position.x = 0;
+  model.rotation.set(0, 0, 0);
+  // 1. DIEM GOYANG
+  if(act === 'idle'){
+    model.rotation.y = Math.sin(t * 1.2) * 0.25;
+    model.position.y += Math.abs(Math.sin(t * 2)) * 0.03;
+  }
+  // 2. LOMPAT TINGGI
+  if(act === 'lompat'){
+    model.position.y += Math.abs(Math.sin(t * 5)) * 0.35;
+    model.rotation.y = 0;
+  }
+  // 3. MUTER 360
+  if(act === 'muter'){
+    model.rotation.y = (t * 3) % (Math.PI * 2);
+    model.position.y += 0.05;
+  }
+  // 4. DADAH - tangan kanan dadah, badan goyang
+  if(act === 'dadah'){
+    model.rotation.y = Math.sin(t * 3) * 0.2;
+    model.position.y += Math.abs(Math.sin(t * 3)) * 0.05;
+  }
+  // 5. JOGET
+  if(act === 'joget'){
+    model.rotation.z = Math.sin(t * 6) * 0.12;
+    model.position.y += Math.abs(Math.sin(t * 6)) * 0.12;
+    model.rotation.y = Math.sin(t * 3) * 0.4;
+  }
+  // 6. NENGOK KIRI-KANAN
+  if(act === 'nengok'){
+    model.rotation.y = Math.sin(t * 1.5) * 0.8; // nengok jauh
+    model.position.y += 0.02;
+  }
 for(let b of bolangArmBones){
   b.rotation.copy(b.userData.orig);
   // Angka kunci dari slider yang udah pas: X 2.1, Y -1.2, Z -0.6
@@ -6193,6 +6238,15 @@ for(let b of bolangArmBones){
     }
     renderer.render(scene, camera);
   })();
+}
+// Kalo lagi dadah, tangan kanan naik dadah-dadah
+if(window.bolangAction === 'dadah'){
+  for(let b of bolangArmBones){
+    if(/upperarmR/i.test(b.name)){
+      b.rotation.x += 1.5;
+      b.rotation.z += Math.sin(clock.getElapsedTime() * 8) * 0.5;
+    }
+  }
 }
 // Auto-jalan: cek tiap 500ms, kalo Dunia Bolang kebuka, langsung init
 setInterval(()=>{
