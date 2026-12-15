@@ -6236,22 +6236,21 @@ model.rotation.set(0, 0, 0);
   }
 for(let b of bolangArmBones){
   b.rotation.copy(b.userData.orig);
-  // Angka kunci dari slider yang udah pas: X 2.1, Y -1.2, Z -0.6
   if(/upperarmL/i.test(b.name)){ b.rotation.x += 2.1; b.rotation.y += -1.2; b.rotation.z += -0.6; }
   if(/upperarmR/i.test(b.name)){ b.rotation.x += 2.1; b.rotation.y -= -1.2; b.rotation.z -= -0.6; }
 }
-}
-// Kalo lagi dadah, tangan kanan naik + goyang-goyang
+// Dadah di DALEM if(model), biar act-nya kebaca
 if(act === 'dadah'){
   for(let b of bolangArmBones){
     if(/upperarmR/i.test(b.name)){
-      b.rotation.x = b.userData.orig.x + 0.5; // angkat ke atas
+      b.rotation.x = b.userData.orig.x + 0.5;
       b.rotation.y = b.userData.orig.y + 0;
-      b.rotation.z = b.userData.orig.z + Math.sin(t * 10) * 0.8; // goyang kiri-kanan cepet
+      b.rotation.z = b.userData.orig.z + Math.sin(t * 10) * 0.8;
     }
   }
 }
-    renderer.render(scene, camera);
+} // <-- penutup if(model) pindah ke sini, SESUDAH dadah
+renderer.render(scene, camera);
   })();
 }
 // Auto-jalan: cek tiap 500ms, kalo Dunia Bolang kebuka, langsung init
