@@ -6154,7 +6154,8 @@ function bolangWorld3dInit(){
     let center = box.getCenter(new THREE.Vector3());
     let size = box.getSize(new THREE.Vector3());
     model.position.sub(center);
-    window.bolangBaseY = model.position.y;
+window.bolangBaseY = model.position.y - 0.25; // turunin 0.25 biar kepala gak mentok atas
+model.position.y = window.bolangBaseY;
     // Kamera mundur otomatis sesuai tinggi model
     let maxDim = Math.max(size.x, size.y, size.z);
     let dist = maxDim / (2 * Math.tan(THREE.MathUtils.degToRad(35) / 2)) * 1.15;
@@ -6205,7 +6206,7 @@ function bolangWorld3dInit(){
   }
   // 2. LOMPAT TINGGI
   if(act === 'lompat'){
-    model.position.y += Math.abs(Math.sin(t * 5)) * 0.35;
+    model.position.y += Math.abs(Math.sin(t * 5)) * 0.25;
     model.rotation.y = 0;
   }
   // 3. MUTER 360
@@ -6235,18 +6236,19 @@ for(let b of bolangArmBones){
   if(/upperarmL/i.test(b.name)){ b.rotation.x += 2.1; b.rotation.y += -1.2; b.rotation.z += -0.6; }
   if(/upperarmR/i.test(b.name)){ b.rotation.x += 2.1; b.rotation.y -= -1.2; b.rotation.z -= -0.6; }
 }
-    }
-    renderer.render(scene, camera);
-  })();
 }
-// Kalo lagi dadah, tangan kanan naik dadah-dadah
-if(window.bolangAction === 'dadah'){
+// Kalo lagi dadah, tangan kanan naik + goyang-goyang
+if(act === 'dadah'){
   for(let b of bolangArmBones){
     if(/upperarmR/i.test(b.name)){
-      b.rotation.x += 1.5;
-      b.rotation.z += Math.sin(clock.getElapsedTime() * 8) * 0.5;
+      b.rotation.x = b.userData.orig.x + 0.5; // angkat ke atas
+      b.rotation.y = b.userData.orig.y + 0;
+      b.rotation.z = b.userData.orig.z + Math.sin(t * 10) * 0.8; // goyang kiri-kanan cepet
     }
   }
+}
+    renderer.render(scene, camera);
+  })();
 }
 // Auto-jalan: cek tiap 500ms, kalo Dunia Bolang kebuka, langsung init
 setInterval(()=>{
