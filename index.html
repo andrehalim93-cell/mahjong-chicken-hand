@@ -6188,8 +6188,8 @@ function bolangWorld3dInit(){
       // Soalnya GLB ini ada 3 skeleton numpuk, yang keliatan itu _1
 for(let b of bolangArmBones){
   b.rotation.set(0, 0, 0);
-  if(/upperarmL/i.test(b.name)) b.rotation.z = 1.4;
-  if(/upperarmR/i.test(b.name)) b.rotation.z = -1.4;
+  if(/upperarmL/i.test(b.name)) b.rotation.x = 0.7;
+  if(/upperarmR/i.test(b.name)) b.rotation.x = 0.7;
 }
     }
     renderer.render(scene, camera);
