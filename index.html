@@ -6002,6 +6002,12 @@ updateAchLabel();
       <div style="text-align:center;margin:20px 0 6px">
       <div style="width:260px;height:400px;margin:0 auto;background:transparent">
       <canvas id="bolangWorld3dCanvas" style="width:260px;height:400px;display:block;background:transparent"></canvas>
+      <div id="bolangDebug" style="background:rgba(0,0,0,.6);padding:10px;border-radius:10px;margin-top:8px;color:#fff;font-size:12px">
+  <div>Upperarm X: <input type="range" id="dbgX" min="-3" max="3" step="0.1" value="0" style="width:140px"> <span id="dbgXVal">0</span></div>
+  <div>Upperarm Y: <input type="range" id="dbgY" min="-3" max="3" step="0.1" value="0" style="width:140px"> <span id="dbgYVal">0</span></div>
+  <div>Upperarm Z: <input type="range" id="dbgZ" min="-3" max="3" step="0.1" value="0" style="width:140px"> <span id="dbgZVal">0</span></div>
+  <div style="margin-top:6px;color:#fde68a">Geser sampe tangan turun, terus fotoin angka X/Y/Z nya ke gua</div>
+</div>
       </div>
         <div style="margin-top:12px;font-weight:900;color:#fff;font-size:16px;letter-spacing:1px">BOLANG</div>
         <div id="bolangWorldTitle" style="margin-top:6px;font-size:11px;font-weight:800;color:#FDE68A;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.35);display:inline-block;padding:5px 12px;border-radius:999px">🏆 ???</div>
@@ -6191,11 +6197,17 @@ function bolangWorld3dInit(){
       model.rotation.y += 0.005;
       // Paksa tangan turun tiap frame, puter SEMUA upperarm (_1, _2, _3)
       // Soalnya GLB ini ada 3 skeleton numpuk, yang keliatan itu _1
+let dx = parseFloat(document.getElementById('dbgX')?.value || 0);
+let dy = parseFloat(document.getElementById('dbgY')?.value || 0);
+let dz = parseFloat(document.getElementById('dbgZ')?.value || 0);
+document.getElementById('dbgXVal').textContent = dx;
+document.getElementById('dbgYVal').textContent = dy;
+document.getElementById('dbgZVal').textContent = dz;
 for(let b of bolangArmBones){
-  // Balikin ke posisi asli dulu, baru ditambah, bukan di-reset ke 0
   b.rotation.copy(b.userData.orig);
-  if(/upperarmL/i.test(b.name)) b.rotation.z += 1.4;
-  if(/upperarmR/i.test(b.name)) b.rotation.z -= 1.4;
+  // Kiri kanan dibalik, biar simetris
+  if(/upperarmL/i.test(b.name)){ b.rotation.x += dx; b.rotation.y += dy; b.rotation.z += dz; }
+  if(/upperarmR/i.test(b.name)){ b.rotation.x += dx; b.rotation.y -= dy; b.rotation.z -= dz; }
 }
     }
     renderer.render(scene, camera);
