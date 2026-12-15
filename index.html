@@ -6186,17 +6186,11 @@ function bolangWorld3dInit(){
       model.rotation.y += 0.005;
       // Paksa tangan turun tiap frame, puter SEMUA upperarm (_1, _2, _3)
       // Soalnya GLB ini ada 3 skeleton numpuk, yang keliatan itu _1
-       for(let b of bolangArmBones){
-        if(/upperarmL/i.test(b.name)) b.rotation.z = 1.4;
-        if(/upperarmR/i.test(b.name)) b.rotation.z = -1.4;
-        if(/lowerarm/i.test(b.name)) b.rotation.set(0, 0, 0);
-      }
-      // Lurusin siku-nya juga, biar tangan-nya gak nekuk ke pundak
-      model.traverse((o)=>{
-        if(o.isBone && /lowerarm/i.test(o.name)){
-          o.rotation.set(0, 0, 0);
-        }
-      });
+for(let b of bolangArmBones){
+  b.rotation.set(0, 0, 0);
+  if(/upperarmL/i.test(b.name)) b.rotation.z = 1.4;
+  if(/upperarmR/i.test(b.name)) b.rotation.z = -1.4;
+}
     }
     renderer.render(scene, camera);
   })();
