@@ -3602,6 +3602,12 @@ function bolangApplyDesaPos(){
     let key = im.alt === 'Gubuk Bolang' ? 'rumah' : im.alt === 'Balai Desa' ? 'balai' : im.alt === 'Loket Tiket Bus' ? 'loket' : 'bus';
     let p = desaPos[key]; if(!p) return;
     im.style.left = p.x + '%'; im.style.top = p.y + '%'; im.style.bottom = 'auto'; im.style.width = p.w + '%';
+    let ch = document.getElementById('bolangWorldChar');
+if(ch && desaPos.bolang){
+  ch.style.left = desaPos.bolang.x + '%';
+  ch.style.bottom = desaPos.bolang.y + '%';
+  ch.style.transform = 'scale(' + (desaPos.bolang.w/100) + ')';
+}
   });
 }
 function bolangTogglePosPanel(){
