@@ -1865,6 +1865,21 @@ button[onclick*="fullscreen"], button[onclick*="FullScreen"]{
   0%,100%{ opacity:1; }
   50%{ opacity:.4; }
 }
+.klik-bangunan{
+  cursor:pointer;
+  border:3px solid #facc15;
+  border-radius:16px;
+  background:rgba(0,0,0,.15);
+  box-shadow:0 0 10px rgba(250,204,21,.7);
+  animation:borderKedip 1.6s ease-in-out infinite;
+  transition:transform .2s;
+}
+.klik-bangunan:hover{ transform:scale(1.04); }
+@keyframes borderKedip{
+  0%,100%{ border-color:rgba(250,204,21,.4); box-shadow:0 0 4px rgba(250,204,21,.4); }
+  50%{ border-color:#facc15; box-shadow:0 0 14px rgba(250,204,21,1); }
+}
+#bolangWorldLayers img{ pointer-events:auto; }
 </style>
 </head>
 <body>
