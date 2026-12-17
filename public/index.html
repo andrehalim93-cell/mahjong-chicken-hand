@@ -1870,6 +1870,7 @@ button[onclick*="fullscreen"], button[onclick*="FullScreen"]{
   50%{ filter:drop-shadow(0 4px 6px rgba(0,0,0,.35)) drop-shadow(0 0 14px rgba(250,204,21,.9)); }
 }
 #bolangWorldLayers img{ pointer-events:auto; }
+#toast{ z-index:10010 !important; }
 </style>
 </head>
 <body>
@@ -3602,7 +3603,50 @@ function bolangBuildPosControls(){
 function bolangSaveDesaPos(){ try{ localStorage.setItem('desa_pos', JSON.stringify(desaPos)); }catch(e){} toast('💾 Posisi Desa ke-simpan di HP ini!'); bolangTogglePosPanel(); }
 function bolangResetDesaPos(){ desaPos = { rumah:{x:57,y:58,w:50}, balai:{x:0,y:45,w:53}, loket:{x:0,y:73,w:39}, bus:{x:50,y:80,w:53}, bolang:{x:5,y:12,w:35} }; try{ localStorage.removeItem('desa_pos'); }catch(e){} bolangApplyDesaPos(); bolangBuildPosControls(); toast('🔄 Reset ke posisi awal'); }
 function bolangOpenRumah(){
-  toast('🛖 Ini gubuk Bolang. Tempat istirahat sebelum bertani & bertanding!');
+  if(!currentUser) return toast('Login dulu!');
+  let m = document.getElementById('bolangRumahModal'); if(!m) return;
+  // Nama asli, bukan "Bolang"
+  let name = (typeof bolangGetPlayerName === 'function' ? bolangGetPlayerName() : '') || (currentUser && currentUser.display_name) || 'Bolang';
+  let n = document.getElementById('bolangRumahName'); if(n) n.innerText = name;
+  let c = document.getElementById('bolangRumahCoins'); if(c) c.innerText = (typeof bolangCoins !== 'undefined' ? bolangCoins : 0).toLocaleString('id-ID');
+  let t = document.getElementById('bolangRumahTitle'); if(t) t.innerText = (typeof bolangActiveTitle !== 'undefined' && bolangActiveTitle) ? bolangActiveTitle : '???';
+  let city = document.getElementById('bolangRumahCity'); if(city) city.innerText = '📍 ' + (typeof bolangLevelObj === 'function' ? bolangLevelObj().city : 'DESA');
+  // Char: pake avatar asli kalo ada, kalo gak ada pake emoji petani
+  let ch = document.getElementById('bolangRumahChar');
+  if(ch){
+    let av = (currentUser && currentUser.avatar) || '';
+    if(av && av.indexOf('/') !== -1) ch.innerHTML = '<img src="'+av+'" style="width:100%;height:100%;object-fit:cover">';
+    else if(av) ch.innerText = av;
+    else ch.innerText = '🧑‍🌾';
+  }
+  // Lemari piala: dari title yang udah kebuka
+  let grid = document.getElementById('bolangRumahTrophies');
+  let empty = document.getElementById('bolangRumahTrophyEmpty');
+  let count = document.getElementById('bolangRumahTrophyCount');
+  let titles = (typeof bolangTitles !== 'undefined' ? bolangTitles : []) || [];
+  // SANG PETUALANG gak ada pialanya, jadi gak usah ditampilin
+  let trophyTitles = titles.filter(x => x !== 'SANG PETUALANG');
+  if(count) count.innerText = trophyTitles.length + ' / 10';
+  if(grid){
+    if(!trophyTitles.length){
+      grid.innerHTML = '';
+      if(empty) empty.style.display = 'block';
+    } else {
+      if(empty) empty.style.display = 'none';
+      grid.innerHTML = trophyTitles.map(tt=>{
+        let img = (typeof bolangTrophyImg === 'function' ? bolangTrophyImg(tt) : '');
+        let inner = img ? '<img src="'+img+'" style="width:100%;height:38px;object-fit:contain">' : '<div style="font-size:28px">🏆</div>';
+        return '<div title="'+tt+'" style="background:#1e293b;border:1px solid #f59e0b;border-radius:12px;padding:8px 4px;text-align:center"><div>'+inner+'</div><div style="font-size:9px;color:#fde68a;line-height:1.2;margin-top:4px">'+tt+'</div></div>';
+      }).join('');
+      // Slot kosong biar keliatan lemarinya masih ada tempat
+      let sisa = Math.max(0, 10 - trophyTitles.length);
+      for(let i=0;i<sisa;i++) grid.innerHTML += '<div style="background:rgba(255,255,255,.05);border:1px dashed #475569;border-radius:12px;padding:8px 4px;text-align:center;opacity:.6"><div style="font-size:28px">🔒</div><div style="font-size:9px;color:#94a3b8;margin-top:4px">???</div></div>';
+    }
+  }
+  m.style.display = 'flex';
+}
+function bolangCloseRumah(){
+  let m = document.getElementById('bolangRumahModal'); if(m) m.style.display = 'none';
 }
 function bolangOpenBalaiDesa(){
   if(!currentUser) return toast('Login dulu!');
@@ -6170,6 +6214,40 @@ updateAchLabel();
     <div style="font-size:11px;color:#94a3b8;margin-top:10px">Menang 3x = RAJA MAHJONG. Kalah sekali = gugur, nunggu 3 jam di cafe.</div>
   </div>
 </div>
+<!-- RUMAH BOLANG - PROFIL + LEMARI PIALA -->
+<div id="bolangRumahModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10003;align-items:center;justify-content:center;padding:16px">
+  <div style="background:#0f172a;border:2px solid #f59e0b;border-radius:20px;padding:18px;max-width:440px;width:100%;max-height:90vh;overflow:auto">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h2 style="color:#fde68a;margin:0">🛖 GUBUK BOLANG</h2>
+      <button onclick="bolangCloseRumah()" style="background:#334155;color:#fff;border:none;width:32px;height:32px;border-radius:999px;cursor:pointer;font-weight:900">✕</button>
+    </div>
+    <div style="display:flex;gap:14px;margin-top:14px;align-items:center;background:rgba(0,0,0,.35);border-radius:16px;padding:14px">
+      <!-- CHAR DIEM -->
+      <div style="flex-shrink:0;text-align:center">
+        <div id="bolangRumahChar" style="width:92px;height:92px;border-radius:999px;background:#1e293b;border:2px solid #f59e0b;display:flex;align-items:center;justify-content:center;font-size:54px;animation:bolangRumahIdle 2s ease-in-out infinite;overflow:hidden">🧑‍🌾</div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:6px">Lagi istirahat...</div>
+      </div>
+      <!-- NAMA ASLI, BUKAN BOLANG -->
+      <div style="flex:1;min-width:0">
+        <div id="bolangRumahName" style="color:#fff;font-weight:900;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">-</div>
+        <div style="color:#fde68a;font-size:13px;margin-top:2px">🪙 <b id="bolangRumahCoins">0</b> KOIN</div>
+        <div style="color:#a7f3d0;font-size:13px;margin-top:2px">🏆 <b id="bolangRumahTitle">???</b></div>
+        <div id="bolangRumahCity" style="color:#94a3b8;font-size:12px;margin-top:2px">📍 DESA</div>
+      </div>
+    </div>
+    <!-- LEMARI PIALA -->
+    <div style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="color:#fde68a">🗄️ LEMARI PIALA</b>
+        <span id="bolangRumahTrophyCount" style="color:#94a3b8;font-size:12px">0 / 10</span>
+      </div>
+      <div id="bolangRumahTrophies" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px"></div>
+      <div id="bolangRumahTrophyEmpty" style="display:none;text-align:center;color:#94a3b8;font-size:12px;margin-top:10px">Belum ada piala. Menangin kota buat isi lemari ini! 🏆</div>
+    </div>
+    <button class="btn btn-gold" onclick="bolangCloseRumah()" style="margin-top:14px">✅ TUTUP</button>
+  </div>
+</div>
+<style>@keyframes bolangRumahIdle{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-6px) } }</style>
 <!-- 6F: MODAL CAFE 3 JAM - NUNGGU JADWAL BERIKUTNYA -->
 <div id="bolangCafeModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:10008;align-items:center;justify-content:center;padding:16px">
   <div style="background:#0f172a;border:2px solid #f59e0b;border-radius:20px;padding:22px;max-width:400px;width:100%;text-align:center;color:#fff">
