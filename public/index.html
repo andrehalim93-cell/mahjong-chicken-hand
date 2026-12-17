@@ -6116,17 +6116,6 @@ updateAchLabel();
 <!-- BOLANG - TAHAP 3R: DUNIA BOLANG FULL SCREEN, BERSIH, BEDA DARI HOME -->
 <div id="bolangWorld" style="display:none;position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;z-index:10002;background:#0B0714">
      <div id="bolangWorldBg" style="position:relative;height:100vh;height:100dvh;overflow:hidden;background-image:url('assets/desa/bg.jpg');background-size:100% 100%;background-position:center;background-repeat:no-repeat;padding:10px;padding-bottom:10px;font-family:system-ui,-apple-system,sans-serif">
- <!-- BOLANG DI TANAH DEPAN RUMAH GUBUK -->
-<div style="position:absolute;left:5%;bottom:12%;width:260px;height:400px;background:transparent;z-index:5;transform:scale(0.35);transform-origin:bottom left;pointer-events:none">
-<canvas id="bolangWorld3dCanvas" style="width:260px;height:400px;display:block;background:transparent"></canvas>
-</div>
-<!-- LAYER DESA - 5 ASET, CUMA MUNCUL DI DESA -->
-<div id="bolangWorldLayers" style="position:absolute;inset:0;z-index:6;pointer-events:none">
-  <img src="assets/desa/rumah.png" class="klik-bangunan" onclick="bolangOpenRumah()" alt="Gubuk Bolang" style="position:absolute;left:2%;bottom:10%;width:30%">
-  <img src="assets/desa/balai.png" class="klik-bangunan" onclick="bolangOpenBalaiDesa()" alt="Balai Desa" style="position:absolute;left:30%;top:30%;width:42%">
-  <img src="assets/desa/loket.png" class="klik-bangunan" onclick="bolangOpenShop()" alt="Loket Tiket Bus" style="position:absolute;right:5%;top:42%;width:26%">
-  <img src="assets/desa/bus.png" class="klik-bangunan" onclick="bolangClickBus()" alt="Bus" style="position:absolute;right:3%;bottom:6%;width:46%">
-</div>
 <!-- PANEL ATUR POSISI DESA - SEMENTARA -->
 <button onclick="bolangTogglePosPanel()" style="position:absolute;top:70px;right:10px;z-index:50;background:#facc15;border:none;padding:8px 12px;border-radius:999px;font-weight:800;cursor:pointer">⚙️ ATUR POSISI</button>
 <div id="bolangPosPanel" style="display:none;position:absolute;top:110px;right:10px;left:10px;z-index:50;background:rgba(0,0,0,.9);color:#fff;border:2px solid #facc15;border-radius:16px;padding:12px;font-size:12px;max-height:60vh;overflow:auto">
@@ -6137,6 +6126,17 @@ updateAchLabel();
     <button onclick="bolangResetDesaPos()" style="flex:1;background:#ef4444;border:none;padding:10px;border-radius:10px;font-weight:800;color:#fff">🔄 RESET</button>
     <button onclick="bolangTogglePosPanel()" style="flex:1;background:#334155;border:none;padding:10px;border-radius:10px;font-weight:800;color:#fff">TUTUP</button>
   </div>
+</div>
+<!-- BOLANG DI TANAH DEPAN RUMAH GUBUK -->
+<div style="position:absolute;left:5%;bottom:12%;width:260px;height:400px;background:transparent;z-index:5;transform:scale(0.35);transform-origin:bottom left;pointer-events:none">
+<canvas id="bolangWorld3dCanvas" style="width:260px;height:400px;display:block;background:transparent"></canvas>
+</div>
+<!-- LAYER DESA - 5 ASET, CUMA MUNCUL DI DESA -->
+<div id="bolangWorldLayers" style="position:absolute;inset:0;z-index:6;pointer-events:none">
+  <img src="assets/desa/rumah.png" class="klik-bangunan" onclick="bolangOpenRumah()" alt="Gubuk Bolang" style="position:absolute;left:2%;bottom:10%;width:30%">
+  <img src="assets/desa/balai.png" class="klik-bangunan" onclick="bolangOpenBalaiDesa()" alt="Balai Desa" style="position:absolute;left:30%;top:30%;width:42%">
+  <img src="assets/desa/loket.png" class="klik-bangunan" onclick="bolangOpenShop()" alt="Loket Tiket Bus" style="position:absolute;right:5%;top:42%;width:26%">
+  <img src="assets/desa/bus.png" class="klik-bangunan" onclick="bolangClickBus()" alt="Bus" style="position:absolute;right:3%;bottom:6%;width:46%">
 </div>
        <div style="max-width:480px;margin:0 auto">
       <div style="display:flex;justify-content:space-between;align-items:center">
