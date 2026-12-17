@@ -4098,7 +4098,7 @@ function bolangRenderTasks(){
   let tiketText = isCity ? ('Beli tiket ' + nx.ticket + ' - ' + (nx.price||0).toLocaleString('id-ID')) : ('Beli tiket ' + nx.ticket + ' - ' + (nx.price||0).toLocaleString('id-ID'));
   box.innerHTML =
     '<div>' + t1 + ' 1. ' + tiketText + '</div>' +
-    '<div>' + t2 + ' 2. Kumpulkan koin akumulasi ' + total.toLocaleString('id-ID') + ' <span style="color:#92400e">(' + (typeof bolangCoins !== 'undefined' ? bolangCoins : 0).toLocaleString('id-ID') + ' / ' + total.toLocaleString('id-ID') + ')</span></div>' +
+    '<div>' + t2 + ' 2. Kumpulkan koin akumulasi ' + total.toLocaleString('id-ID') + ' <span style="color:#fde68a">(' + (typeof bolangCoins !== 'undefined' ? bolangCoins : 0).toLocaleString('id-ID') + ' / ' + total.toLocaleString('id-ID') + ')</span></div>' +
     '<div>' + t3 + ' 3. ' + naikText + '</div>';
 }
 function bolangRenderWorld(){
@@ -4145,28 +4145,9 @@ function bolangStartLangit(){
     requestAnimationFrame(()=>{ requestAnimationFrame(()=>{ awan.style.left = dariKiri ? '110%' : '-15%'; }); });
     setTimeout(()=>{ awan.remove(); }, (dur + 1) * 1000);
   }
-  function spawnBurung(){
-    let w = document.getElementById('bolangWorld'); if(!w || w.style.display === 'none') return;
-    let jumlah = Math.random() < 0.3 ? 3 : 1;
-    let baseTop = 8 + Math.random() * 28;
-    let dariKiri = Math.random() < 0.5;
-    let dur = 8 + Math.random() * 6;
-    for(let i=0;i<jumlah;i++){
-      let b = document.createElement('div');
-      b.innerText = '🐦';
-      let offY = i * 14;
-      // FIX: sama, pake left % doang
-      b.style.cssText = 'position:absolute;top:' + (baseTop + offY) + '%;font-size:' + (16 + Math.random() * 8) + 'px;line-height:1;left:' + (dariKiri ? '-5%' : '105%') + ';transform:' + (dariKiri ? 'none' : 'scaleX(-1)') + ';';
-      b.style.transition = 'left ' + dur + 's linear';
-      b.animate([{ transform: 'translateY(0) ' + (dariKiri ? '' : 'scaleX(-1)') }, { transform: 'translateY(-6px) ' + (dariKiri ? '' : 'scaleX(-1)') }, { transform: 'translateY(0) ' + (dariKiri ? '' : 'scaleX(-1)') }], { duration: 500 + Math.random() * 300, iterations: Infinity });
-      langit.appendChild(b);
-      requestAnimationFrame(()=>{ requestAnimationFrame(()=>{ b.style.left = dariKiri ? '105%' : '-5%'; }); });
-      setTimeout(()=>{ b.remove(); }, (dur + 1) * 1000);
-    }
-  }
+  
   spawnAwan(); setTimeout(spawnAwan, 800); setTimeout(spawnAwan, 1600);
   setInterval(spawnAwan, 8000);
-  setInterval(spawnBurung, 6000);
 }
 // ===== TROPHY - FOLDER KHUSUS DI GITHUB =====
 const BOLANG_TROPHY_IMG = {
@@ -6243,9 +6224,9 @@ updateAchLabel();
 <button onclick="bolangExitWorld()" style="background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.4);color:#fff;padding:9px 14px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕ Keluar</button>
      </div>
   <!-- LIST TUGAS - KOTAK HIJAU DI SCREENSHOT -->
-<div id="bolangTaskList" style="position:absolute;right:4%;top:30%;width:38%;max-width:260px;z-index:7;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);border:1.5px solid rgba(255,255,255,.6);border-radius:14px;padding:10px;box-shadow:0 6px 16px rgba(0,0,0,.35)">
-  <div style="font-weight:900;color:#fff;font-size:13px;text-align:left;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.8)">📋 TUGAS - <span id="bolangTaskCity">DESA</span></div>
-  <div id="bolangTaskItems" style="margin-top:8px;font-size:12px;font-weight:700;color:#fff;line-height:1.6;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.8)"></div>
+<div id="bolangTaskList" style="position:absolute;right:4%;top:22%;width:32%;max-width:210px;z-index:7;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);border:1.5px solid rgba(255,255,255,.6);border-radius:12px;padding:8px;box-shadow:0 6px 16px rgba(0,0,0,.35)">
+  <div style="font-weight:900;color:#fff;font-size:11px;text-align:left;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.8)">📋 TUGAS - <span id="bolangTaskCity">DESA</span></div>
+  <div id="bolangTaskItems" style="margin-top:6px;font-size:10.5px;font-weight:700;color:#fff;line-height:1.5;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.8)"></div>
 </div>
       <div style="text-align:center;margin-top:22px">
 <h1 id="bolangWorldCity" style="margin:10px 0 6px;font-size:38px;line-height:1;font-weight:900;letter-spacing:-1px;color:#422006;text-shadow:0 2px 0 #fff,0 0 12px rgba(255,255,255,.9)">DESA</h1>
