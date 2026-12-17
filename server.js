@@ -8,6 +8,7 @@ const rateLimit = require('express-rate-limit');
 
 const app = express();
 const ALLOWED_ORIGINS = ['https://mahjong-chicken-hand.onrender.com', 'http://localhost:3000'];
+app.use(helmet({ contentSecurityPolicy: false, crossOriginEmbedderPolicy: false }));
 app.use(cors({ origin: ALLOWED_ORIGINS, credentials: true }));
 // RATE LIMIT: biar gak bisa di-spam / bruteforce
 const apiLimiter = rateLimit({ windowMs: 1 * 60 * 1000, max: 120, message: { ok: false, error: 'Kebanyakan request, tunggu sebentar!' } });
