@@ -8,8 +8,11 @@ const path = require('path');
 const app = express();
 app.use(cors());
 app.use(express.json());
-app.use(express.static(path.join(__dirname)));
-
+// BLOKIR file sensitif, biar gak bisa di-download
+app.get('/server.js', (req,res)=>res.status(404).send('Not found'));
+app.get('/package.json', (req,res)=>res.status(404).send('Not found'));
+app.get('/.env', (req,res)=>res.status(404).send('Not found'));
+app.use(express.static(path.join(__dirname, 'public')));
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: "*", methods: ["GET","POST"] }, pingTimeout: 60000, pingInterval: 25000 });
 const PORT = process.env.PORT || 3000;
@@ -503,8 +506,7 @@ await supabase.from('users').update({ach: clean}).eq('id', normId(id));
 });
 // ============ AKHIR TAMBAHAN BARU ============
 app.get('/health', (req, res) => res.send('OK'))
-app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
-
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 let rooms = {};
 
 // ============ TILE HELPERS ============
