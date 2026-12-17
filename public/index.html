@@ -3593,7 +3593,7 @@ function bolangHideLoading(){ let o = document.getElementById('bolangLoadingOver
 function bolangCheckpoint(){ return bolangFloorObj().checkpoint || 1; }
 function bolangProgressPct(){ return Math.min(100, Math.round(bolangCheckpoint() / BOLANG_TOTAL_CHECKPOINT * 100)); }
 // ===== ATUR POSISI DESA - SEMENTARA, HAPUS KALO UDAH PAS =====
-let desaPos = { rumah:{x:2,y:78,w:30}, balai:{x:30,y:32,w:42}, loket:{x:69,y:44,w:26}, bus:{x:51,y:82,w:46} };
+let desaPos = { rumah:{x:57,y:58,w:50}, balai:{x:0,y:45,w:53}, loket:{x:0,y:73,w:39}, bus:{x:50,y:80,w:53}, bolang:{x:5,y:12,w:35} };
 try{ let s = JSON.parse(localStorage.getItem('desa_pos')||'null'); if(s) desaPos = s; }catch(e){}
 function bolangApplyDesaPos(){
   let map = { rumah:'assets/desa/rumah.png', balai:'assets/desa/balai.png', loket:'assets/desa/loket.png', bus:'assets/desa/bus.png' };
@@ -3612,7 +3612,7 @@ function bolangTogglePosPanel(){
 function bolangBuildPosControls(){
   let c = document.getElementById('bolangPosControls'); if(!c) return;
   let html = '';
-  ['rumah','balai','loket','bus'].forEach(k=>{
+  ['rumah','balai','loket','bus','bolang'].forEach(k=>{
     let p = desaPos[k];
     html += '<div style="border:1px solid #444;border-radius:10px;padding:8px;margin-bottom:8px"><b style="text-transform:uppercase">'+k+'</b>'
       + '<br>X: <input type="range" min="0" max="90" value="'+p.x+'" oninput="desaPos.'+k+'.x=+this.value;bolangApplyDesaPos()"> '+p.x+'%'
@@ -6128,7 +6128,7 @@ updateAchLabel();
   </div>
 </div>
 <!-- BOLANG DI TANAH DEPAN RUMAH GUBUK -->
-<div style="position:absolute;left:5%;bottom:12%;width:260px;height:400px;background:transparent;z-index:5;transform:scale(0.35);transform-origin:bottom left;pointer-events:none">
+<div id="bolangWorldChar" style="position:absolute;left:5%;bottom:12%;width:260px;height:400px;background:transparent;z-index:5;transform:scale(0.35);transform-origin:bottom left;pointer-events:none">
 <canvas id="bolangWorld3dCanvas" style="width:260px;height:400px;display:block;background:transparent"></canvas>
 </div>
 <!-- LAYER DESA - 5 ASET, CUMA MUNCUL DI DESA -->
