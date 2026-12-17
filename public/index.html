@@ -4133,46 +4133,40 @@ function bolangStartLangit(){
   function spawnAwan(){
     let w = document.getElementById('bolangWorld'); if(!w || w.style.display === 'none') return;
     let awan = document.createElement('div');
-    let size = 40 + Math.random() * 70; // 40 - 110px, random
-    let top = Math.random() * 32; // cuma di langit atas, 0-32%
+    let size = 40 + Math.random() * 70;
+    let top = Math.random() * 32;
     let dariKiri = Math.random() < 0.5;
-    let dur = 25 + Math.random() * 30; // 25-55 detik, pelan
+    let dur = 25 + Math.random() * 30;
     awan.innerText = '☁️';
-    awan.style.cssText = 'position:absolute;top:' + top + '%;font-size:' + size + 'px;opacity:' + (0.5 + Math.random() * 0.4) + ';line-height:1;filter:blur(' + (Math.random() < 0.3 ? 1 : 0) + 'px);' + (dariKiri ? 'left:-120px;' : 'right:-120px;transform:scaleX(-1);');
-    awan.style.transition = 'transform ' + dur + 's linear, left ' + dur + 's linear, right ' + dur + 's linear';
+    // FIX: awal & akhir sama-sama %, biar transition-nya jalan
+    awan.style.cssText = 'position:absolute;top:' + top + '%;font-size:' + size + 'px;opacity:' + (0.5 + Math.random() * 0.4) + ';line-height:1;left:' + (dariKiri ? '-15%' : '110%') + ';';
+    awan.style.transition = 'left ' + dur + 's linear';
     langit.appendChild(awan);
-    requestAnimationFrame(()=>{
-      if(dariKiri) awan.style.left = '110%';
-      else awan.style.right = '110%';
-    });
+    requestAnimationFrame(()=>{ requestAnimationFrame(()=>{ awan.style.left = dariKiri ? '110%' : '-15%'; }); });
     setTimeout(()=>{ awan.remove(); }, (dur + 1) * 1000);
   }
   function spawnBurung(){
     let w = document.getElementById('bolangWorld'); if(!w || w.style.display === 'none') return;
-    let jumlah = Math.random() < 0.3 ? 3 : 1; // 30% rombongan 3 ekor
-    let baseTop = 8 + Math.random() * 28; // 8-36%, di langit
+    let jumlah = Math.random() < 0.3 ? 3 : 1;
+    let baseTop = 8 + Math.random() * 28;
     let dariKiri = Math.random() < 0.5;
-    let dur = 8 + Math.random() * 6; // 8-14 detik, lebih cepet dari awan
+    let dur = 8 + Math.random() * 6;
     for(let i=0;i<jumlah;i++){
       let b = document.createElement('div');
       b.innerText = '🐦';
-      let offY = i * 14, offX = i * -22;
-      b.style.cssText = 'position:absolute;top:' + (baseTop + offY) + '%;font-size:' + (16 + Math.random() * 8) + 'px;line-height:1;' + (dariKiri ? 'left:' + offX + 'px;' : 'right:' + offX + 'px;transform:scaleX(-1);');
-      b.style.transition = 'left ' + dur + 's linear, right ' + dur + 's linear';
-      // Ngepak - naik turun dikit
-      b.animate([{ transform: 'translateY(0)' + (dariKiri ? '' : ' scaleX(-1)') }, { transform: 'translateY(-6px)' + (dariKiri ? '' : ' scaleX(-1)') }, { transform: 'translateY(0)' + (dariKiri ? '' : ' scaleX(-1)') }], { duration: 500 + Math.random() * 300, iterations: Infinity });
+      let offY = i * 14;
+      // FIX: sama, pake left % doang
+      b.style.cssText = 'position:absolute;top:' + (baseTop + offY) + '%;font-size:' + (16 + Math.random() * 8) + 'px;line-height:1;left:' + (dariKiri ? '-5%' : '105%') + ';transform:' + (dariKiri ? 'none' : 'scaleX(-1)') + ';';
+      b.style.transition = 'left ' + dur + 's linear';
+      b.animate([{ transform: 'translateY(0) ' + (dariKiri ? '' : 'scaleX(-1)') }, { transform: 'translateY(-6px) ' + (dariKiri ? '' : 'scaleX(-1)') }, { transform: 'translateY(0) ' + (dariKiri ? '' : 'scaleX(-1)') }], { duration: 500 + Math.random() * 300, iterations: Infinity });
       langit.appendChild(b);
-      requestAnimationFrame(()=>{
-        if(dariKiri) b.style.left = '110%';
-        else b.style.right = '110%';
-      });
+      requestAnimationFrame(()=>{ requestAnimationFrame(()=>{ b.style.left = dariKiri ? '105%' : '-5%'; }); });
       setTimeout(()=>{ b.remove(); }, (dur + 1) * 1000);
     }
   }
-  // Awal: langsung isi 2 awan biar gak kosong
   spawnAwan(); setTimeout(spawnAwan, 800); setTimeout(spawnAwan, 1600);
-  setInterval(spawnAwan, 8000); // awan baru tiap 8 detik
-  setInterval(spawnBurung, 6000); // burung baru tiap 6 detik
+  setInterval(spawnAwan, 8000);
+  setInterval(spawnBurung, 6000);
 }
 // ===== TROPHY - FOLDER KHUSUS DI GITHUB =====
 const BOLANG_TROPHY_IMG = {
