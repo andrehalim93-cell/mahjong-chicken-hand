@@ -3616,9 +3616,11 @@ function bolangOpenRumah(){
   let ch = document.getElementById('bolangWorldChar');
   if(slot && ch && ch.parentNode !== slot){
     bolangRumahCharBack = { parent: ch.parentNode, style: ch.getAttribute('style') || '' };
-    slot.appendChild(ch);
+slot.appendChild(ch);
+    window.bolangFreezeInRumah = true;
     ch.style.position = 'static'; ch.style.left = 'auto'; ch.style.bottom = 'auto';
-    ch.style.width = '110px'; ch.style.height = '150px'; ch.style.transform = 'scale(0.38)'; ch.style.transformOrigin = 'bottom center';
+    ch.style.width = '110px'; ch.style.height = '150px'; ch.style.transform = 'none';
+    let cv = ch.querySelector('canvas'); if(cv){ cv.style.width = '110px'; cv.style.height = '150px'; cv.style.display = 'block'; }
   }
   // LEMARI PIALA - 10 slot, 5 atas 5 bawah (grid otomatis)
   let grid = document.getElementById('bolangRumahTrophies');
@@ -3648,6 +3650,8 @@ function bolangOpenRumah(){
 }
 function bolangCloseRumah(){
   let m = document.getElementById('bolangRumahModal'); if(m) m.style.display = 'none';
+    window.bolangFreezeInRumah = false;
+  let cv2 = document.getElementById('bolangWorld3dCanvas'); if(cv2){ cv2.style.width = '260px'; cv2.style.height = '400px'; }
   // BALIKIN CANVAS GLB KE DESA
   let ch = document.getElementById('bolangWorldChar');
   if(ch && bolangRumahCharBack && bolangRumahCharBack.parent){
@@ -6385,7 +6389,13 @@ window.bolangBaseZ = model.position.z;
   }, undefined, (e)=>{ console.log('BOLANG 3D GAGAL LOAD:', e); });
   (function animate(){
     requestAnimationFrame(animate);
-    let delta = clock.getDelta();
+let delta = clock.getDelta();
+    // KALO DI POPUP RUMAH, BEKU TOTAL - GA USAH GERAK
+    if(window.bolangFreezeInRumah){
+      if(model){ model.position.y = window.bolangBaseY || 0; model.position.x = window.bolangBaseX || 0; model.position.z = window.bolangBaseZ || 0; model.rotation.set(0,0,0); }
+      renderer.render(scene, camera);
+      return;
+    }
     // 1. Animasi jalan dulu
     if(mixer) mixer.update(delta);
     // 2. Baru kita timpa, biar gak balik ke T-Pose lagi
