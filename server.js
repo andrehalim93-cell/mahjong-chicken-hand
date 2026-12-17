@@ -353,10 +353,9 @@ app.post('/api/bolang-save', async (req,res)=>{
     let { id, coins, story_done, has_entered, level, floor, titles, active_title, authToken } = req.body || {};
     id = normId(id);
     if(!id) return res.json({ok:false, error:'ID kosong!'});
-    if(authToken){
-      let at = authTokens.get(authToken);
-      if(!at || at.exp < Date.now() || at.userId !== id) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'});
-    }
+    if(!authToken) return res.status(401).json({ok:false, error:'Wajib login dulu!'});
+    let at = authTokens.get(authToken);
+    if(!at || at.exp < Date.now() || at.userId !== id) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'});
     let safeCoins = Math.max(0, Math.min(999999999, Math.floor(Number(coins) || 0)));
     // 6C: validasi level/floor, jangan percaya HP mentah-mentah
     let lv = Number(level);
