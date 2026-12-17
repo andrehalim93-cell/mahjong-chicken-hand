@@ -4814,7 +4814,7 @@ setTimeout(()=>{ startTurnTimer(); if(isMyTurn){ playMjSound('turn'); toast('ðŸ”
   updateExitBotBtn();
   achOnGameStart(d.players);
 });
-socket.on('youDrew', d=>{ playMjSound('draw'); if(d.tile){ lastDrawnTileId=d.tile.id; if(!myHand.some(x=>x.id===d.tile.id)){ myHand.push(d.tile); } } renderMyHand(); if(isMyTurn && canHuLocal()) openSelfHuPopup(); });
+socket.on('youDrew', d=>{ playMjSound('draw'); if(d.tile){ lastDrawnTileId=d.tile.id; if(!myHand.some(x=>x.id===d.tile.id)){ myHand.push(d.tile); } } renderMyHand(); if(isMyTurn && (window._lastServerCanHu || canHuLocal())) openSelfHuPopup(); });
 function canHuLocal(){
   let tiles=[...myHand];
   let needSets=4-myMelds.length; // kamu butuh 1 set lagi dari tangan
@@ -4858,6 +4858,7 @@ socket.on('yourHand', d=>{
   { let cnt={}; myHand.forEach(t=>{ cnt[t.key]=(cnt[t.key]||0)+1; if(cnt[t.key]>=4) anKongKey=t.key; }); }
   let jiaTile = myHand.find(t=>myMelds.some(m=>m.type==='pong' && m.tiles[0].key===t.key));
   let acts = [];
+  window._lastServerCanHu = !!d.canHu;
   if(isMyTurn){
     if(d.canHu || canHuLocal()) acts.push({type:'selfHu'});
     if(anKongKey) acts.push({type:'anKong', key:anKongKey});
