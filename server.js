@@ -6,7 +6,8 @@ const cors = require('cors');
 const path = require('path');
 
 const app = express();
-app.use(cors());
+const ALLOWED_ORIGINS = ['https://mahjong-chicken-hand.onrender.com', 'http://localhost:3000'];
+app.use(cors({ origin: ALLOWED_ORIGINS, credentials: true }));
 app.use(express.json());
 // BLOKIR file sensitif, biar gak bisa di-download
 app.get('/server.js', (req,res)=>res.status(404).send('Not found'));
@@ -14,7 +15,7 @@ app.get('/package.json', (req,res)=>res.status(404).send('Not found'));
 app.get('/.env', (req,res)=>res.status(404).send('Not found'));
 app.use(express.static(path.join(__dirname, 'public')));
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: "*", methods: ["GET","POST"] }, pingTimeout: 60000, pingInterval: 25000 });
+const io = new Server(server, { cors: { origin: ALLOWED_ORIGINS, methods: ["GET","POST"], credentials: true }, pingTimeout: 60000, pingInterval: 25000 });
 const PORT = process.env.PORT || 3000;
 function formatWIB(tanggal){
   if(!tanggal) return '-';
