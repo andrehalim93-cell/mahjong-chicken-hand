@@ -3448,6 +3448,7 @@ function bolangEnterWorld(){
   if(w) w.style.display = 'block';
   document.body.style.overflow = 'hidden';
   try{ bolangRenderWorld(); }catch(e){ console.log('BOLANG RENDER GAGAL:', e); }
+  try{ bolangStartLangit(); }catch(e){ console.log('LANGIT GAGAL:', e); }
 }
 // ===== TAHAP 5: BALAI DESA - MEJA LATIHAN LAWAN 3 BOT GAMPANG =====
 let bolangInGame = false;
@@ -4123,6 +4124,55 @@ if(bg && bolangLevel === 0) bg.style.backgroundImage = "url('assets/desa/bg.jpg'
     else if(info.isCity) shopInfo.innerText = '🛒 Ke ' + info.destName + ': Beli tiket ' + info.next.ticket + ' ' + info.next.price.toLocaleString('id-ID') + ' + sisa ' + info.next.minMoney.toLocaleString('id-ID') + ' (butuh total ' + info.need.toLocaleString('id-ID') + ')';
     else shopInfo.innerText = '🛒 Ke ' + info.destName + ': Uang minimal ' + info.need.toLocaleString('id-ID') + ', beli tiket ' + info.next.ticket + ' ' + info.next.price.toLocaleString('id-ID');
   }
+}
+// ===== LANGIT - AWAN + BURUNG RANDOM =====
+let bolangLangitStarted = false;
+function bolangStartLangit(){
+  if(bolangLangitStarted) return; bolangLangitStarted = true;
+  let langit = document.getElementById('bolangLangit'); if(!langit) return;
+  function spawnAwan(){
+    let w = document.getElementById('bolangWorld'); if(!w || w.style.display === 'none') return;
+    let awan = document.createElement('div');
+    let size = 40 + Math.random() * 70; // 40 - 110px, random
+    let top = Math.random() * 32; // cuma di langit atas, 0-32%
+    let dariKiri = Math.random() < 0.5;
+    let dur = 25 + Math.random() * 30; // 25-55 detik, pelan
+    awan.innerText = '☁️';
+    awan.style.cssText = 'position:absolute;top:' + top + '%;font-size:' + size + 'px;opacity:' + (0.5 + Math.random() * 0.4) + ';line-height:1;filter:blur(' + (Math.random() < 0.3 ? 1 : 0) + 'px);' + (dariKiri ? 'left:-120px;' : 'right:-120px;transform:scaleX(-1);');
+    awan.style.transition = 'transform ' + dur + 's linear, left ' + dur + 's linear, right ' + dur + 's linear';
+    langit.appendChild(awan);
+    requestAnimationFrame(()=>{
+      if(dariKiri) awan.style.left = '110%';
+      else awan.style.right = '110%';
+    });
+    setTimeout(()=>{ awan.remove(); }, (dur + 1) * 1000);
+  }
+  function spawnBurung(){
+    let w = document.getElementById('bolangWorld'); if(!w || w.style.display === 'none') return;
+    let jumlah = Math.random() < 0.3 ? 3 : 1; // 30% rombongan 3 ekor
+    let baseTop = 8 + Math.random() * 28; // 8-36%, di langit
+    let dariKiri = Math.random() < 0.5;
+    let dur = 8 + Math.random() * 6; // 8-14 detik, lebih cepet dari awan
+    for(let i=0;i<jumlah;i++){
+      let b = document.createElement('div');
+      b.innerText = '🐦';
+      let offY = i * 14, offX = i * -22;
+      b.style.cssText = 'position:absolute;top:' + (baseTop + offY) + '%;font-size:' + (16 + Math.random() * 8) + 'px;line-height:1;' + (dariKiri ? 'left:' + offX + 'px;' : 'right:' + offX + 'px;transform:scaleX(-1);');
+      b.style.transition = 'left ' + dur + 's linear, right ' + dur + 's linear';
+      // Ngepak - naik turun dikit
+      b.animate([{ transform: 'translateY(0)' + (dariKiri ? '' : ' scaleX(-1)') }, { transform: 'translateY(-6px)' + (dariKiri ? '' : ' scaleX(-1)') }, { transform: 'translateY(0)' + (dariKiri ? '' : ' scaleX(-1)') }], { duration: 500 + Math.random() * 300, iterations: Infinity });
+      langit.appendChild(b);
+      requestAnimationFrame(()=>{
+        if(dariKiri) b.style.left = '110%';
+        else b.style.right = '110%';
+      });
+      setTimeout(()=>{ b.remove(); }, (dur + 1) * 1000);
+    }
+  }
+  // Awal: langsung isi 2 awan biar gak kosong
+  spawnAwan(); setTimeout(spawnAwan, 800); setTimeout(spawnAwan, 1600);
+  setInterval(spawnAwan, 8000); // awan baru tiap 8 detik
+  setInterval(spawnBurung, 6000); // burung baru tiap 6 detik
 }
 // ===== TROPHY - FOLDER KHUSUS DI GITHUB =====
 const BOLANG_TROPHY_IMG = {
@@ -6180,7 +6230,8 @@ updateAchLabel();
 <!-- BOLANG - TAHAP 3R: DUNIA BOLANG FULL SCREEN, BERSIH, BEDA DARI HOME -->
 <div id="bolangWorld" style="display:none;position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;z-index:10002;background:#0B0714">
      <div id="bolangWorldBg" style="position:relative;height:100vh;height:100dvh;overflow:hidden;background-image:url('assets/desa/bg.jpg');background-size:100% 100%;background-position:center;background-repeat:no-repeat;padding:10px;padding-bottom:10px;font-family:system-ui,-apple-system,sans-serif">
-
+<!-- LANGIT - AWAN + BURUNG RANDOM -->
+<div id="bolangLangit" style="position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden"></div>
 <!-- BOLANG DI TANAH DEPAN RUMAH GUBUK -->
 <div id="bolangWorldChar" style="position:absolute;left:43%;bottom:15%;width:260px;height:400px;background:transparent;z-index:5;transform:scale(0.21);transform-origin:bottom left;pointer-events:none">
 <canvas id="bolangWorld3dCanvas" style="width:260px;height:400px;display:block;background:transparent"></canvas>
@@ -6198,7 +6249,7 @@ updateAchLabel();
 <button onclick="bolangExitWorld()" style="background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.4);color:#fff;padding:9px 14px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕ Keluar</button>
      </div>
   <!-- LIST TUGAS - KOTAK HIJAU DI SCREENSHOT -->
-<div id="bolangTaskList" style="position:absolute;right:4%;top:30%;width:38%;max-width:260px;z-index:7;background:transparent;border:none;box-shadow:none;padding:4px">
+<div id="bolangTaskList" style="position:absolute;right:4%;top:30%;width:38%;max-width:260px;z-index:7;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);border:1.5px solid rgba(255,255,255,.6);border-radius:14px;padding:10px;box-shadow:0 6px 16px rgba(0,0,0,.35)">
   <div style="font-weight:900;color:#fff;font-size:13px;text-align:left;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.8)">📋 TUGAS - <span id="bolangTaskCity">DESA</span></div>
   <div id="bolangTaskItems" style="margin-top:8px;font-size:12px;font-weight:700;color:#fff;line-height:1.6;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.8)"></div>
 </div>
