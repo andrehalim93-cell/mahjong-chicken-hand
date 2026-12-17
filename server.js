@@ -1,13 +1,22 @@
-// server.js - MAHJONG CHICKEN HAND ONLINE - FULL FIX + DADU + TIMER + NAMA BOT + PASS + HOST CHECK + DUPLIKAT NAMA
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
 const cors = require('cors');
 const path = require('path');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 
 const app = express();
 const ALLOWED_ORIGINS = ['https://mahjong-chicken-hand.onrender.com', 'http://localhost:3000'];
 app.use(cors({ origin: ALLOWED_ORIGINS, credentials: true }));
+// RATE LIMIT: biar gak bisa di-spam / bruteforce
+const apiLimiter = rateLimit({ windowMs: 1 * 60 * 1000, max: 120, message: { ok: false, error: 'Kebanyakan request, tunggu sebentar!' } });
+const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, message: { ok: false, error: 'Kebanyakan percobaan login, tunggu 15 menit!' } });
+app.use('/api/', apiLimiter);
+app.use('/api/login', loginLimiter);
+app.use('/api/forgot-password', loginLimiter);
+app.use('/api/register', loginLimiter);
+
 app.use(express.json());
 // BLOKIR file sensitif, biar gak bisa di-download
 app.get('/server.js', (req,res)=>res.status(404).send('Not found'));
