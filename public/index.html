@@ -4851,6 +4851,8 @@ function canHuLocal(){
 }
 socket.on('yourHand', d=>{
   myHand=[...new Map((d.hand||[]).map(x=>[x.id,x])).values()];
+  if(d.melds) myMelds = d.melds;
+  if(d.flowers) myFlowers = d.flowers;
   selectedTile=null; renderMyHand();
   let anKongKey = null;
   { let cnt={}; myHand.forEach(t=>{ cnt[t.key]=(cnt[t.key]||0)+1; if(cnt[t.key]>=4) anKongKey=t.key; }); }
