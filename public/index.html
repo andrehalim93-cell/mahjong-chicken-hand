@@ -3592,24 +3592,6 @@ function bolangCancelLoading(){ try{ clearInterval(bolangAutoTimer); }catch(e){}
 function bolangHideLoading(){ let o = document.getElementById('bolangLoadingOverlay'); if(o) o.style.display = 'none'; }
 function bolangCheckpoint(){ return bolangFloorObj().checkpoint || 1; }
 function bolangProgressPct(){ return Math.min(100, Math.round(bolangCheckpoint() / BOLANG_TOTAL_CHECKPOINT * 100)); }
-// ===== ATUR POSISI DESA - SEMENTARA, HAPUS KALO UDAH PAS =====
-let desaPos = { rumah:{x:57,y:58,w:50}, balai:{x:0,y:45,w:53}, loket:{x:0,y:73,w:39}, bus:{x:50,y:80,w:53}, bolang:{x:5,y:12,w:35} };
-try{ let s = JSON.parse(localStorage.getItem('desa_pos')||'null'); if(s) desaPos = Object.assign({ rumah:{x:57,y:58,w:50}, balai:{x:0,y:45,w:53}, loket:{x:0,y:73,w:39}, bus:{x:50,y:80,w:53}, bolang:{x:5,y:12,w:35} }, s); if(!desaPos.bolang) desaPos.bolang = {x:5,y:12,w:35}; }catch(e){}
-function bolangApplyDesaPos(){
-  let map = { rumah:'assets/desa/rumah.png', balai:'assets/desa/balai.png', loket:'assets/desa/loket.png', bus:'assets/desa/bus.png' };
-  let layer = document.getElementById('bolangWorldLayers'); if(!layer) return;
-  layer.querySelectorAll('img').forEach(im=>{
-    let key = im.alt === 'Gubuk Bolang' ? 'rumah' : im.alt === 'Balai Desa' ? 'balai' : im.alt === 'Loket Tiket Bus' ? 'loket' : 'bus';
-    let p = desaPos[key]; if(!p) return;
-    im.style.left = p.x + '%'; im.style.top = p.y + '%'; im.style.bottom = 'auto'; im.style.width = p.w + '%';
-    let ch = document.getElementById('bolangWorldChar');
-if(ch && desaPos.bolang){
-  ch.style.left = desaPos.bolang.x + '%';
-  ch.style.bottom = desaPos.bolang.y + '%';
-  ch.style.transform = 'scale(' + (desaPos.bolang.w/100) + ')';
-}
-  });
-}
 function bolangTogglePosPanel(){
   let p = document.getElementById('bolangPosPanel'); if(!p) return;
   let open = p.style.display === 'none'; p.style.display = open ? 'block' : 'none';
@@ -4043,7 +4025,6 @@ function bolangExitWorld(){
   if(typeof switchHomeTab === 'function') switchHomeTab('bolang');
 }
 function bolangRenderWorld(){
-  try{ bolangApplyDesaPos(); }catch(e){}
   let c = document.getElementById('bolangWorldCoins'); if(c) c.innerText = bolangCoins.toLocaleString('id-ID');
   let pct = bolangProgressPct();
   let bar = document.getElementById('bolangWorldProgressBar'); if(bar) bar.style.width = pct + '%';
@@ -6122,27 +6103,17 @@ updateAchLabel();
 <!-- BOLANG - TAHAP 3R: DUNIA BOLANG FULL SCREEN, BERSIH, BEDA DARI HOME -->
 <div id="bolangWorld" style="display:none;position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;z-index:10002;background:#0B0714">
      <div id="bolangWorldBg" style="position:relative;height:100vh;height:100dvh;overflow:hidden;background-image:url('assets/desa/bg.jpg');background-size:100% 100%;background-position:center;background-repeat:no-repeat;padding:10px;padding-bottom:10px;font-family:system-ui,-apple-system,sans-serif">
-<!-- PANEL ATUR POSISI DESA - SEMENTARA -->
-<button onclick="bolangTogglePosPanel()" style="position:absolute;top:70px;right:10px;z-index:50;background:#facc15;border:none;padding:8px 12px;border-radius:999px;font-weight:800;cursor:pointer">⚙️ ATUR POSISI</button>
-<div id="bolangPosPanel" style="display:none;position:absolute;top:110px;right:10px;left:10px;z-index:50;background:rgba(0,0,0,.9);color:#fff;border:2px solid #facc15;border-radius:16px;padding:12px;font-size:12px;max-height:60vh;overflow:auto">
-  <div style="font-weight:900;margin-bottom:8px">ATUR DESA - geser sampe pas, terus SIMPAN</div>
-  <div id="bolangPosControls"></div>
-  <div style="display:flex;gap:8px;margin-top:10px">
-    <button onclick="bolangSaveDesaPos()" style="flex:1;background:#22c55e;border:none;padding:10px;border-radius:10px;font-weight:800;color:#fff">💾 SIMPAN</button>
-    <button onclick="bolangResetDesaPos()" style="flex:1;background:#ef4444;border:none;padding:10px;border-radius:10px;font-weight:800;color:#fff">🔄 RESET</button>
-    <button onclick="bolangTogglePosPanel()" style="flex:1;background:#334155;border:none;padding:10px;border-radius:10px;font-weight:800;color:#fff">TUTUP</button>
-  </div>
-</div>
+
 <!-- BOLANG DI TANAH DEPAN RUMAH GUBUK -->
-<div id="bolangWorldChar" style="position:absolute;left:5%;bottom:12%;width:260px;height:400px;background:transparent;z-index:5;transform:scale(0.35);transform-origin:bottom left;pointer-events:none">
+<div id="bolangWorldChar" style="position:absolute;left:43%;bottom:10%;width:260px;height:400px;background:transparent;z-index:5;transform:scale(0.21);transform-origin:bottom left;pointer-events:none">
 <canvas id="bolangWorld3dCanvas" style="width:260px;height:400px;display:block;background:transparent"></canvas>
 </div>
 <!-- LAYER DESA - 5 ASET, CUMA MUNCUL DI DESA -->
 <div id="bolangWorldLayers" style="position:absolute;inset:0;z-index:6;pointer-events:none">
-  <img src="assets/desa/rumah.png" class="klik-bangunan" onclick="bolangOpenRumah()" alt="Gubuk Bolang" style="position:absolute;left:2%;bottom:10%;width:30%">
-  <img src="assets/desa/balai.png" class="klik-bangunan" onclick="bolangOpenBalaiDesa()" alt="Balai Desa" style="position:absolute;left:30%;top:30%;width:42%">
-  <img src="assets/desa/loket.png" class="klik-bangunan" onclick="bolangOpenShop()" alt="Loket Tiket Bus" style="position:absolute;right:5%;top:42%;width:26%">
-  <img src="assets/desa/bus.png" class="klik-bangunan" onclick="bolangClickBus()" alt="Bus" style="position:absolute;right:3%;bottom:6%;width:46%">
+  <img src="assets/desa/rumah.png" class="klik-bangunan" onclick="bolangOpenRumah()" alt="Gubuk Bolang" style="position:absolute;left:57%;top:58%;width:50%">
+  <img src="assets/desa/balai.png" class="klik-bangunan" onclick="bolangOpenBalaiDesa()" alt="Balai Desa" style="position:absolute;left:0%;top:45%;width:53%">
+  <img src="assets/desa/loket.png" class="klik-bangunan" onclick="bolangOpenShop()" alt="Loket Tiket Bus" style="position:absolute;left:0%;top:73%;width:32%">
+  <img src="assets/desa/bus.png" class="klik-bangunan" onclick="bolangClickBus()" alt="Bus" style="position:absolute;left:50%;top:80%;width:53%">
 </div>
        <div style="max-width:480px;margin:0 auto">
       <div style="display:flex;justify-content:space-between;align-items:center">
