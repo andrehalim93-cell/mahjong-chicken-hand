@@ -1865,15 +1865,6 @@ button[onclick*="fullscreen"], button[onclick*="FullScreen"]{
   0%,100%{ opacity:1; }
   50%{ opacity:.4; }
 }
-.klik-bangunan{
-  cursor:pointer;
-  border:none;
-  background:none;
-  filter:drop-shadow(0 4px 6px rgba(0,0,0,.35)) drop-shadow(0 0 8px rgba(250,204,21,.55));
-  animation:kilauLembut 2s ease-in-out infinite;
-  transition:transform .2s;
-}
-.klik-bangunan:hover{ transform:scale(1.04); }
 @keyframes kilauLembut{
   0%,100%{ filter:drop-shadow(0 4px 6px rgba(0,0,0,.35)) drop-shadow(0 0 5px rgba(250,204,21,.3)); }
   50%{ filter:drop-shadow(0 4px 6px rgba(0,0,0,.35)) drop-shadow(0 0 14px rgba(250,204,21,.9)); }
@@ -6111,7 +6102,7 @@ updateAchLabel();
 <div id="bolangWorldLayers" style="position:absolute;inset:0;z-index:6;pointer-events:none">
   <img src="assets/desa/rumah.png" class="klik-bangunan" onclick="bolangOpenRumah()" alt="Gubuk Bolang" style="position:absolute;left:57%;top:58%;width:50%">
   <img src="assets/desa/balai.png" class="klik-bangunan" onclick="bolangOpenBalaiDesa()" alt="Balai Desa" style="position:absolute;left:0%;top:45%;width:53%">
-  <img src="assets/desa/loket.png" class="klik-bangunan" onclick="bolangOpenShop()" alt="Loket Tiket Bus" style="position:absolute;left:0%;top:73%;width:32%">
+  <img src="assets/desa/loket.png" class="klik-bangunan" onclick="bolangOpenShop()" alt="Loket Tiket Bus" style="position:absolute;left:0%;top:73%;width:40%">
   <img src="assets/desa/bus.png" class="klik-bangunan" onclick="bolangClickBus()" alt="Bus" style="position:absolute;left:50%;top:80%;width:53%">
 </div>
        <div style="max-width:480px;margin:0 auto">
