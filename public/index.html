@@ -3594,7 +3594,7 @@ function bolangCheckpoint(){ return bolangFloorObj().checkpoint || 1; }
 function bolangProgressPct(){ return Math.min(100, Math.round(bolangCheckpoint() / BOLANG_TOTAL_CHECKPOINT * 100)); }
 // ===== ATUR POSISI DESA - SEMENTARA, HAPUS KALO UDAH PAS =====
 let desaPos = { rumah:{x:57,y:58,w:50}, balai:{x:0,y:45,w:53}, loket:{x:0,y:73,w:39}, bus:{x:50,y:80,w:53}, bolang:{x:5,y:12,w:35} };
-try{ let s = JSON.parse(localStorage.getItem('desa_pos')||'null'); if(s) desaPos = s; }catch(e){}
+try{ let s = JSON.parse(localStorage.getItem('desa_pos')||'null'); if(s) desaPos = Object.assign({ rumah:{x:57,y:58,w:50}, balai:{x:0,y:45,w:53}, loket:{x:0,y:73,w:39}, bus:{x:50,y:80,w:53}, bolang:{x:5,y:12,w:35} }, s); if(!desaPos.bolang) desaPos.bolang = {x:5,y:12,w:35}; }catch(e){}
 function bolangApplyDesaPos(){
   let map = { rumah:'assets/desa/rumah.png', balai:'assets/desa/balai.png', loket:'assets/desa/loket.png', bus:'assets/desa/bus.png' };
   let layer = document.getElementById('bolangWorldLayers'); if(!layer) return;
@@ -3628,7 +3628,7 @@ function bolangBuildPosControls(){
   c.innerHTML = html;
 }
 function bolangSaveDesaPos(){ try{ localStorage.setItem('desa_pos', JSON.stringify(desaPos)); }catch(e){} toast('💾 Posisi Desa ke-simpan di HP ini!'); bolangTogglePosPanel(); }
-function bolangResetDesaPos(){ desaPos = { rumah:{x:2,y:78,w:30}, balai:{x:30,y:32,w:42}, loket:{x:69,y:44,w:26}, bus:{x:51,y:82,w:46} }; try{ localStorage.removeItem('desa_pos'); }catch(e){} bolangApplyDesaPos(); bolangBuildPosControls(); toast('🔄 Reset ke posisi awal'); }
+function bolangResetDesaPos(){ desaPos = { rumah:{x:57,y:58,w:50}, balai:{x:0,y:45,w:53}, loket:{x:0,y:73,w:39}, bus:{x:50,y:80,w:53}, bolang:{x:5,y:12,w:35} }; try{ localStorage.removeItem('desa_pos'); }catch(e){} bolangApplyDesaPos(); bolangBuildPosControls(); toast('🔄 Reset ke posisi awal'); }
 function bolangOpenRumah(){
   toast('🛖 Ini gubuk Bolang. Tempat istirahat sebelum bertani & bertanding!');
 }
