@@ -3592,6 +3592,37 @@ function bolangCancelLoading(){ try{ clearInterval(bolangAutoTimer); }catch(e){}
 function bolangHideLoading(){ let o = document.getElementById('bolangLoadingOverlay'); if(o) o.style.display = 'none'; }
 function bolangCheckpoint(){ return bolangFloorObj().checkpoint || 1; }
 function bolangProgressPct(){ return Math.min(100, Math.round(bolangCheckpoint() / BOLANG_TOTAL_CHECKPOINT * 100)); }
+// ===== ATUR POSISI DESA - SEMENTARA, HAPUS KALO UDAH PAS =====
+let desaPos = { rumah:{x:2,y:78,w:30}, balai:{x:30,y:32,w:42}, loket:{x:69,y:44,w:26}, bus:{x:51,y:82,w:46} };
+try{ let s = JSON.parse(localStorage.getItem('desa_pos')||'null'); if(s) desaPos = s; }catch(e){}
+function bolangApplyDesaPos(){
+  let map = { rumah:'assets/desa/rumah.png', balai:'assets/desa/balai.png', loket:'assets/desa/loket.png', bus:'assets/desa/bus.png' };
+  let layer = document.getElementById('bolangWorldLayers'); if(!layer) return;
+  layer.querySelectorAll('img').forEach(im=>{
+    let key = im.alt === 'Gubuk Bolang' ? 'rumah' : im.alt === 'Balai Desa' ? 'balai' : im.alt === 'Loket Tiket Bus' ? 'loket' : 'bus';
+    let p = desaPos[key]; if(!p) return;
+    im.style.left = p.x + '%'; im.style.top = p.y + '%'; im.style.bottom = 'auto'; im.style.width = p.w + '%';
+  });
+}
+function bolangTogglePosPanel(){
+  let p = document.getElementById('bolangPosPanel'); if(!p) return;
+  let open = p.style.display === 'none'; p.style.display = open ? 'block' : 'none';
+  if(open) bolangBuildPosControls();
+}
+function bolangBuildPosControls(){
+  let c = document.getElementById('bolangPosControls'); if(!c) return;
+  let html = '';
+  ['rumah','balai','loket','bus'].forEach(k=>{
+    let p = desaPos[k];
+    html += '<div style="border:1px solid #444;border-radius:10px;padding:8px;margin-bottom:8px"><b style="text-transform:uppercase">'+k+'</b>'
+      + '<br>X: <input type="range" min="0" max="90" value="'+p.x+'" oninput="desaPos.'+k+'.x=+this.value;bolangApplyDesaPos()"> '+p.x+'%'
+      + '<br>Y: <input type="range" min="0" max="90" value="'+p.y+'" oninput="desaPos.'+k+'.y=+this.value;bolangApplyDesaPos()"> '+p.y+'%'
+      + '<br>SIZE: <input type="range" min="10" max="80" value="'+p.w+'" oninput="desaPos.'+k+'.w=+this.value;bolangApplyDesaPos()"> '+p.w+'%</div>';
+  });
+  c.innerHTML = html;
+}
+function bolangSaveDesaPos(){ try{ localStorage.setItem('desa_pos', JSON.stringify(desaPos)); }catch(e){} toast('💾 Posisi Desa ke-simpan di HP ini!'); bolangTogglePosPanel(); }
+function bolangResetDesaPos(){ desaPos = { rumah:{x:2,y:78,w:30}, balai:{x:30,y:32,w:42}, loket:{x:69,y:44,w:26}, bus:{x:51,y:82,w:46} }; try{ localStorage.removeItem('desa_pos'); }catch(e){} bolangApplyDesaPos(); bolangBuildPosControls(); toast('🔄 Reset ke posisi awal'); }
 function bolangOpenRumah(){
   toast('🛖 Ini gubuk Bolang. Tempat istirahat sebelum bertani & bertanding!');
 }
@@ -4006,6 +4037,7 @@ function bolangExitWorld(){
   if(typeof switchHomeTab === 'function') switchHomeTab('bolang');
 }
 function bolangRenderWorld(){
+  try{ bolangApplyDesaPos(); }catch(e){}
   let c = document.getElementById('bolangWorldCoins'); if(c) c.innerText = bolangCoins.toLocaleString('id-ID');
   let pct = bolangProgressPct();
   let bar = document.getElementById('bolangWorldProgressBar'); if(bar) bar.style.width = pct + '%';
@@ -6094,6 +6126,17 @@ updateAchLabel();
   <img src="assets/desa/balai.png" class="klik-bangunan" onclick="bolangOpenBalaiDesa()" alt="Balai Desa" style="position:absolute;left:30%;top:30%;width:42%">
   <img src="assets/desa/loket.png" class="klik-bangunan" onclick="bolangOpenShop()" alt="Loket Tiket Bus" style="position:absolute;right:5%;top:42%;width:26%">
   <img src="assets/desa/bus.png" class="klik-bangunan" onclick="bolangClickBus()" alt="Bus" style="position:absolute;right:3%;bottom:6%;width:46%">
+</div>
+<!-- PANEL ATUR POSISI DESA - SEMENTARA -->
+<button onclick="bolangTogglePosPanel()" style="position:absolute;top:70px;right:10px;z-index:50;background:#facc15;border:none;padding:8px 12px;border-radius:999px;font-weight:800;cursor:pointer">⚙️ ATUR POSISI</button>
+<div id="bolangPosPanel" style="display:none;position:absolute;top:110px;right:10px;left:10px;z-index:50;background:rgba(0,0,0,.9);color:#fff;border:2px solid #facc15;border-radius:16px;padding:12px;font-size:12px;max-height:60vh;overflow:auto">
+  <div style="font-weight:900;margin-bottom:8px">ATUR DESA - geser sampe pas, terus SIMPAN</div>
+  <div id="bolangPosControls"></div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button onclick="bolangSaveDesaPos()" style="flex:1;background:#22c55e;border:none;padding:10px;border-radius:10px;font-weight:800;color:#fff">💾 SIMPAN</button>
+    <button onclick="bolangResetDesaPos()" style="flex:1;background:#ef4444;border:none;padding:10px;border-radius:10px;font-weight:800;color:#fff">🔄 RESET</button>
+    <button onclick="bolangTogglePosPanel()" style="flex:1;background:#334155;border:none;padding:10px;border-radius:10px;font-weight:800;color:#fff">TUTUP</button>
+  </div>
 </div>
        <div style="max-width:480px;margin:0 auto">
       <div style="display:flex;justify-content:space-between;align-items:center">
