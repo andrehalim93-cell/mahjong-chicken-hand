@@ -4082,6 +4082,7 @@ function bolangRenderTasks(){
   let nx = info.next;
   let total = (nx.price || 0) + (nx.minMoney || 0);
   let dest = info.destName || '';
+  if(info.isCity) dest = dest.split(' - ')[0];
   let isCity = !!info.isCity;
   // Cek tiket udah kebeli belum - cocok sama tujuan sekarang?
   let hasTicket = false;
@@ -6197,9 +6198,9 @@ updateAchLabel();
 <button onclick="bolangExitWorld()" style="background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.4);color:#fff;padding:9px 14px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.3)">✕ Keluar</button>
      </div>
   <!-- LIST TUGAS - KOTAK HIJAU DI SCREENSHOT -->
-<div id="bolangTaskList" style="position:absolute;right:4%;top:30%;width:38%;max-width:260px;z-index:7;background:rgba(255,251,235,.95);border:2px solid #92400e;border-radius:14px;padding:10px;box-shadow:0 6px 16px rgba(0,0,0,.35)">
-  <div style="font-weight:900;color:#92400e;font-size:13px;text-align:center">📋 TUGAS - <span id="bolangTaskCity">DESA</span></div>
-  <div id="bolangTaskItems" style="margin-top:8px;font-size:12px;color:#422006;line-height:1.5"></div>
+<div id="bolangTaskList" style="position:absolute;right:4%;top:30%;width:38%;max-width:260px;z-index:7;background:transparent;border:none;box-shadow:none;padding:4px">
+  <div style="font-weight:900;color:#fff;font-size:13px;text-align:left;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.8)">📋 TUGAS - <span id="bolangTaskCity">DESA</span></div>
+  <div id="bolangTaskItems" style="margin-top:8px;font-size:12px;font-weight:700;color:#fff;line-height:1.6;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 8px rgba(0,0,0,.8)"></div>
 </div>
       <div style="text-align:center;margin-top:22px">
 <h1 id="bolangWorldCity" style="margin:10px 0 6px;font-size:38px;line-height:1;font-weight:900;letter-spacing:-1px;color:#422006;text-shadow:0 2px 0 #fff,0 0 12px rgba(255,255,255,.9)">DESA</h1>
