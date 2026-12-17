@@ -282,9 +282,12 @@ app.get('/api/bolang-get', async (req,res)=>{
 let bolangWorkMap_6E = new Map(); // id -> {level, job, reward, startedAt, endAt, claimed}
 app.post('/api/bolang-work-start', async (req,res)=>{
   try{
-    let { id, level, durationMs, reward, job } = req.body || {};
+    let { id, level, durationMs, reward, job, authToken } = req.body || {};
     id = normId(id);
     if(!id) return res.json({ok:false, error:'ID kosong!'});
+    if(!authToken) return res.status(401).json({ok:false, error:'Wajib login dulu!'});
+    let at1 = authTokens.get(authToken);
+    if(!at1 || at1.exp < Date.now() || at1.userId !== id) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'});
     let cur = bolangWorkMap_6E.get(id);
     if(cur && Date.now() < cur.endAt) return res.json({ok:false, error:'Lu lagi kerja! Tunggu sampe kelar.'});
     let dur = Number(durationMs) || 3600000;
@@ -298,9 +301,12 @@ app.post('/api/bolang-work-start', async (req,res)=>{
 });
 app.post('/api/bolang-work-claim', async (req,res)=>{
   try{
-    let { id } = req.body || {};
+    let { id, authToken } = req.body || {};
     id = normId(id);
     if(!id) return res.json({ok:false, error:'ID kosong!'});
+    if(!authToken) return res.status(401).json({ok:false, error:'Wajib login dulu!'});
+    let at2 = authTokens.get(authToken);
+    if(!at2 || at2.exp < Date.now() || at2.userId !== id) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'});
     let w = bolangWorkMap_6E.get(id);
     if(!w) return res.json({ok:false, error:'Gak ada kerja yang lagi jalan. Mulai kerja dulu!'});
     if(w.claimed) return res.json({ok:false, error:'Udah diklaim! Gak bisa klaim 2x.'});
@@ -320,9 +326,12 @@ app.post('/api/bolang-work-claim', async (req,res)=>{
 let bolangCafeMap_6F = new Map(); // id -> {startedAt, endAt, claimed}
 app.post('/api/bolang-cafe-start', async (req,res)=>{
   try{
-    let { id, durationMs } = req.body || {};
+    let { id, durationMs, authToken } = req.body || {};
     id = normId(id);
     if(!id) return res.json({ok:false, error:'ID kosong!'});
+    if(!authToken) return res.status(401).json({ok:false, error:'Wajib login dulu!'});
+    let at3 = authTokens.get(authToken);
+    if(!at3 || at3.exp < Date.now() || at3.userId !== id) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'});
     let cur = bolangCafeMap_6F.get(id);
     if(cur && Date.now() < cur.endAt) return res.json({ok:false, error:'Lu lagi di cafe! Tunggu sampe kelar.'});
     let dur = Number(durationMs) || (3*3600*1000);
@@ -335,9 +344,12 @@ app.post('/api/bolang-cafe-start', async (req,res)=>{
 });
 app.post('/api/bolang-cafe-claim', async (req,res)=>{
   try{
-    let { id } = req.body || {};
+    let { id, authToken } = req.body || {};
     id = normId(id);
     if(!id) return res.json({ok:false, error:'ID kosong!'});
+    if(!authToken) return res.status(401).json({ok:false, error:'Wajib login dulu!'});
+    let at4 = authTokens.get(authToken);
+    if(!at4 || at4.exp < Date.now() || at4.userId !== id) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'});
     let w = bolangCafeMap_6F.get(id);
     if(!w) return res.json({ok:false, error:'Gak ada cafe yang lagi jalan.'});
     if(w.claimed) return res.json({ok:false, error:'Udah diklaim!'});
