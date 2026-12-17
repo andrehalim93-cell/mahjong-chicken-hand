@@ -49,10 +49,10 @@ function makeHuToken(roomCode, winnerSocketId, ownerId){
 }
 const { createClient } = require('@supabase/supabase-js');
 const SUPABASE_URL = process.env.SUPABASE_URL;
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
-if(!SUPABASE_URL || !SUPABASE_ANON_KEY){ console.error('SUPABASE ENV BELUM KEISI DI RENDER!'); }
+const SUPABASE_SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY;
+if(!SUPABASE_URL || !SUPABASE_SERVICE_KEY){ console.error('SUPABASE ENV BELUM KEISI DI RENDER!'); }
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 // ============ TEMEN - ONLINE + FRIENDS - JANGAN UBAH YANG LAIN ============
 const onlineUsers = new Map(); // userId(lowercase) -> { socketId, id, display_name, avatar, roomCode }
 function normId(v){ return String(v||'').trim().toLowerCase(); }
