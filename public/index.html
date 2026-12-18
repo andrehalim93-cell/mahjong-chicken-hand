@@ -2155,7 +2155,7 @@ button[onclick*="fullscreen"], button[onclick*="FullScreen"]{
   </div>
 
  <!-- BOT + WAKTU TETEP ADA, DI BAWAH MEJA -->
-  <div class="botBox" id="botBox"><h3>🤖 Tambah BOT </h3><div class="botBtns"><button class="bEasy" onclick="addBot('easy')">GAMPANG</button><button class="bNorm" onclick="addBot('normal')">NORMAL</button><button class="bHard" onclick="addBot('hard')">SUSAH</button><button class="bExtreme" onclick="addBot('extreme')">EXTREME</button></div><button class="btnFill" onclick="fillBots()">⚡ ISI FULL BOT</button><button class="btnFill" style="background:#7c3aed;color:#fff;margin-top:6px" onclick="fillBotsExtreme()">💀 ISI FULL EXTREME</button></div>
+  <div class="botBox" id="botBox"><h3>🤖 Tambah BOT </h3><div class="botBtns"><button class="bEasy" onclick="addBot('easy')">GAMPANG</button><button class="bNorm" onclick="addBot('normal')">NORMAL</button><button class="bHard" onclick="addBot('hard')">SUSAH</button><button class="bExtreme" onclick="addBot('extreme')">EXTREME</button></div><button class="btnFill" onclick="fillBots()">🎲 ISI FULL BOT • RANDOM</button><button class="btnFill" style="background:#7c3aed;color:#fff;margin-top:6px" onclick="fillBotsExtreme()">💀 ISI FULL EXTREME</button></div>
   <div id="hintBox">
   <div id="skinHint" style="font-size:11px;color:#a7f3d0;margin-top:8px;text-align:center">Khusus pemula</div>
     <label style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:10px;font-size:13px;font-weight:900;cursor:pointer">
@@ -4858,6 +4858,16 @@ function openGelarGuide(){
 }
 function closeGelarGuide(){ let m = el('gelarGuideModal'); if(m) m.style.display = 'none'; }
 function addBot(level){ let botName=randomBotName(); socket.emit('addBot',{code:myCode, level, botName}); }
+function fillBots(){
+  let need = 4 - (currentPlayers.length||0);
+  if(need<=0) need=3;
+  let pool = ['easy','normal','hard','extreme'];
+  for(let i=pool.length-1;i>0;i--){ let j=Math.floor(Math.random()*(i+1)); let tmp=pool[i]; pool[i]=pool[j]; pool[j]=tmp; }
+  for(let i=0;i<need;i++){
+    let lvl = pool[i % pool.length];
+    setTimeout(()=>addBot(lvl), i*150);
+  }
+}
 function fillBotsExtreme(){ let need=4 - (currentPlayers.length||0); if(need<=0) need=3; for(let i=0;i<need;i++){ setTimeout(()=>addBot('extreme'), i*150); } }
 // Simpen info lobby terakhir, biar startGame tau mode + jumlah pemain
 let lobbyMode = 'latihan';
