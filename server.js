@@ -274,7 +274,7 @@ app.get('/api/bolang-get', async (req,res)=>{
       level: (typeof data.level === 'number' ? data.level : 0),
       floor: (typeof data.floor === 'number' ? data.floor : 0),
       titles: tt,
-      active_title: (typeof data.active_title === 'string' && tt.includes(bolangMapTitle_6D(data.active_title)) ? bolangMapTitle_6D(data.active_title) : tt[tt.length-1]),
+      active_title: tt[tt.length-1],
       updated_at: data.updated_at || null
     }});
   }catch(e){ console.log('BOLANG-GET EX:', e); return res.json({ok:false, error:'Server error'}); }
@@ -382,8 +382,8 @@ app.post('/api/bolang-save', async (req,res)=>{
     let maxIdx = lv - 1;
     if(lv >= 10) maxIdx = 10;
     tt = tt.filter(t=>BOLANG_VALID_TITLES_6C.indexOf(t) <= maxIdx);
-        let at2raw = bolangMapTitle_6D(active_title);
-    let at2 = (typeof at2raw === 'string' && tt.includes(at2raw)) ? at2raw : (tt.length ? tt[tt.length-1] : '');
+// Auto: active_title di server selalu = title terakhir, gak bisa pilih manual
+let at2 = tt.length ? tt[tt.length-1] : '';
     // ===== FIX CARA 1: ANTI LONCAT LEVEL VIA CONSOLE =====
 // Ambil level lama dari database dulu, jangan percaya level dari HP mentah-mentah
 let oldLevel = 0;
