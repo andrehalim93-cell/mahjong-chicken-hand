@@ -3798,13 +3798,14 @@ async function bolangStartWork(){
   let uid = (typeof myUserId === 'function') ? myUserId() : '';
   if(!uid) return toast('Login dulu!');
   try{
-    let r = await fetch('/api/bolang-work-start', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: uid, level: bolangLevel, durationMs: durMs, reward: w.reward || 0, job: w.job || '' }) });
-    let j = await r.json();
-    if(!j || !j.ok){
-      // Kalo server restart, Map cafe ilang. Kalo waktu udah lewat 3 jam, anggap aja kelar, jangan nyangkut.
-      if(Date.now() >= bolangCafe.endAt && (j && /Gak ada cafe/.test(j.error || ''))) { /* lanjut ke bawah, anggap sukses */ }
-      else return toast('❌ ' + (j && j.error ? j.error : 'Gagal klaim cafe'));
-    }
+let _tok = ''; try{ _tok = sessionStorage.getItem('mahjong_auth_token') || ''; }catch(e){}
+let r = await fetch('/api/bolang-work-start', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: uid, level: bolangLevel, durationMs: durMs, reward: w.reward || 0, job: w.job || '', authToken: _tok }) });
+let j = await r.json();
+if(!j || !j.ok){
+  if(!_tok) return toast('❌ Sesi login habis, login ulang dulu!');
+  return toast('❌ ' + (j && j.error ? j.error : 'Gagal mulai kerja'));
+}
+if(!j.data || !j.data.endAt) return toast('❌ Server gak ngasih waktu kerja, coba lagi.');
     bolangWork = { level: bolangLevel, job: w.job, emoji: w.emoji, reward: w.reward, startedAt: j.data.startedAt, endAt: j.data.endAt };
     bolangWorkSaveLocal();
     bolangCloseBalai();
@@ -3818,7 +3819,8 @@ async function bolangClaimWork(){
   let uid = (typeof myUserId === 'function') ? myUserId() : '';
   if(!uid) return toast('Login dulu!');
   try{
-    let r = await fetch('/api/bolang-work-claim', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: uid }) });
+    let _tok2 = ''; try{ _tok2 = sessionStorage.getItem('mahjong_auth_token') || ''; }catch(e){}
+let r = await fetch('/api/bolang-work-claim', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: uid, authToken: _tok2 }) });
     let j = await r.json();
     if(!j || !j.ok) return toast('❌ ' + (j && j.error ? j.error : 'Gagal klaim'));
     bolangCoins = Number(j.data.coins || bolangCoins);
@@ -3983,7 +3985,8 @@ async function bolangStartCafe(){
   let testMode = false; try{ testMode = (localStorage.getItem('bolang_work_test') === '1'); }catch(e){}
   let durMs = testMode ? 60000 : (3 * 3600 * 1000);
   try{
-    let r = await fetch('/api/bolang-cafe-start', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: uid, durationMs: durMs }) });
+    let _tok = ''; try{ _tok = sessionStorage.getItem('mahjong_auth_token') || ''; }catch(e){}
+let r = await fetch('/api/bolang-cafe-start', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: uid, durationMs: durMs, authToken: _tok }) });
     let j = await r.json();
     if(!j || !j.ok) return toast('❌ ' + (j && j.error ? j.error : 'Gagal mulai cafe'));
     bolangCafe = { startedAt: j.data.startedAt, endAt: j.data.endAt };
@@ -3997,7 +4000,8 @@ async function bolangCafeAction(){
   if(Date.now() < bolangCafe.endAt) return toast('⏳ Belum 3 jam!');
   let uid = (typeof myUserId === 'function') ? myUserId() : '';
   try{
-    let r = await fetch('/api/bolang-cafe-claim', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: uid }) });
+    let _tok2 = ''; try{ _tok2 = sessionStorage.getItem('mahjong_auth_token') || ''; }catch(e){}
+let r = await fetch('/api/bolang-cafe-claim', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: uid, authToken: _tok2 }) });
     let j = await r.json();
     if(!j || !j.ok) return toast('❌ ' + (j && j.error ? j.error : 'Gagal klaim cafe'));
     bolangCafe = null; bolangCafeSave();
@@ -4291,6 +4295,8 @@ function bolangBuyTicket(){
   bolangSaveTicket();
   bolangSaveNow();
   toast('🎟️ Tiket '+info.next.ticket+' kebeli! Klik gambar Bus di jalan raya buat berangkat.');
+  bolangUpdateProgress();
+  try{ bolangRenderWorld(); }catch(e){}
   bolangOpenShop();
 }
 // KLIK BUS = BUKA POPUP BUS
