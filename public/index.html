@@ -2149,9 +2149,8 @@ button[onclick*="fullscreen"], button[onclick*="FullScreen"]{
       <div class="lobbySub" id="lobbyPlayerCount">Menunggu pemain...</div>
       <div class="lobbyMode" id="roomModeLabel">🎮 LATIHAN</div>
     </div>
-  <div id="tilePreview" style="position:absolute;left:14px;bottom:14px;z-index:4;text-align:center;cursor:default;background:rgba(0,0,0,.45);border:1px solid rgba(250,204,21,.6);border-radius:12px;padding:8px 8px 6px"><div id="tilePreviewTiles" style="display:flex;gap:3px;justify-content:center"></div><div id="tilePreviewLabel" style="font-size:9px;font-weight:900;color:#fde68a;margin-top:4px">🀄 TILE: HIJAU</div></div>
+  <div id="tilePreview" style="position:absolute;left:14px;bottom:14px;z-index:4;pointer-events:none"><div id="tilePreviewTiles" style="display:flex;gap:3px;justify-content:center"></div></div>
 <div class="seats" id="seatsWrap"></div>
-       <div class="seats" id="seatsWrap"></div>
     <button id="lobbyChatFab" onclick="toggleChat()" title="Chat Meja">💬<span id="lobbyChatBadge" style="display:none;position:absolute;top:-4px;right:-4px;background:#ef4444;color:#fff;font-size:10px;font-weight:900;min-width:18px;height:18px;line-height:18px;border-radius:999px;text-align:center;padding:0 4px">0</span></button>
   </div>
 
@@ -5409,6 +5408,17 @@ function applyTileColor(color){
   if(currentPlayers && currentPlayers.length && !el('gameScreen').classList.contains('hidden')){
     renderSeats(currentPlayers, el('turnName') ? el('turnName').innerText : '');
   }
+}
+function refreshTilePreview(){
+  var box = document.getElementById('tilePreviewTiles');
+  if(!box) return;
+  var c = TILE_COLORS[currentTileColor] || TILE_COLORS.hijau;
+  var html = '';
+  var tilts = ['-6deg','0deg','6deg'];
+  for(var i=0;i<3;i++){
+    html += '<div style="width:22px;height:32px;border-radius:4px;background:linear-gradient(180deg,'+c[0]+','+c[1]+');border:2px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.6);transform:rotate('+tilts[i]+')"></div>';
+  }
+  box.innerHTML = html;
 }
 function setTileColor(color){
   applyTileColor(color);
