@@ -4324,7 +4324,16 @@ function bolangNextInfo(){
   let nx = cur.next;
   if(!nx) return null;
   let toLevelObj = BOLANG_LEVELS[nx.toLevel];
-  let destName = toLevelObj ? (toLevelObj.city + ' - ' + (toLevelObj.floors[nx.toFloor] ? toLevelObj.floors[nx.toFloor].name : '')) : '???';
+  // Kalo pindah kota -> cuma nama kota aja (JAKARTA, bukan JAKARTA - LANTAI 1)
+  // Kalo naik lantai -> cuma nama lantainya aja (LANTAI 2, bukan JAKARTA - LANTAI 2)
+  let destName = '???';
+  if(toLevelObj){
+    if(nx.kind === 'city'){
+      destName = toLevelObj.city;
+    } else {
+      destName = (toLevelObj.floors[nx.toFloor] ? toLevelObj.floors[nx.toFloor].name : toLevelObj.city);
+    }
+  }
   let need = (nx.kind === 'city') ? (nx.price + nx.minMoney) : nx.minMoney;
   let isCity = (nx.kind === 'city');
   return { cur: cur, next: nx, destName: destName, need: need, isCity: isCity };
@@ -4437,7 +4446,7 @@ function bolangBusDepart(){
     if(tm) tm.style.display='none';
     bolangUpdateProgress();
     bolangRenderWorld();
-    toast('📍 Nyampe di '+BOLANG_LEVELS[bolangLevel].city+' - '+BOLANG_LEVELS[bolangLevel].floors[bolangFloor].name+'!');
+    toast('📍 Nyampe di '+ (info.isCity ? BOLANG_LEVELS[bolangLevel].city : BOLANG_LEVELS[bolangLevel].floors[bolangFloor].name) +'!');
   }, 1200);
 }
 // ===== BOLANG - TAHAP 3: STORYTELLER + MODAL 10.000 =====
