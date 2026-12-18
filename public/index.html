@@ -3636,15 +3636,16 @@ function bolangOpenRumah(){
   let c = document.getElementById('bolangRumahCoins'); if(c) c.innerText = (typeof bolangCoins !== 'undefined' ? bolangCoins : 0).toLocaleString('id-ID');
   let t = document.getElementById('bolangRumahTitle'); if(t) t.innerText = (typeof bolangActiveTitle !== 'undefined' && bolangActiveTitle) ? bolangActiveTitle : '-';
   let city = document.getElementById('bolangRumahCity'); if(city) city.innerText = '📍 ' + (typeof bolangLevelObj === 'function' ? bolangLevelObj().city : 'DESA');
-  // Badge Sang Petualang - muncul cuma kalo udah lewat Desa, gak masuk lemari piala
-let badgeEl = document.getElementById('bolangRumahBadge');
-if(badgeEl){
-  let udahDesa = false;
-  try{
-    udahDesa = (localStorage.getItem('bolang_story_done') === '1') || ((typeof bolangTitles !== 'undefined' ? bolangTitles : []).includes('SANG PETUALANG'));
-  }catch(e){}
-  badgeEl.style.display = udahDesa ? 'flex' : 'none';
-}
+  // Badge Sang Petualang - muncul cuma kalo UDah SAMPE JAKARTA, bukan cuma nonton cerita
+  let badgeEl = document.getElementById('bolangRumahBadge');
+  if(badgeEl){
+    let udahDesa = false;
+    try{
+      let lvl = (typeof bolangLevel !== 'undefined' ? bolangLevel : Number(localStorage.getItem('bolang_level') || 0));
+      udahDesa = (lvl >= 1) || ((typeof bolangTitles !== 'undefined' ? bolangTitles : []).includes('SANG PETUALANG'));
+    }catch(e){}
+    badgeEl.style.display = udahDesa ? 'flex' : 'none';
+  }
   // PINDAHIN CANVAS GLB YANG SAMA KE POPUP - gak load ulang
   let slot = document.getElementById('bolangRumahCharSlot');
   let ch = document.getElementById('bolangWorldChar');
