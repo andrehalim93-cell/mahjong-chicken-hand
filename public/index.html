@@ -2794,8 +2794,10 @@ function exitBotGame(){
   try{ clearInterval(turnTimerInt); }catch(e){}
   try{ if(el('turnCountdown')) el('turnCountdown').style.display = 'none'; }catch(e){}
   myHand = []; myMelds = []; myFlowers = [];
-  // backToHome() udah kirim leaveRoom ke server + balik ke Home / daftar meja (lobby)
-  backToHome();
+  // Keluar tengah game = taruhan hangus, gak di-refund, dan balik ke DESA, bukan ke Home
+  bolangSettled = true;
+  bolangSaveNow();
+  bolangBackToWorld();
 }
   function backToHome(skipLeave){
   releaseBackTrap();
@@ -3732,7 +3734,7 @@ function bolangConfirmBalai(){
   try{ sessionStorage.removeItem('mahjong_room'); }catch(e){}
   bolangShowLoading('🔍 NYARI LAWAN DI ' + bolangLevelObj().city + '...');
   bolangLoadStartAt = Date.now();
-  bolangSaveToDB();
+  bolangSaveNow();
   bolangUpdateProgress();
   bolangRenderWorld();
   let w = document.getElementById('bolangWorld');
@@ -4054,7 +4056,7 @@ function bolangSettleGame(d){
     if(!d || !d.winner){ bolangTourneyOnResult(false, true); }
     else if(d.winner === myName){ bolangTourneyOnResult(true, false); }
     else { bolangTourneyOnResult(false, false); }
-    bolangSaveToDB(); bolangUpdateProgress(); try{ bolangRenderWorld(); }catch(e){}
+    bolangSaveNow(); bolangUpdateProgress(); try{ bolangRenderWorld(); }catch(e){}
     return;
   }
   try{ clearInterval(bolangAutoTimer); }catch(e){}
@@ -5760,7 +5762,14 @@ function releaseBackTrap(){
 function confirmBackYes(){
   document.getElementById('backConfirmModal').style.display='none';
   releaseBackTrap();
-  backToHome(false, true); // HARUS kirim leaveRoom, kalo enggak meja jadi hantu 1/4 selamanya
+  // Kalo lagi main Bolang, Back = balik ke Desa, bukan ke Home
+  if(typeof bolangInGame !== 'undefined' && bolangInGame){
+    bolangSettled = true;
+    bolangSaveNow();
+    bolangBackToWorld();
+    return;
+  }
+  backToHome(false, true);
   // Pasang trap baru buat Home, biar Back berikutnya dari Home itu keluar browser, bukan nyangkut
   try{ history.pushState({mj:'home'}, ''); }catch(e){}
 }
