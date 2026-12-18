@@ -4334,8 +4334,8 @@ function bolangRenderTitleList(){
 function bolangUnlockTitle(t){
   if(!t) return;
   if(!(bolangTitles || []).includes(t)) bolangTitles.push(t);
-  bolangActiveTitle = t; // <-- selalu title paling akhir
-  bolangSaveNow();
+  bolangActiveTitle = t; // selalu title paling akhir
+  try{ bolangSaveLocal(); }catch(e){} // cuma save local dulu, server nanti abis level naik
   try{ bolangRenderTitleList(); }catch(e){}
   try{ bolangRenderWorld(); }catch(e){}
 }
@@ -4458,15 +4458,16 @@ function bolangBusDepart(){
   if(!info) return;
   if(!bolangHasTicketFor(info)){ toast('🎟️ Belum punya tiket! Beli dulu di Loket.'); return; }
   if(bolangCoins < info.next.minMoney){ toast('❌ Koin sisa kurang!'); return; }
+  let titleBaru = null;
   if(info.isCity){
-    let t = bolangLevelObj().title;
-    if(t){
-      bolangUnlockTitle(t);
-      toast('🏆 TITLE BARU KEBUKA: '+t+'! Title otomatis ganti ke '+t);
-    }
+    titleBaru = bolangLevelObj().title;
   }
   bolangLevel = info.next.toLevel;
   bolangFloor = info.next.toFloor;
+  if(titleBaru){
+    bolangUnlockTitle(titleBaru);
+    toast('🏆 TITLE BARU KEBUKA: '+titleBaru+'! Title otomatis ganti ke '+titleBaru);
+  }
   bolangOwnedTicket = null;
   bolangSaveTicket();
   bolangSaveNow();
@@ -4710,8 +4711,8 @@ async function bolangLoadFromDB(){
         if(typeof j.data.level === 'number' && j.data.level >= 0 && j.data.level < BOLANG_LEVELS.length) bolangLevel = j.data.level;
         if(typeof j.data.floor === 'number' && j.data.floor >= 0) bolangFloor = j.data.floor;
         if(Array.isArray(j.data.titles)) bolangTitles = j.data.titles;
-        if(typeof j.data.active_title === 'string' && j.data.active_title && bolangTitles.includes(j.data.active_title)) bolangActiveTitle = j.data.active_title;
-        else bolangActiveTitle = bolangTitles.length ? bolangTitles[bolangTitles.length - 1] : '';
+        // Auto: title aktif selalu = title terakhir yang didapet
+        bolangActiveTitle = bolangTitles.length ? bolangTitles[bolangTitles.length - 1] : '';
         if(j.data.updated_at){
           let t = Date.parse(j.data.updated_at);
           if(Number.isFinite(t)) bolangLastSaveAt = t;
