@@ -124,12 +124,6 @@ input{font-family:inherit}
 .pickerPanel.open{display:block}
 .pickerPanel .pillRow{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;flex-wrap:nowrap!important;overflow:visible!important;padding:0!important}
 .pickerPanel .pillRow button{flex:none!important;width:auto!important;height:auto!important;padding:11px 6px!important;font-size:12px!important}
-#lobbyTabSetting .pillLabel{display:flex;justify-content:space-between;align-items:center;gap:8px}
-#lobbyTabSetting .pillLabel .sel{font-size:11px;color:#a7f3d0;font-weight:700;text-transform:none;letter-spacing:0}
-#lobbyTabSetting .pillRow{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:10px!important;padding:4px 2px 12px!important;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-#lobbyTabSetting .pillRow::-webkit-scrollbar{display:none}
-#lobbyTabSetting .pillRow button{flex:0 0 64px!important;width:64px!important;height:64px!important;min-height:64px!important;padding:6px 2px!important;font-size:11px!important;border-radius:16px!important;scroll-snap-align:start;white-space:nowrap}
-#lobbyTabSetting .pillRow button.active{outline:3px solid #facc15!important;outline-offset:2px;transform:scale(1.05)}
 .tileBtn{ flex:1; padding:10px 4px; border-radius:12px; border:3px solid transparent; font-size:11px; font-weight:900; cursor:pointer; color:#fff; }
 .tileBtn.active{ border-color:#facc15; transform:scale(1.05); }
 .centerBox{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);text-align:center;width:200px;max-width:60%;z-index:4;background:rgba(0,0,0,.35);border-radius:14px;padding:6px}
@@ -5209,6 +5203,7 @@ function applySkin(skin){
   document.querySelectorAll('.skinBtn').forEach(b => b.classList.toggle('active', b.dataset.skin === currentSkin));
 }
 const SKIN_BG = {hijau:'#14532d',merah:'#7f1d1d',biru:'#1e40af',kayu:'#92400e',ungu:'#4c1d95',pink:'#9d174d',hitam:'#111827',tosca:'#115e59',silver:'#475569',jingga:'#c2410c'};
+const DOT = {hijau:'#22c55e',merah:'#ef4444',biru:'#3b82f6',kayu:'#d97706',ungu:'#a855f7',pink:'#ec4899',hitam:'#000000',tosca:'#14b8a6',silver:'#e2e8f0',jingga:'#fb923c'};
 const TILE_BG = {hijau:'linear-gradient(180deg,#22c55e,#14532d)',merah:'linear-gradient(180deg,#ef4444,#7f1d1d)',biru:'linear-gradient(180deg,#3b82f6,#1e40af)',kayu:'linear-gradient(180deg,#d97706,#78350f)',ungu:'linear-gradient(180deg,#a855f7,#4c1d95)',pink:'linear-gradient(180deg,#ec4899,#9d174d)',hitam:'linear-gradient(180deg,#4b5563,#000000)',tosca:'linear-gradient(180deg,#14b8a6,#115e59)',silver:'linear-gradient(180deg,#cbd5e1,#475569)',jingga:'linear-gradient(180deg,#fb923c,#c2410c)'};
 function togglePicker(which){
   let p = el(which === 'skin' ? 'skinPickerPanel' : 'tilePickerPanel');
@@ -5219,12 +5214,12 @@ function togglePicker(which){
 function syncSkinPicker(skin){
   let n = el('skinPickerName'); if(n) n.innerText = skin.charAt(0).toUpperCase() + skin.slice(1);
   let b = el('skinPickerBtn'); if(b) b.style.background = SKIN_BG[skin] || '#14532d';
-  let d = el('skinPickerDot'); if(d) d.style.background = (SKIN_BG[skin] || '#14532d');
+  let d = el('skinPickerDot'); if(d) d.style.background = (DOT[skin] || '#22c55e');
   let p = el('skinPickerPanel'); if(p) p.classList.remove('open');
 }
 function syncTilePicker(color){
   let n = el('tilePickerName'); if(n) n.innerText = color.charAt(0).toUpperCase() + color.slice(1);
-  let b = el('tilePickerBtn'); if(b) b.style.background = TILE_BG[color] || TILE_BG.hijau;
+  let td = el('tilePickerDot'); if(td) td.style.background = (DOT[color] || '#22c55e');
   let p = el('tilePickerPanel'); if(p) p.classList.remove('open');
 }
 function setSkin(skin){
