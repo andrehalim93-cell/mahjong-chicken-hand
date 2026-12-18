@@ -3636,6 +3636,15 @@ function bolangOpenRumah(){
   let c = document.getElementById('bolangRumahCoins'); if(c) c.innerText = (typeof bolangCoins !== 'undefined' ? bolangCoins : 0).toLocaleString('id-ID');
   let t = document.getElementById('bolangRumahTitle'); if(t) t.innerText = (typeof bolangActiveTitle !== 'undefined' && bolangActiveTitle) ? bolangActiveTitle : '-';
   let city = document.getElementById('bolangRumahCity'); if(city) city.innerText = '📍 ' + (typeof bolangLevelObj === 'function' ? bolangLevelObj().city : 'DESA');
+  // Badge Sang Petualang - muncul cuma kalo udah lewat Desa, gak masuk lemari piala
+let badgeEl = document.getElementById('bolangRumahBadge');
+if(badgeEl){
+  let udahDesa = false;
+  try{
+    udahDesa = (localStorage.getItem('bolang_story_done') === '1') || ((typeof bolangTitles !== 'undefined' ? bolangTitles : []).includes('SANG PETUALANG'));
+  }catch(e){}
+  badgeEl.style.display = udahDesa ? 'flex' : 'none';
+}
   // PINDAHIN CANVAS GLB YANG SAMA KE POPUP - gak load ulang
   let slot = document.getElementById('bolangRumahCharSlot');
   let ch = document.getElementById('bolangWorldChar');
@@ -4225,6 +4234,18 @@ function bolangCloseTrophyView(){
   let m = document.getElementById('bolangTrophyView');
   if(m) m.style.display = 'none';
   // Balik lagi ke Gubuk
+  let rumah = document.getElementById('bolangRumahModal');
+  if(rumah) rumah.style.display = 'flex';
+}
+function bolangViewBadge(){
+  let m = document.getElementById('bolangBadgeView');
+  if(m) m.style.display = 'flex';
+  let rumah = document.getElementById('bolangRumahModal');
+  if(rumah) rumah.style.display = 'none';
+}
+function bolangCloseBadgeView(){
+  let m = document.getElementById('bolangBadgeView');
+  if(m) m.style.display = 'none';
   let rumah = document.getElementById('bolangRumahModal');
   if(rumah) rumah.style.display = 'flex';
 }
@@ -6368,6 +6389,13 @@ updateAchLabel();
         <div style="color:#fde68a;font-size:13px;margin-top:2px">🪙 <b id="bolangRumahCoins">0</b> KOIN</div>
         <div style="color:#a7f3d0;font-size:13px;margin-top:2px">🏆 <b id="bolangRumahTitle">???</b></div>
         <div id="bolangRumahCity" style="color:#94a3b8;font-size:12px;margin-top:2px">📍 DESA</div>
+        <div id="bolangRumahBadge" onclick="bolangViewBadge()" style="display:none;margin-top:8px;cursor:pointer;align-items:center;gap:8px">
+  <img src="assets/badge_petualang.png" style="width:52px;height:52px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))">
+  <div>
+    <div style="color:#fde68a;font-size:11px;font-weight:900;line-height:1.2">🏅 SANG PETUALANG</div>
+    <div style="color:#94a3b8;font-size:10px">👆 Klik buat liat</div>
+  </div>
+</div>
       </div>
     </div>
     <!-- LEMARI KAYU BENERAN -->
@@ -6629,6 +6657,14 @@ setInterval(()=>{
     <button onclick="bolangCloseTrophyView()" style="margin-top:16px;width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(180deg,#facc15,#f59e0b);font-weight:900;font-size:16px;cursor:pointer">✅ TUTUP</button>
   </div>
 </div>
-</body>
+  <!-- POPUP VIEW BADGE - TOMBOL CLOSE CUMA 1 -->
+<div id="bolangBadgeView" style="display:none;position:fixed;inset:0;z-index:21000;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:20px">
+  <div style="background:#1a120b;border:3px solid #22c55e;border-radius:20px;padding:20px;text-align:center;max-width:340px;width:100%">
+    <img src="assets/badge_petualang.png" style="width:220px;height:220px;object-fit:contain;margin:0 auto;display:block">
+    <div style="color:#fde68a;font-weight:900;font-size:20px;margin-top:12px">🏅 SANG PETUALANG</div>
+    <div style="color:#fff;font-size:13px;margin-top:6px">Hadiah karena berhasil melewati Desa.<br>Perjalanan Bolang baru dimulai!</div>
+    <button onclick="bolangCloseBadgeView()" style="margin-top:16px;width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(180deg,#4ade80,#22c55e);font-weight:900;font-size:16px;cursor:pointer">✅ TUTUP</button>
+  </div>
+</div>
 </body>
 </html>
