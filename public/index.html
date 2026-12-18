@@ -3634,7 +3634,7 @@ function bolangOpenRumah(){
   let name = (typeof bolangGetPlayerName === 'function' ? bolangGetPlayerName() : '') || (currentUser && currentUser.display_name) || 'Bolang';
   let n = document.getElementById('bolangRumahName'); if(n) n.innerText = name;
   let c = document.getElementById('bolangRumahCoins'); if(c) c.innerText = (typeof bolangCoins !== 'undefined' ? bolangCoins : 0).toLocaleString('id-ID');
-  let t = document.getElementById('bolangRumahTitle'); if(t) t.innerText = (typeof bolangActiveTitle !== 'undefined' && bolangActiveTitle) ? bolangActiveTitle : '???';
+  let t = document.getElementById('bolangRumahTitle'); if(t) t.innerText = (typeof bolangActiveTitle !== 'undefined' && bolangActiveTitle) ? bolangActiveTitle : '-';
   let city = document.getElementById('bolangRumahCity'); if(city) city.innerText = '📍 ' + (typeof bolangLevelObj === 'function' ? bolangLevelObj().city : 'DESA');
   // PINDAHIN CANVAS GLB YANG SAMA KE POPUP - gak load ulang
   let slot = document.getElementById('bolangRumahCharSlot');
@@ -3657,17 +3657,14 @@ slot.appendChild(ch);
   if(grid){
     if(!trophyTitles.length){
       grid.innerHTML = '';
-      for(let i=0;i<10;i++) grid.innerHTML += '<div style="background:#451a03;border-radius:8px;padding:8px 2px;text-align:center"><div style="font-size:24px;opacity:.5">🔒</div><div style="font-size:8px;color:#d6d3d1;margin-top:2px">???</div></div>';
-      if(empty) empty.style.display = 'block';
+      if(empty) empty.style.display = 'none';
     } else {
       if(empty) empty.style.display = 'none';
       let html = trophyTitles.map(tt=>{
         let img = (typeof bolangTrophyImg === 'function' ? bolangTrophyImg(tt) : '');
         let inner = img ? '<img src="'+img+'" style="width:100%;height:38px;object-fit:contain">' : '<div style="font-size:26px">🏆</div>';
-        return '<div title="'+tt+'" style="background:#451a03;border-radius:8px;padding:6px 2px;text-align:center"><div>'+inner+'</div><div style="font-size:8px;color:#fde68a;line-height:1.2;margin-top:2px">'+tt+'</div></div>';
+        return '<div onclick="bolangViewTrophy(\''+tt+'\')" title="'+tt+'" style="background:#451a03;border-radius:8px;padding:6px 2px;text-align:center;cursor:pointer"><div>'+inner+'</div><div style="font-size:8px;color:#fde68a;line-height:1.2;margin-top:2px">'+tt+'</div></div>';
       }).join('');
-      let sisa = Math.max(0, 10 - trophyTitles.length);
-      for(let i=0;i<sisa;i++) html += '<div style="background:#451a03;border-radius:8px;padding:8px 2px;text-align:center;opacity:.6"><div style="font-size:24px">🔒</div><div style="font-size:8px;color:#d6d3d1;margin-top:2px">???</div></div>';
       grid.innerHTML = html;
     }
   }
@@ -4198,6 +4195,35 @@ const BOLANG_TROPHY_IMG = {
 };
 function bolangTrophyImg(title){
   return BOLANG_TROPHY_IMG[title] || '';
+}
+function bolangViewTrophy(title){
+  let img = (typeof bolangTrophyImg === 'function' ? bolangTrophyImg(title) : '');
+  let imgEl = document.getElementById('bolangTrophyViewImg');
+  let emojiEl = document.getElementById('bolangTrophyViewEmoji');
+  let nameEl = document.getElementById('bolangTrophyViewName');
+  let cityEl = document.getElementById('bolangTrophyViewCity');
+  if(nameEl) nameEl.innerText = title;
+  if(cityEl) cityEl.innerText = '📍 ' + (typeof bolangTitleCity === 'function' ? bolangTitleCity(title) : '-');
+  if(img){
+    if(imgEl){ imgEl.src = img; imgEl.style.display = 'block'; }
+    if(emojiEl) emojiEl.style.display = 'none';
+  } else {
+    if(imgEl) imgEl.style.display = 'none';
+    if(emojiEl) emojiEl.style.display = 'block';
+  }
+  let m = document.getElementById('bolangTrophyView');
+  if(m) m.style.display = 'flex';
+  // Tutup dulu Gubuk-nya biar popup piala keliatan full
+  let rumah = document.getElementById('bolangRumahModal');
+  if(rumah) rumah.style.display = 'none';
+}
+
+function bolangCloseTrophyView(){
+  let m = document.getElementById('bolangTrophyView');
+  if(m) m.style.display = 'none';
+  // Balik lagi ke Gubuk
+  let rumah = document.getElementById('bolangRumahModal');
+  if(rumah) rumah.style.display = 'flex';
 }
 // ===== 6D: LIST TITLE + PILIH TITLE =====
 function bolangAllTitles(){
@@ -6249,7 +6275,7 @@ updateAchLabel();
 </div>
 <!-- LAYER DESA - 5 ASET, CUMA MUNCUL DI DESA -->
 <div id="bolangWorldLayers" style="position:absolute;inset:0;z-index:6;pointer-events:none">
-  <img src="assets/desa/rumah.png" class="klik-bangunan" onclick="bolangOpenRumah()" alt="Gubuk Bolang" style="position:absolute;left:57%;top:58%;width:50%">
+  <img src="assets/desa/rumah.png" class="klik-bangunan" onclick="bolangOpenRumah()" alt="Gubuk" style="position:absolute;left:57%;top:58%;width:50%">
   <img src="assets/desa/balai.png" class="klik-bangunan" onclick="bolangOpenBalaiDesa()" alt="Balai Desa" style="position:absolute;left:0%;top:45%;width:53%">
   <img src="assets/desa/loket.png" class="klik-bangunan" onclick="bolangOpenShop()" alt="Loket Tiket Bus" style="position:absolute;left:0%;top:73%;width:40%">
   <img src="assets/desa/bus.png" class="klik-bangunan" onclick="bolangClickBus()" alt="Bus" style="position:absolute;left:50%;top:80%;width:53%">
@@ -6344,7 +6370,7 @@ updateAchLabel();
     <!-- LEMARI KAYU BENERAN -->
     <div style="margin-top:16px">
       <div style="display:flex;justify-content:space-between;align-items:center">
-        <b style="color:#fde68a">🗄️ LEMARI PIALA</b>
+        <b style="color:#fde68a">🗄️KOLEKSI</b>
         <span id="bolangRumahTrophyCount" style="color:#94a3b8;font-size:12px">0 / 10</span>
       </div>
       <!-- Atap lemari -->
@@ -6353,7 +6379,6 @@ updateAchLabel();
         <div id="bolangRumahTrophies" style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px"></div>
         <!-- Rak kayu -->
         <div style="height:10px;background:#78350f;border-radius:4px;margin-top:8px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.3)"></div>
-        <div id="bolangRumahTrophyEmpty" style="display:none;text-align:center;color:#fde68a;font-size:12px;margin-top:8px">Belum ada piala. Menangin kota buat isi lemari ini! 🏆</div>
         <!-- Kaki lemari -->
         <div style="display:flex;justify-content:space-between;padding:0 12px"><div style="width:10px;height:10px;background:#451a03"></div><div style="width:10px;height:10px;background:#451a03"></div></div>
       </div>
@@ -6587,6 +6612,18 @@ setInterval(()=>{
       <div id="bolangFakeLoadingBar" style="height:18px;width:0%;background:linear-gradient(90deg,#22c55e,#facc15);transition:width .1s linear"></div>
     </div>
     <div id="bolangFakeLoadingPct" style="color:#fff;font-weight:800;margin-top:8px">0%</div>
+  </div>
+</div>
+<!-- POPUP VIEW PIALA - TOMBOL CLOSE CUMA 1 -->
+<div id="bolangTrophyView" style="display:none;position:fixed;inset:0;z-index:21000;background:rgba(0,0,0,.85);align-items:center;justify-content:center;padding:20px">
+  <div style="background:#1a120b;border:3px solid #f59e0b;border-radius:20px;padding:20px;text-align:center;max-width:340px;width:100%">
+    <div id="bolangTrophyViewImgBox" style="width:200px;height:200px;margin:0 auto;background:#fff;border-radius:16px;padding:10px;display:flex;align-items:center;justify-content:center;overflow:hidden">
+      <img id="bolangTrophyViewImg" src="" style="width:100%;height:100%;object-fit:contain;display:none">
+      <div id="bolangTrophyViewEmoji" style="font-size:110px;line-height:1">🏆</div>
+    </div>
+    <div id="bolangTrophyViewName" style="color:#fde68a;font-weight:900;font-size:20px;margin-top:12px">Piala</div>
+    <div id="bolangTrophyViewCity" style="color:#94a3b8;font-size:13px;margin-top:4px">📍 -</div>
+    <button onclick="bolangCloseTrophyView()" style="margin-top:16px;width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(180deg,#facc15,#f59e0b);font-weight:900;font-size:16px;cursor:pointer">✅ TUTUP</button>
   </div>
 </div>
 </body>
