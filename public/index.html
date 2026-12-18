@@ -117,6 +117,12 @@ input{font-family:inherit}
 .skinBtn:disabled{ opacity:.45; cursor:not-allowed; }  
 .pillLabel{ font-size:11px; font-weight:900; color:#fde68a; letter-spacing:.5px; margin:10px 0 6px; text-align:left; }
 .pillRow{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+#lobbyTabSetting .pillLabel{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#lobbyTabSetting .pillLabel .sel{font-size:11px;color:#a7f3d0;font-weight:700;text-transform:none;letter-spacing:0}
+#lobbyTabSetting .pillRow{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:10px!important;padding:4px 2px 12px!important;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#lobbyTabSetting .pillRow::-webkit-scrollbar{display:none}
+#lobbyTabSetting .pillRow button{flex:0 0 64px!important;width:64px!important;height:64px!important;min-height:64px!important;padding:6px 2px!important;font-size:11px!important;border-radius:16px!important;scroll-snap-align:start;white-space:nowrap}
+#lobbyTabSetting .pillRow button.active{outline:3px solid #facc15!important;outline-offset:2px;transform:scale(1.05)}
 .tileBtn{ flex:1; padding:10px 4px; border-radius:12px; border:3px solid transparent; font-size:11px; font-weight:900; cursor:pointer; color:#fff; }
 .tileBtn.active{ border-color:#facc15; transform:scale(1.05); }
 .centerBox{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);text-align:center;width:200px;max-width:60%;z-index:4;background:rgba(0,0,0,.35);border-radius:14px;padding:6px}
@@ -2221,7 +2227,7 @@ button[onclick*="fullscreen"], button[onclick*="FullScreen"]{
 
  <!-- SKIN + MULAI GAME -->
   <div class="lobbyBottom">
-    <div class="pillLabel">🎨 SKIN MEJA</div>
+    <div class="pillLabel">🎨 SKIN MEJA <span class="sel">• <b id="skinSelected">Hijau</b> • Geser →</span></div>
     <div class="pillRow">
 <button class="skinBtn" data-skin="hijau" style="background:#14532d" onclick="setSkin('hijau')">🟢 Hijau</button>
 <button class="skinBtn" data-skin="merah" style="background:#7f1d1d" onclick="setSkin('merah')">🔴 Merah</button>
@@ -2234,7 +2240,7 @@ button[onclick*="fullscreen"], button[onclick*="FullScreen"]{
 <button class="skinBtn" data-skin="silver" style="background:#475569" onclick="setSkin('silver')">⚪ Silver</button>
 <button class="skinBtn" data-skin="jingga" style="background:#c2410c" onclick="setSkin('jingga')">🟠 Jingga</button>
     </div>
-    <div class="pillLabel">🀄 WARNA TILE</div>
+    <div class="pillLabel">🀄 WARNA TILE <span class="sel">• <b id="tileSelected">Hijau</b> • Geser →</span></div>
     <div class="pillRow">
 <button class="tileBtn" data-tile="hijau" style="background:linear-gradient(180deg,#22c55e,#14532d)" onclick="setTileColor('hijau')">🟢 Hijau</button>
 <button class="tileBtn" data-tile="merah" style="background:linear-gradient(180deg,#ef4444,#7f1d1d)" onclick="setTileColor('merah')">🔴 Merah</button>
@@ -2252,9 +2258,8 @@ button[onclick*="fullscreen"], button[onclick*="FullScreen"]{
 <div class="lobbyTabPanel" id="lobbyTabChat">
   <div id="lobbyChatSlot"></div>
 </div>
-<div style="max-width:560px;margin:14px auto 0;display:flex;gap:8px"><button class="btn btn-gold" id="startBtn" style="flex:2;font-size:16px;padding:16px" onclick="startGame()">🚀 MULAI GAME</button><button class="btn btn-dark" style="flex:1" onclick="backToHome()">⬅️ KELUAR</button></div>
+<div style="max-width:560px;margin:14px auto 0;display:flex;gap:8px"><button class="btn btn-gold" id="startBtn" style="flex:2;font-size:16px;padding:16px" onclick="startGame()">🚀 MULAI GAME</button><button class="btn btn-dark" style="flex:1" onclick="exitLobby()">⬅️ KELUAR</button></div>
 </div>
-  <div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-gold" id="startBtn" style="flex:2;font-size:16px;padding:16px" onclick="startGame()">🚀 MULAI GAME</button><button class="btn btn-dark" style="flex:	1" onclick="exitLobby()">⬅️ KELUAR</button></div>
   <div id="startConfirmModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:120;align-items:center;justify-content:center;padding:16px">
   <div style="background:#fef3c7;color:#422006;border-radius:22px;padding:22px;text-align:center;max-width:420px;width:100%">
     <div style="font-size:48px">⚠️</div>
@@ -5195,6 +5200,7 @@ function applySkin(skin){
 }
 function setSkin(skin){
   applySkin(skin);
+    let ss = el('skinSelected'); if(ss) ss.innerText = skin.charAt(0).toUpperCase() + skin.slice(1);
   socket.emit('setSkin', { code: myCode, skin });
 }
 socket.on('skinUpdated', d=>{ applySkin(d.skin); toast('🎨 Skin meja diganti!'); });  
@@ -5532,6 +5538,7 @@ function refreshTilePreview(){
   box.innerHTML = html;
 }
 function setTileColor(color){
+    let ts = el('tileSelected'); if(ts) ts.innerText = color.charAt(0).toUpperCase() + color.slice(1);
   applyTileColor(color);
   try{ refreshTilePreview(); }catch(e){}
   toast('🀄 Warna tile diganti jadi ' + color + '!');
