@@ -2311,7 +2311,7 @@ button[onclick*="fullscreen"], button[onclick*="FullScreen"]{
 </div>
 <div id="discardModal" onclick="if(event.target===this) closeDiscards()"><div style="background:#1a2a1e;width:100%;max-width:640px;max-height:75vh;border-radius:16px;padding:14px;display:flex;flex-direction:column;margin:20px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="color:#ffd700">🗑️ SEMUA BUANGAN</b><button onclick="closeDiscards()" style="background:#c33;color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-size:16px">✕</button></div><div id="discardModalBody" style="overflow-y:auto;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start"></div><div style="text-align:center;color:#aaa;font-size:11px;margin-top:10px">Klik di luar buat nutup • Buangan terakhir ada di tengah meja</div></div></div>
 <div id="chatPanel">
-  <div class="chatHead"><b>💬 CHAT MEJA</b><button onclick="toggleChat()" style="background:rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:4px 10px;font-weight:900">✕</button></div>
+  <div class="chatHead"><b>💬 CHAT MEJA</b><button onclick="closeChatPanel()" style="background:rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:4px 10px;font-weight:900">✕</button></div>
   <div id="chatList" style="flex:1;overflow:auto;font-size:12.5px;line-height:1.5;color:#e2e8f0;padding:8px"><div style="color:#94a3b8">Belum ada chat... Tulis yang pertama!</div></div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;padding:0 8px 6px">
     <button onclick="quickChat('🐔 HU bentar lagi!')" class="qc">🐔 HU bentar lagi!</button>
@@ -2844,6 +2844,7 @@ function lobbyMoveChatToTab(){
   if(!p || !slot) return;
   if(p.parentNode !== slot) slot.appendChild(p);
   p.classList.add('lobbyChatMode'); p.classList.add('show'); chatOpen = true;
+  let xb = p.querySelector('.chatHead button'); if(xb) xb.style.display = (typeof isHost !== 'undefined' && isHost) ? '' : 'none';
 }
 function lobbyRestoreChatPanel(){
   let p = el('chatPanel'); if(!p) return;
@@ -5842,7 +5843,21 @@ socket.on('proHuPenalty', d=>{
 let claimTimeoutInt=null;
 let lastDrawnTileId=null;
 let chatOpen=false, chatUnread=0;
-function toggleChat(){
+function closeChatPanel(){
+  let p = el('chatPanel');
+  // Kalo chat lagi nempel di Tab CHAT lobby, ✕ = pindah tab, BUKAN toggleChat (soalnya CSS lobby maksa display:flex)
+  if(p && p.classList.contains('lobbyChatMode')){
+    let botBtn = el('lobbyTabBtnBot');
+    let botKeliatan = botBtn && botBtn.style.display !== 'none';
+    if(typeof isHost !== 'undefined' && isHost && botKeliatan){ switchLobbyTab('bot'); return; }
+    if(typeof isHost !== 'undefined' && isHost){ switchLobbyTab('setting'); return; }
+    // Bukan host: cuma ada Tab CHAT doang, jadi ✕-nya gak ada gunanya — biarin, tombolnya disembunyiin di Langkah 3
+    return;
+  }
+  // Kalo di dalam game, ✕ = tutup panel melayang kayak dulu
+  toggleChat();
+}
+  function toggleChat(){
   chatOpen=!chatOpen;
   el('chatPanel').classList.toggle('show', chatOpen);
   if(chatOpen){ emoteOpen=false; el('emotePanel').classList.remove('show'); }
