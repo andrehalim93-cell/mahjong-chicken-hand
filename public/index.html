@@ -11,7 +11,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:#07130c;color:#fff;o
 button{font-family:inherit;cursor:pointer;border:none}
 input{font-family:inherit}
 .hidden{display:none!important}
-#homeScreen{ min-height:100dvh; background:#07130c url('assets/home-bg.jpg') center bottom / 100% auto no-repeat; padding:18px 14px 30px; position:relative; overflow:hidden; }
+#homeScreen{ min-height:100dvh; background:#07130c url('assets/home-bg.jpg') center top / cover no-repeat; padding:18px 14px 30px; position:relative; overflow:hidden; }
 .topLogo{text-align:center;margin-top:18px;position:relative}
 .topLogo .crown{font-size:42px;filter:drop-shadow(0 0 18px #facc15)}
 .topLogo h1{font-size:38px;line-height:1.05;letter-spacing:1px;background:linear-gradient(180deg,#fff7cc,#facc15 55%,#b45309);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:900}
@@ -589,6 +589,7 @@ button[onclick*="fullscreen"], button[onclick*="FullScreen"]{
 #authScreen{ background:url('assets/login-bg.jpeg') center/cover no-repeat !important; position:relative !important; height:100dvh !important; overflow-y:auto !important; display:flex !important; align-items:flex-start !important; justify-content:center !important; padding:8px 10px 10px !important; box-sizing:border-box !important; }
 #authScreen::before{ content:''; position:absolute; inset:0; background:radial-gradient(ellipse at center, rgba(0,0,0,.15) 0%, rgba(0,0,0,.45) 100%); pointer-events:none; z-index:0; }
 #authScreen > div{ position:relative; z-index:1; }
+#authScreen{ align-items:center !important; justify-content:center !important; }
 #authScreen.hidden{ display:none !important; }
 #homeScreen.hidden{ display:none !important; }  
 #authScreen .card, #authScreen > div{ width:100% !important; max-width:420px !important; margin:0 auto !important; }
