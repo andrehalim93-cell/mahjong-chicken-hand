@@ -117,6 +117,13 @@ input{font-family:inherit}
 .skinBtn:disabled{ opacity:.45; cursor:not-allowed; }  
 .pillLabel{ font-size:11px; font-weight:900; color:#fde68a; letter-spacing:.5px; margin:10px 0 6px; text-align:left; }
 .pillRow{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+.pickerBtn{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid rgba(250,204,21,.4);background:#14532d;color:#fff;font-weight:900;font-size:14px;cursor:pointer}
+.pickerBtn .pickerDot{width:22px;height:22px;border-radius:50%;background:#22c55e;border:2px solid rgba(255,255,255,.8);flex:none}
+.pickerBtn .pickerArrow{margin-left:auto;opacity:.8}
+.pickerPanel{display:none;margin-top:8px;background:rgba(0,0,0,.35);border:1px solid rgba(250,204,21,.3);border-radius:16px;padding:10px}
+.pickerPanel.open{display:block}
+.pickerPanel .pillRow{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;flex-wrap:nowrap!important;overflow:visible!important;padding:0!important}
+.pickerPanel .pillRow button{flex:none!important;width:auto!important;height:auto!important;padding:11px 6px!important;font-size:12px!important}
 #lobbyTabSetting .pillLabel{display:flex;justify-content:space-between;align-items:center;gap:8px}
 #lobbyTabSetting .pillLabel .sel{font-size:11px;color:#a7f3d0;font-weight:700;text-transform:none;letter-spacing:0}
 #lobbyTabSetting .pillRow{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;gap:10px!important;padding:4px 2px 12px!important;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
@@ -2227,8 +2234,9 @@ button[onclick*="fullscreen"], button[onclick*="FullScreen"]{
 
  <!-- SKIN + MULAI GAME -->
   <div class="lobbyBottom">
-    <div class="pillLabel">🎨 SKIN MEJA <span class="sel">• <b id="skinSelected">Hijau</b> • Geser →</span></div>
-    <div class="pillRow">
+<div class="pillLabel">🎨 SKIN MEJA</div>
+    <button class="pickerBtn" id="skinPickerBtn" style="background:#14532d" onclick="togglePicker('skin')"><span class="pickerDot" id="skinPickerDot" style="background:#22c55e"></span><b id="skinPickerName">Hijau</b><span class="pickerArrow">▼</span></button>
+    <div class="pickerPanel" id="skinPickerPanel"><div class="pillRow">
 <button class="skinBtn" data-skin="hijau" style="background:#14532d" onclick="setSkin('hijau')">🟢 Hijau</button>
 <button class="skinBtn" data-skin="merah" style="background:#7f1d1d" onclick="setSkin('merah')">🔴 Merah</button>
 <button class="skinBtn" data-skin="biru" style="background:#1e40af" onclick="setSkin('biru')">🔵 Biru</button>
@@ -2239,9 +2247,10 @@ button[onclick*="fullscreen"], button[onclick*="FullScreen"]{
 <button class="skinBtn" data-skin="tosca" style="background:#115e59" onclick="setSkin('tosca')">🩵 Tosca</button>
 <button class="skinBtn" data-skin="silver" style="background:#475569" onclick="setSkin('silver')">⚪ Silver</button>
 <button class="skinBtn" data-skin="jingga" style="background:#c2410c" onclick="setSkin('jingga')">🟠 Jingga</button>
-    </div>
-    <div class="pillLabel">🀄 WARNA TILE <span class="sel">• <b id="tileSelected">Hijau</b> • Geser →</span></div>
-    <div class="pillRow">
+    </div></div>
+<div class="pillLabel">🀄 WARNA TILE</div>
+    <button class="pickerBtn" id="tilePickerBtn" style="background:linear-gradient(180deg,#22c55e,#14532d)" onclick="togglePicker('tile')"><span class="pickerDot" id="tilePickerDot" style="background:#22c55e"></span><b id="tilePickerName">Hijau</b><span class="pickerArrow">▼</span></button>
+    <div class="pickerPanel" id="tilePickerPanel"><div class="pillRow">
 <button class="tileBtn" data-tile="hijau" style="background:linear-gradient(180deg,#22c55e,#14532d)" onclick="setTileColor('hijau')">🟢 Hijau</button>
 <button class="tileBtn" data-tile="merah" style="background:linear-gradient(180deg,#ef4444,#7f1d1d)" onclick="setTileColor('merah')">🔴 Merah</button>
 <button class="tileBtn" data-tile="biru" style="background:linear-gradient(180deg,#3b82f6,#1e40af)" onclick="setTileColor('biru')">🔵 Biru</button>
@@ -2252,7 +2261,7 @@ button[onclick*="fullscreen"], button[onclick*="FullScreen"]{
 <button class="tileBtn" data-tile="tosca" style="background:linear-gradient(180deg,#14b8a6,#115e59)" onclick="setTileColor('tosca')">🩵 Tosca</button>
 <button class="tileBtn" data-tile="silver" style="background:linear-gradient(180deg,#cbd5e1,#475569)" onclick="setTileColor('silver')">⚪ Silver</button>
 <button class="tileBtn" data-tile="jingga" style="background:linear-gradient(180deg,#fb923c,#c2410c)" onclick="setTileColor('jingga')">🟠 Jingga</button>
-    </div>
+    </div></div>
   </div>
 </div>
 <div class="lobbyTabPanel" id="lobbyTabChat">
@@ -5186,6 +5195,7 @@ socket.on('turnTimeUpdated', d=>{ turnTimeSec=d.seconds; el('turnTimer').innerTe
 let currentSkin = 'hijau';
 function applySkin(skin){
   currentSkin = skin || 'hijau';
+    try{ syncSkinPicker(skin || 'hijau'); }catch(e){}
   let t = document.getElementById('tableEl');
   if(t){
     [...t.classList].forEach(c => { if(c.startsWith('skin-')) t.classList.remove(c); });
@@ -5197,6 +5207,25 @@ function applySkin(skin){
     lt.classList.add('skin-' + currentSkin);
   }
   document.querySelectorAll('.skinBtn').forEach(b => b.classList.toggle('active', b.dataset.skin === currentSkin));
+}
+const SKIN_BG = {hijau:'#14532d',merah:'#7f1d1d',biru:'#1e40af',kayu:'#92400e',ungu:'#4c1d95',pink:'#9d174d',hitam:'#111827',tosca:'#115e59',silver:'#475569',jingga:'#c2410c'};
+const TILE_BG = {hijau:'linear-gradient(180deg,#22c55e,#14532d)',merah:'linear-gradient(180deg,#ef4444,#7f1d1d)',biru:'linear-gradient(180deg,#3b82f6,#1e40af)',kayu:'linear-gradient(180deg,#d97706,#78350f)',ungu:'linear-gradient(180deg,#a855f7,#4c1d95)',pink:'linear-gradient(180deg,#ec4899,#9d174d)',hitam:'linear-gradient(180deg,#4b5563,#000000)',tosca:'linear-gradient(180deg,#14b8a6,#115e59)',silver:'linear-gradient(180deg,#cbd5e1,#475569)',jingga:'linear-gradient(180deg,#fb923c,#c2410c)'};
+function togglePicker(which){
+  let p = el(which === 'skin' ? 'skinPickerPanel' : 'tilePickerPanel');
+  let o = el(which === 'skin' ? 'tilePickerPanel' : 'skinPickerPanel');
+  if(o) o.classList.remove('open');
+  if(p) p.classList.toggle('open');
+}
+function syncSkinPicker(skin){
+  let n = el('skinPickerName'); if(n) n.innerText = skin.charAt(0).toUpperCase() + skin.slice(1);
+  let b = el('skinPickerBtn'); if(b) b.style.background = SKIN_BG[skin] || '#14532d';
+  let d = el('skinPickerDot'); if(d) d.style.background = (SKIN_BG[skin] || '#14532d');
+  let p = el('skinPickerPanel'); if(p) p.classList.remove('open');
+}
+function syncTilePicker(color){
+  let n = el('tilePickerName'); if(n) n.innerText = color.charAt(0).toUpperCase() + color.slice(1);
+  let b = el('tilePickerBtn'); if(b) b.style.background = TILE_BG[color] || TILE_BG.hijau;
+  let p = el('tilePickerPanel'); if(p) p.classList.remove('open');
 }
 function setSkin(skin){
   applySkin(skin);
@@ -5519,6 +5548,7 @@ let currentTileColor = 'hijau';
 try{ currentTileColor = localStorage.getItem('mahjong_tile_color') || 'hijau'; }catch(e){}
 function applyTileColor(color){
   currentTileColor = color || 'hijau';
+    try{ syncTilePicker(color || 'hijau'); }catch(e){}
   try{ localStorage.setItem('mahjong_tile_color', currentTileColor); }catch(e){}
   document.querySelectorAll('.tileBtn').forEach(b => b.classList.toggle('active', b.dataset.tile === currentTileColor));
   // Kalau lagi di dalem game, render ulang tile tengkulup lawan biar langsung ganti warna
