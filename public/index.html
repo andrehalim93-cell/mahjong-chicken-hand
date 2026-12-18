@@ -3657,6 +3657,7 @@ slot.appendChild(ch);
   if(grid){
     if(!trophyTitles.length){
       grid.innerHTML = '';
+      for(let i=0;i<10;i++) grid.innerHTML += '<div style="background:#451a03;border-radius:8px;padding:8px 2px;text-align:center;min-height:56px"></div>';
       if(empty) empty.style.display = 'none';
     } else {
       if(empty) empty.style.display = 'none';
@@ -3665,6 +3666,8 @@ slot.appendChild(ch);
         let inner = img ? '<img src="'+img+'" style="width:100%;height:38px;object-fit:contain">' : '<div style="font-size:26px">🏆</div>';
         return '<div onclick="bolangViewTrophy(\''+tt+'\')" title="'+tt+'" style="background:#451a03;border-radius:8px;padding:6px 2px;text-align:center;cursor:pointer"><div>'+inner+'</div><div style="font-size:8px;color:#fde68a;line-height:1.2;margin-top:2px">'+tt+'</div></div>';
       }).join('');
+      let sisa = Math.max(0, 10 - trophyTitles.length);
+      for(let i=0;i<sisa;i++) html += '<div style="background:#451a03;border-radius:8px;padding:8px 2px;text-align:center;min-height:56px"></div>';
       grid.innerHTML = html;
     }
   }
@@ -6354,7 +6357,7 @@ updateAchLabel();
 <div id="bolangRumahModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10003;align-items:center;justify-content:center;padding:16px">
   <div style="background:#0f172a;border:2px solid #f59e0b;border-radius:20px;padding:18px;max-width:440px;width:100%;max-height:90vh;overflow:auto">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <h2 style="color:#fde68a;margin:0">🛖 GUBUK BOLANG</h2>
+      <h2 style="color:#fde68a;margin:0">🛖 GUBUK</h2>
       <button onclick="bolangCloseRumah()" style="background:#334155;color:#fff;border:none;width:32px;height:32px;border-radius:999px;cursor:pointer;font-weight:900">✕</button>
     </div>
     <div style="display:flex;gap:14px;margin-top:14px;align-items:center;background:rgba(0,0,0,.35);border-radius:16px;padding:14px">
