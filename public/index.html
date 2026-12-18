@@ -4296,26 +4296,26 @@ function bolangKoleksiCard(item, isTop){
   let border = isTop
     ? 'border:3px solid #facc15;background:linear-gradient(180deg,#422006,#1a120b);box-shadow:0 0 22px rgba(250,204,21,.45)'
     : (unlocked ? 'border:2px solid #f59e0b;background:#451a03' : 'border:2px solid #334155;background:#0f172a');
-  let imgH = isTop ? '110px' : '52px';
+  let imgH = isTop ? '72px' : '38px';
   let inner = '';
   if(unlocked){
     inner = img
       ? '<img src="'+img+'" style="width:100%;height:'+imgH+';object-fit:contain" onerror="this.style.display=\'none\'">'
       : '<div style="font-size:'+(isTop?'70px':'36px')+'">🏆</div>';
   } else {
-    inner = '<div style="font-size:'+(isTop?'70px':'36px')+'">🔒</div>'; // kekunci = gambar gembok
+    inner = '<div style="font-size:'+(isTop?'60px':'30px')+'">🔒</div>'; // kekunci = gambar gembok
   }
   let nama = unlocked ? item.title : '???';
   let klik = unlocked
     ? (item.badge ? 'bolangViewBadge()' : 'bolangViewTrophy(\''+item.title+'\')')
     : 'toast(\'🔒 Belum kebuka! Lewatin '+item.city+' dulu!\')';
-  return '<div onclick="'+klik+'" style="'+border+';border-radius:14px;padding:'+(isTop?'14px 8px':'10px 4px')+';text-align:center;cursor:pointer;position:relative">'
+  return '<div onclick="'+klik+'" style="'+border+';border-radius:12px;padding:'+(isTop?'10px 6px':'8px 2px')+';text-align:center;cursor:pointer;position:relative;min-width:0;overflow:hidden">'
     + (isTop ? '<div style="position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:#facc15;color:#422006;font-size:10px;font-weight:900;padding:2px 10px;border-radius:999px;white-space:nowrap">👑 TERBAIK</div>' : '')
     + (isActive ? '<div style="position:absolute;top:6px;right:6px;background:#22c55e;color:#fff;font-size:9px;font-weight:900;padding:2px 6px;border-radius:999px">✅ DIPAKE</div>' : '')
     + '<div>'+inner+'</div>'
     + '<div style="font-size:'+(isTop?'13px':'9px')+';color:'+(unlocked?'#fde68a':'#94a3b8')+';font-weight:900;line-height:1.2;margin-top:6px">'+nama+'</div>'
-    + '<div style="font-size:9px;color:#94a3b8;margin-top:2px">'+item.city+'</div>'
-    + (unlocked ? '<div style="font-size:9px;color:#a7f3d0;margin-top:2px">👆 Klik buat liat</div>' : '<div style="font-size:9px;color:#fca5a5;margin-top:2px">🔒 TERKUNCI</div>')
+    + '<div style="font-size:8px;color:#94a3b8;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+item.city+'</div>'
+    + (unlocked ? '<div style="font-size:8px;color:#a7f3d0;margin-top:2px">👆 Klik buat liat</div>' : '<div style="font-size:8px;color:transparent;margin-top:2px">.</div>')
     + '</div>';
 }
 
@@ -4327,8 +4327,8 @@ function bolangRenderTitleList(){
   let top = bolangKoleksiCard({title:'RAJA MAHJONG', city:'AUSTRALIA'}, true);
   let bawah = bolangKoleksiItems().map(it => bolangKoleksiCard(it, false)).join('');
   lm.innerHTML =
-    '<div style="max-width:230px;margin:10px auto 14px">' + top + '</div>' +
-    '<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">' + bawah + '</div>';
+    '<div style="max-width:170px;margin:8px auto 10px">' + top + '</div>' +
+    '<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px">' + bawah + '</div>';
 }
 // Title GAK BISA dipilih manual lagi - otomatis = title terakhir yang didapet
 function bolangUnlockTitle(t){
@@ -6472,10 +6472,10 @@ updateAchLabel();
 </div>
 <!-- 6D: MODAL KOLEKSI -->
 <div id="bolangTitleModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10005;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#0f172a;border:2px solid #f59e0b;border-radius:20px;padding:18px;max-width:420px;width:100%;text-align:center;color:#fff">
-    <div style="font-size:22px;font-weight:900">🗄️ KOLEKSI</div>
-    <div style="color:#94a3b8;font-size:12px;margin:6px 0 12px">Koleksi piala & badge Bolang — klik yang udah kebuka buat liat</div>
-    <div id="bolangTitleList" style="text-align:center;max-height:420px;overflow:auto"></div>
+  <div style="background:#0f172a;border:2px solid #f59e0b;border-radius:20px;padding:14px;max-width:380px;width:100%;text-align:center;color:#fff;max-height:92vh;overflow:hidden">
+    <div style="font-size:20px;font-weight:900">🗄️ KOLEKSI</div>
+    <div style="color:#94a3b8;font-size:11px;margin:4px 0 8px">Koleksi piala & badge Bolang</div>
+    <div id="bolangTitleList" style="text-align:center;overflow:hidden"></div>
     <button class="btn btn-dark" style="margin-top:14px;width:100%" onclick="bolangCloseTitleModal()">❌ TUTUP</button>
   </div>
 </div>
