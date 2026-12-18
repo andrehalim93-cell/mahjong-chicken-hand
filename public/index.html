@@ -4094,15 +4094,21 @@ function bolangRenderTasks(){
   try{
     hasTicket = !!(typeof bolangOwnedTicket !== 'undefined' && bolangOwnedTicket && bolangOwnedTicket.toLevel === nx.toLevel && bolangOwnedTicket.toFloor === nx.toFloor);
   }catch(e){}
-  let hasCoins = (typeof bolangCoins !== 'undefined' ? bolangCoins : 0) >= total;
-  let t1 = hasTicket ? '✅' : '⬜';
-  let t2 = hasCoins ? '✅' : '⬜';
-  let t3 = (hasTicket && hasCoins) ? '✅ SIAP!' : '⬜';
+let koinSkrg = (typeof bolangCoins !== 'undefined' ? bolangCoins : 0);
+// Tiket yang udah dibeli tetep diitung ke akumulasi
+let nilaiTiket = hasTicket ? (nx.price || 0) : 0;
+let akumulasi = koinSkrg + nilaiTiket;
+let hasCoins = akumulasi >= total;
+let t1 = hasTicket ? '✅' : '⬜';
+let t2 = hasCoins ? '✅' : '⬜';
+// Siap berangkat = udah punya tiket + sisa koin >= minMoney (50.000), BUKAN >= total lagi
+let siapBerangkat = hasTicket && koinSkrg >= (nx.minMoney || 0);
+let t3 = siapBerangkat ? '✅ SIAP!' : '⬜';
   let naikText = isCity ? ('Berangkat ke ' + dest) : ('Naik ke ' + dest);
   let tiketText = isCity ? ('Beli tiket ' + nx.ticket + ' - ' + (nx.price||0).toLocaleString('id-ID')) : ('Beli tiket ' + nx.ticket + ' - ' + (nx.price||0).toLocaleString('id-ID'));
   box.innerHTML =
     '<div>' + t1 + ' 1. ' + tiketText + '</div>' +
-    '<div>' + t2 + ' 2. Kumpulkan koin akumulasi ' + total.toLocaleString('id-ID') + ' <span style="color:#fde68a">(' + (typeof bolangCoins !== 'undefined' ? bolangCoins : 0).toLocaleString('id-ID') + ' / ' + total.toLocaleString('id-ID') + ')</span></div>' +
+    '<div>' + t2 + ' 2. Kumpulkan koin akumulasi ' + total.toLocaleString('id-ID') + ' <span style="color:#fde68a">(' + akumulasi.toLocaleString('id-ID') + ' / ' + total.toLocaleString('id-ID') + ')</span></div>' +
     '<div>' + t3 + ' 3. ' + naikText + '</div>';
 }
 function bolangRenderWorld(){
