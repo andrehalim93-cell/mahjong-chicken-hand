@@ -5004,19 +5004,27 @@ function closeProRules(){
   let m = document.getElementById('proRulesModal');
   if(m) m.style.display = 'none';
 }
-// ===== POPUP INFO MODE PRO HABIS LOGIN =====
+// BARU - JANGAN TAMPILIN LAGI = CUMA HARI INI, JAM 00.00 MUNCUL LAGI
+function proInfoToday(){
+  let d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
 function showProInfoModal(force){
-  // force=true = dari tombol INFORMASI, lewatin cek "Jangan tampilin lagi", jangan buka profil pas ditutup
   if(force) window._proInfoManual = true;
-  // Kalo user udah centang "Jangan tampilin lagi", langsung loncat ke profil, jangan tampilin PRO
-  try{ if(!force && localStorage.getItem('mahjong_pro_info_seen')==='1') return showProfileAfterPro(); }catch(e){} 
+  // Kalo hari ini udah dicentang, skip ke profil. Besok tanggalnya beda, popup muncul lagi otomatis
+  try{
+    let saved = localStorage.getItem('mahjong_pro_info_seen') || '';
+    if(!force && saved === proInfoToday()) return showProfileAfterPro();
+    if(saved === '1') localStorage.removeItem('mahjong_pro_info_seen'); // migrasi dari versi lama yg selamanya
+  }catch(e){}
   let m = document.getElementById('proInfoModal');
   if(m) m.style.display = 'flex';
 }
 function closeProInfoModal(){
   try{
     let cb = document.getElementById('proInfoDontShow');
-    if(cb && cb.checked) localStorage.setItem('mahjong_pro_info_seen','1');
+    // Centang = simpen TANGGAL hari ini, bukan '1' selamanya
+    if(cb && cb.checked) localStorage.setItem('mahjong_pro_info_seen', proInfoToday());
   }catch(e){}
     let m = document.getElementById('proInfoModal');
   if(m) m.style.display = 'none';
@@ -6507,7 +6515,7 @@ updateAchLabel();
     <button onclick="closeProInfoModal()" style="position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:50%;background:#dc2626;color:#fff;border:none;font-size:16px;font-weight:900;cursor:pointer;z-index:2">✕</button>
     <img src="pro-mode.jpg" alt="Mode Baru PRO" style="width:100%;display:block;border-radius:20px 20px 0 0">
       <label style="display:flex;gap:8px;align-items:center;justify-content:center;margin-top:12px;font-size:12px;color:#a7f3d0;cursor:pointer">
-        <input type="checkbox" id="proInfoDontShow" style="width:16px;height:16px;accent-color:#facc15"> Jangan tampilin lagi
+        <input type="checkbox" id="proInfoDontShow" style="width:16px;height:16px;accent-color:#facc15"> Jangan tampilin lagi hari ini
       </label>
     </div>
   </div>
