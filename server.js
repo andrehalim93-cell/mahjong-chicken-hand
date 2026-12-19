@@ -40,8 +40,33 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 // Token HU sekali pakai - gak perlu disimpen di DB, cuma di memori server
 const HU_SECRET = process.env.HU_SECRET || ('hu-secret-' + Date.now() + '-' + Math.random());
-const authTokens = new Map(); // token -> { userId, exp }
-function makeAuthToken(userId){ let tok = crypto.randomBytes(32).toString('hex'); authTokens.set(tok,{userId:String(userId).toLowerCase(),exp:Date.now()+7*24*60*60*1000}); for(let [k,v] of authTokens){ if(v.exp<Date.now()) authTokens.delete(k); } return tok; }
+const authTokens = new Map(); // cache di RAM, biar ngebut. Aslinya di Supabase.
+async function makeAuthToken(userId){
+  let tok = crypto.randomBytes(32).toString('hex');
+  let exp = Date.now()+7*24*60*60*1000;
+  let uid = String(userId).toLowerCase();
+  authTokens.set(tok,{userId:uid,exp:exp});
+  try{ await supabase.from('auth_tokens').upsert({token:tok,user_id:uid,exp:exp},{onConflict:'token'}); }catch(e){}
+  return tok;
+}
+async function getAuthToken(tok){
+  if(!tok) return null;
+  if(authTokens.has(tok)) return authTokens.get(tok);
+  try{
+    let { data } = await supabase.from('auth_tokens').select('user_id,exp').eq('token',tok).maybeSingle();
+    if(!data) return null;
+    let v = {userId:String(data.user_id).toLowerCase(),exp:Number(data.exp)};
+    authTokens.set(tok,v);
+    return v;
+  }catch(e){ return null; }
+}
+async function verifyAuthToken(tok, userId){
+  let at = await getAuthToken(tok);
+  if(!at) return null;
+  if(at.exp < Date.now()) return null;
+  if(userId && at.userId !== String(userId).toLowerCase()) return null;
+  return at;
+}
 const huTokens = new Map(); // token -> { exp, ownerId, ownerSocketId }
 function makeHuToken(roomCode, winnerSocketId, ownerId){
   let token = crypto.createHash('sha256').update(roomCode + '|' + winnerSocketId + '|' + Date.now() + '|' + Math.random() + '|' + HU_SECRET).digest('hex');
@@ -139,7 +164,7 @@ app.post('/api/register', async (req, res) => {
       console.log('REGISTER ERROR:', error);
       return res.status(500).json({ ok:false, error:'Gagal daftar: ' + error.message });
     }
-    return res.json({ ok:true, user: { ...data, created_at_wib: formatWIB(data.created_at) }, authToken: makeAuthToken(data.id) });
+    return res.json({ ok:true, user: { ...data, created_at_wib: formatWIB(data.created_at) }, authToken: await makeAuthToken(data.id) });
   }catch(e){
     console.log('REGISTER EX:', e);
     return res.status(500).json({ ok:false, error:'Server error saat daftar!' });
@@ -163,7 +188,7 @@ app.post('/api/login', async (req, res) => {
        // JANGAN kirim hash ke client! Ini yang paling penting.
     delete user.password_hash;
     delete user.answer_hash;
-    return res.json({ ok:true, user: { ...user, created_at_wib: formatWIB(user.created_at) }, authToken: makeAuthToken(user.id) });
+    return res.json({ ok:true, user: { ...user, created_at_wib: formatWIB(user.created_at) }, authToken: await makeAuthToken(user.id) });
   }catch(e){
     console.log('LOGIN EX:', e);
     return res.status(500).json({ ok:false, error:'Server error saat login!' });
@@ -281,22 +306,43 @@ app.get('/api/bolang-get', async (req,res)=>{
 });
 // ===== 6E: KERJA DARURAT - SERVER YANG NGATUR WAKTU, BUKAN HP =====
 let bolangWorkMap_6E = new Map(); // id -> {level, job, reward, startedAt, endAt, claimed}
+async function jobGet(id, kind){
+  let m = (kind === 'cafe') ? bolangCafeMap_6F : bolangWorkMap_6E;
+  if(m.has(id)) return m.get(id);
+  try{
+    let { data } = await supabase.from('bolang_jobs').select('level,job,reward,started_at,end_at,claimed').eq('user_id', id).eq('kind', kind).maybeSingle();
+    if(!data) return null;
+    let w = { level: Number(data.level||0), job: String(data.job||''), reward: Number(data.reward||0), startedAt: Number(data.started_at||0), endAt: Number(data.end_at||0), claimed: !!data.claimed };
+    m.set(id, w);
+    return w;
+  }catch(e){ return null; }
+}
+async function jobSet(id, kind, w){
+  let m = (kind === 'cafe') ? bolangCafeMap_6F : bolangWorkMap_6E;
+  m.set(id, w);
+  try{ await supabase.from('bolang_jobs').upsert({user_id:id,kind:kind,level:Number(w.level||0),job:String(w.job||''),reward:Number(w.reward||0),started_at:Number(w.startedAt||0),end_at:Number(w.endAt||0),claimed:!!w.claimed},{onConflict:'user_id,kind'}); }catch(e){}
+}
+async function jobDel(id, kind){
+  let m = (kind === 'cafe') ? bolangCafeMap_6F : bolangWorkMap_6E;
+  m.delete(id);
+  try{ await supabase.from('bolang_jobs').delete().eq('user_id', id).eq('kind', kind); }catch(e){}
+}
 app.post('/api/bolang-work-start', async (req,res)=>{
   try{
     let { id, level, durationMs, reward, job, authToken } = req.body || {};
     id = normId(id);
     if(!id) return res.json({ok:false, error:'ID kosong!'});
     if(!authToken) return res.status(401).json({ok:false, error:'Wajib login dulu!'});
-    let at1 = authTokens.get(authToken);
+    let at1 = await verifyAuthToken(authToken, id);
     if(!at1 || at1.exp < Date.now() || at1.userId !== id) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'});
-    let cur = bolangWorkMap_6E.get(id);
+    let cur = await jobGet(id, 'work');
     if(cur && Date.now() < cur.endAt) return res.json({ok:false, error:'Lu lagi kerja! Tunggu sampe kelar.'});
     let dur = Number(durationMs) || 3600000;
     if(dur < 10000 || dur > 3*3600*1000) dur = 3600000; // min 10 detik (buat tes), max 3 jam (Australia)
     let rew = Math.max(0, Math.min(1500000, Math.floor(Number(reward) || 0)));
     let now = Date.now();
     let w = { level: Number(level) || 0, job: String(job || ''), reward: rew, startedAt: now, endAt: now + dur, claimed:false };
-    bolangWorkMap_6E.set(id, w);
+    await jobSet(id, 'work', w);
     return res.json({ok:true, data:w});
   }catch(e){ console.log('BOLANG-WORK-START EX:', e); return res.json({ok:false, error:'Server error'}); }
 });
@@ -306,9 +352,9 @@ app.post('/api/bolang-work-claim', async (req,res)=>{
     id = normId(id);
     if(!id) return res.json({ok:false, error:'ID kosong!'});
     if(!authToken) return res.status(401).json({ok:false, error:'Wajib login dulu!'});
-    let at2 = authTokens.get(authToken);
+    let at2 = await verifyAuthToken(authToken, id);
     if(!at2 || at2.exp < Date.now() || at2.userId !== id) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'});
-    let w = bolangWorkMap_6E.get(id);
+    let w = await jobGet(id, 'work');
     if(!w) return res.json({ok:false, error:'Gak ada kerja yang lagi jalan. Mulai kerja dulu!'});
     if(w.claimed) return res.json({ok:false, error:'Udah diklaim! Gak bisa klaim 2x.'});
     if(Date.now() < w.endAt) return res.json({ok:false, error:'Belum kelar! Sisa ' + Math.ceil((w.endAt - Date.now())/1000) + ' detik.'});
@@ -317,7 +363,7 @@ app.post('/api/bolang-work-claim', async (req,res)=>{
     let curCoins = Number(u && u.coins || 0);
     let newCoins = Math.min(999999999, curCoins + w.reward);
     w.claimed = true;
-    bolangWorkMap_6E.delete(id);
+    await jobDel(id, 'work');
     let { error } = await supabase.from('bolang_progress').update({ coins: newCoins, updated_at: new Date().toISOString() }).eq('user_id', id);
     if(error) throw error;
     return res.json({ok:true, data:{ coins:newCoins, reward:w.reward }});
@@ -331,15 +377,15 @@ app.post('/api/bolang-cafe-start', async (req,res)=>{
     id = normId(id);
     if(!id) return res.json({ok:false, error:'ID kosong!'});
     if(!authToken) return res.status(401).json({ok:false, error:'Wajib login dulu!'});
-    let at3 = authTokens.get(authToken);
+    let at3 = await verifyAuthToken(authToken, id);
     if(!at3 || at3.exp < Date.now() || at3.userId !== id) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'});
-    let cur = bolangCafeMap_6F.get(id);
+    let cur = await jobGet(id, 'cafe');
     if(cur && Date.now() < cur.endAt) return res.json({ok:false, error:'Lu lagi di cafe! Tunggu sampe kelar.'});
     let dur = Number(durationMs) || (3*3600*1000);
     if(dur < 10000 || dur > 3*3600*1000) dur = 3*3600*1000;
     let now = Date.now();
     let w = { startedAt: now, endAt: now + dur, claimed:false };
-    bolangCafeMap_6F.set(id, w);
+    await jobSet(id, 'cafe', w);
     return res.json({ok:true, data:w});
   }catch(e){ console.log('BOLANG-CAFE-START EX:', e); return res.json({ok:false, error:'Server error'}); }
 });
@@ -349,14 +395,14 @@ app.post('/api/bolang-cafe-claim', async (req,res)=>{
     id = normId(id);
     if(!id) return res.json({ok:false, error:'ID kosong!'});
     if(!authToken) return res.status(401).json({ok:false, error:'Wajib login dulu!'});
-    let at4 = authTokens.get(authToken);
+    let at4 = await verifyAuthToken(authToken, id);
     if(!at4 || at4.exp < Date.now() || at4.userId !== id) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'});
-    let w = bolangCafeMap_6F.get(id);
+    let w = await jobGet(id, 'cafe');
     if(!w) return res.json({ok:false, error:'Gak ada cafe yang lagi jalan.'});
     if(w.claimed) return res.json({ok:false, error:'Udah diklaim!'});
     if(Date.now() < w.endAt) return res.json({ok:false, error:'Belum 3 jam! Sisa ' + Math.ceil((w.endAt - Date.now())/1000) + ' detik.'});
     w.claimed = true;
-    bolangCafeMap_6F.delete(id);
+    await jobDel(id, 'cafe');
     // 6F: cafe gak kasih koin, cuma buka jadwal turnamen lagi. Jadi gak update coins.
     return res.json({ok:true, data:{ ok:true }});
   }catch(e){ console.log('BOLANG-CAFE-CLAIM EX:', e); return res.json({ok:false, error:'Server error'}); }
@@ -380,7 +426,7 @@ app.post('/api/bolang-save', async (req,res)=>{
     id = normId(id);
     if(!id) return res.json({ok:false, error:'ID kosong!'});
     if(!authToken) return res.status(401).json({ok:false, error:'Wajib login dulu!'});
-    let at = authTokens.get(authToken);
+    let at = await verifyAuthToken(authToken, id);
     if(!at || at.exp < Date.now() || at.userId !== id) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'});
     let safeCoins = Math.max(0, Math.min(999999999, Math.floor(Number(coins) || 0)));
     // 6C: validasi level/floor, jangan percaya HP mentah-mentah
@@ -451,7 +497,7 @@ app.post('/api/me', async (req, res)=>{
     let { id, authToken } = req.body||{};
     id = normId(id);
     if(!id || !authToken) return res.json({ok:false, error:'No session'});
-    let at = authTokens.get(authToken);
+    let at = await verifyAuthToken(authToken, id);
     if(!at || at.exp<Date.now() || at.userId!==id) return res.json({ok:false, error:'Session expired'});
     let { data:user } = await supabase.from('users').select('*').eq('id', id).maybeSingle();
     if(!user) return res.json({ok:false, error:'User tidak ditemukan!'});
@@ -486,7 +532,7 @@ app.post('/api/change-avatar', async (req,res)=>{
     if(!id || !avatar) return res.status(400).json({ok:false, error:'ID & avatar wajib!'});
     let { data: user } = await supabase.from('users').select('password_hash, ach').eq('id', id).maybeSingle();
     if(!user) return res.status(400).json({ok:false, error:'ID tidak ditemukan!'});
-    if(authToken){ let at = authTokens.get(authToken); if(!at || at.exp<Date.now() || at.userId!==normId(id)) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'}); }
+    if(authToken){ let at = await verifyAuthToken(authToken, id); if(!at || at.exp<Date.now() || at.userId!==normId(id)) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'}); }
     else { if(!password) return res.status(400).json({ok:false, error:'Butuh auth!'}); let match = await bcrypt.compare(String(password), user.password_hash); if(!match) return res.status(403).json({ok:false, error:'Password salah!'}); }
 
     // ===== CEK AVATAR SPESIAL - JANGAN PERCAYA HP DOANG =====
@@ -532,7 +578,7 @@ app.post('/api/save-ach', async (req,res)=>{
   try{
         let {id, password, authToken, ach} = req.body || {};
     if(!id || !ach) return res.status(400).json({ok:false});
-    if(authToken){ let at = authTokens.get(authToken); if(!at || at.exp<Date.now() || at.userId!==normId(id)) return res.status(403).json({ok:false}); }
+    if(authToken){ let at = await verifyAuthToken(authToken, id); if(!at || at.exp<Date.now() || at.userId!==normId(id)) return res.status(403).json({ok:false}); }
     else { if(!password) return res.status(400).json({ok:false}); let { data:user } = await supabase.from('users').select('password_hash').eq('id', normId(id)).maybeSingle(); if(!user) return res.status(400).json({ok:false}); let match = await bcrypt.compare(String(password), user.password_hash); if(!match) return res.status(403).json({ok:false}); }
 const KNOWN_ACH = ['first_pong','first_chow','first_kong','pong10','pong20','pong35','pong50','pong100','chow10','chow20','chow35','chow50','chow100','kong10','kong2','meld100','combo_meld','first_game','first_hu','hu10','hu25','hu50','hu100','fast_hu','clean_win','hu_from_discard','streak3','streak5','streak10','perfect_hu','comeback','last_tile_hu','flower4','unlucky_to_lucky','self_hu5','login7','login30','games10','games100','games500','bot1','bot10','bot20','bot50','bot_streak10','bot_fast','play_friend','friend5','friend10','friend20','friend30','invite10','invite50','chat100','chat500','emote50','emote200','loyal_friend','best_friend','ninja','owl','revenge','midnight_hu','silent_killer','first_try','lose10','perfect_defense','maraton5','maraton10','tukang_intip','no_flower_win','kembar','kalah_tipis','bangkit3','pro_hu1','pro_hu10','pro_hu25','pro_hu50','pro_kong1','pro_meld100'];
 let { data:oldRow } = await supabase.from('users').select('ach').eq('id', normId(id)).maybeSingle();
@@ -1247,7 +1293,7 @@ io.on('connection', (socket)=>{
   socket.on('registerOnline', async ({ id, display_name, avatar, authToken, bolang_title })=>{
   id = normId(id); if(!id) return;
   if(!authToken){ socket.emit('registerOnlineError', 'Wajib login dulu!'); return; }
-  let at = authTokens.get(authToken);
+  let at = await verifyAuthToken(authToken, id);
   if(!at || at.exp < Date.now() || at.userId !== id){ socket.emit('registerOnlineError', 'Sesi kadaluarsa, login ulang!'); return; }
   socket.authToken = authToken;
   socket.myUserId = id;
