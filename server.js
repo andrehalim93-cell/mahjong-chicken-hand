@@ -693,8 +693,6 @@ function sendHand(room, p){
   }
 }
 // FIX 1: normal tetep normal, jangan jadi medium - index ngecek 'normal'
-function normalizeLevel(level){ if(level==='normal') return 'normal'; if(level==='medium') return 'normal'; if(level==='hard') return 'hard'; if(level==='easy') return 'easy'; if(level==='extreme') return 'extreme'; return 'easy'; }
-
 // ============ CEK HU BENERAN ============
 function checkHu(hand){
   if(!hand || hand.length!==14) return false;
