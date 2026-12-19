@@ -3846,7 +3846,7 @@ function bolangConfirmBalai(){
   if(w) w.style.display = 'none';
   document.body.style.overflow = '';
   myName = currentUser.display_name;
-  socket.emit('createRoom', { name: myName, roomName: (bolangLevelObj().city + ' - ' + bolangFloorObj().name), mode: 'latihan', isPrivate: true, password: '', avatar: currentUser ? currentUser.avatar : '🧑' });
+  socket.emit('createRoom', { name: myName, roomName: (bolangLevelObj().city + ' - ' + bolangFloorObj().name), mode: 'latihan', isPrivate: true, password: '', avatar: currentUser ? currentUser.avatar : '🧑', bolang: true, bolangLevel: bolangLevel, bolangFloor: bolangFloor });
   toast('🏛️ Masuk ' + bolangFloorObj().name + '! Taruhan ' + BOLANG_BET().toLocaleString('id-ID') + ' dipotong.');
   try{ clearInterval(bolangAutoTimer); }catch(e){}
   // 6A: bot ngikutin tabel, urutannya sesuai tabel
@@ -4040,7 +4040,7 @@ function bolangTourneyPlay(){
   bolangLoadStartAt = Date.now();
   let w = document.getElementById('bolangWorld'); if(w) w.style.display = 'none'; document.body.style.overflow = '';
   myName = currentUser.display_name;
-  socket.emit('createRoom', { name: myName, roomName: ('AUSTRALIA - ' + bolangTourneyStageName() + ' - GRUP ' + bolangTourney.group), mode: 'latihan', isPrivate: true, password: '', avatar: currentUser ? currentUser.avatar : '🧑' });
+  socket.emit('createRoom', { name: myName, roomName: ('AUSTRALIA - ' + bolangTourneyStageName() + ' - GRUP ' + bolangTourney.group), mode: 'latihan', isPrivate: true, password: '', avatar: currentUser ? currentUser.avatar : '🧑', bolang: true, bolangLevel: 10, bolangFloor: 0 });
   toast('🇦🇺 ' + bolangTourneyStageName() + ' - Grup ' + bolangTourney.group + '! Lawan 3 bot EXTREME!');
   // 6F-BOT FIX: ini yang kemarin kelewat. Sama kayak Balai biasa, auto-isi 3 bot extreme sampe 4 orang, baru start.
   try{ clearInterval(bolangAutoTimer); }catch(e){}
@@ -4164,14 +4164,15 @@ function bolangSettleGame(d){
   }
   try{ clearInterval(bolangAutoTimer); }catch(e){}
   if(!d || !d.winner){
-  bolangCoins += BOLANG_BET();
   toast('😐 SERI! Taruhan ' + BOLANG_BET().toLocaleString('id-ID') + ' dibalikin.');
 } else if(d.winner === myName){
-  bolangCoins += BOLANG_WIN();
   toast('🏆 MENANG! +' + BOLANG_WIN().toLocaleString('id-ID') + ' KOIN! Net +' + (BOLANG_WIN() - BOLANG_BET()).toLocaleString('id-ID') + '.');
 } else {
   toast('😅 Kalah. Taruhan ' + BOLANG_BET().toLocaleString('id-ID') + ' hangus.');
 }
+socket.on('bolangCoinsUpdated', (d)=>{
+  if(d && typeof d.coins === 'number'){ bolangCoins = d.coins; bolangSaveLocal(); bolangUpdateProgress(); }
+});
   bolangSaveToDB();
   bolangUpdateProgress();
   bolangRenderWorld();
