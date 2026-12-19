@@ -400,28 +400,25 @@ let at2 = tt.length ? tt[tt.length-1] : '';
     // ===== FIX CARA 1: ANTI LONCAT LEVEL VIA CONSOLE =====
 // Ambil level lama dari database dulu, jangan percaya level dari HP mentah-mentah
 let oldLevel = 0;
+let oldCoins = 0;
 try{
 let { data: oldData } = await supabase.from('bolang_progress').select('level,coins').eq('user_id', id).maybeSingle();
 if(oldData && typeof oldData.level === 'number') oldLevel = oldData.level;
-let oldCoins = (oldData && typeof oldData.coins === 'number') ? oldData.coins : 0;
-}catch(e){ oldLevel = 0; }
+if(oldData && typeof oldData.coins === 'number') oldCoins = oldData.coins;
+}catch(e){ oldLevel = 0; oldCoins = 0; }
 
 // Akun baru (belum ada di DB) dianggap level 0, jadi max boleh ke level 1 doang
 // Akun lama level 2, max boleh ke level 3 doang, gak boleh langsung ke 10
 if(lv > oldLevel + 1){
   return res.json({ ok:false, err:'LEVEL_LONCAT', oldLevel: oldLevel, tryLevel: lv });
 }
-// ===== KUNCI KOIN PER KOTA - VERSI BENER =====
-let betKota = (BOLANG_BET[lv] && BOLANG_BET[lv][fl]) || 2000;
-let maxNambah = betKota * 4;
-
-// Kecuali akun baru: boleh nerima 10.000 koin awal sekali, soalnya itu bukan dari menang
-if(oldCoins === 0 && safeCoins <= 10000){
-  maxNambah = 10000;
-}
-
-if(safeCoins > oldCoins + maxNambah){
-  safeCoins = oldCoins + maxNambah;
+// ===== KUNCI B: HP DILARANG NAMBAH KOIN =====
+// Koin nambah cuma dari server pas menang (bolangServerAddWin).
+// bolang-save cuma boleh ngurangin (beli tiket) + koin awal 10.000 buat akun baru.
+if(!(oldCoins === 0 && safeCoins <= 10000)){
+  if(safeCoins > oldCoins){
+    safeCoins = oldCoins;
+  }
 }
     let payload = {
       user_id: id,
@@ -1195,19 +1192,6 @@ function endGameDraw(room){
   emitToRoom(room, 'gameOver', { winner:null, message:'Tembok habis! Seri!', reason:'draw', msg:'Tembok habis! Seri!', finalHands: buildFinalHands(room, null, null) });
   addLog(room, '🏳️ Tembok habis, seri!');
 }
-const BOLANG_BET = [
-  [2000],
-  [5000,10000,20000,30000,50000,100000],
-  [50000,100000,150000,200000,250000,300000],
-  [100000,150000,200000,250000,300000,500000],
-  [150000,200000,250000,300000,500000,750000],
-  [200000,250000,300000,500000,750000,1000000],
-  [250000,300000,500000,750000,1000000,1250000],
-  [300000,500000,750000,1000000,1250000,1500000],
-  [500000,750000,1000000,1250000,1500000,1750000],
-  [750000,1000000,1250000,1500000,1750000,2000000],
-  [0],
-];
 async function bolangServerAddWin(room, winnerName, isDraw){
   try{
     if(!room.isBolang) return;
