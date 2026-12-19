@@ -2676,10 +2676,10 @@ function openAvatarPicker(){
     let unlocked = isSpecialUnlocked(sp);
     let b = document.createElement('button');
     b.innerHTML = unlocked ? avatarHTML(sp.file, 40) : '<span style="font-size:28px">🔒</span>';
-    b.title = unlocked ? sp.name : '🔒 Avatar Misterius - Selesaikan kategorinya sampai 100%';
+    b.title = unlocked ? sp.name : '🔒 ' + (sp.cat==='bolang' ? sp.desc : 'Avatar Misterius - Selesaikan kategorinya sampai 100%');
     b.style.cssText = 'background:'+(sp.file===currentUser.avatar?'#facc15':(unlocked?'#14532d':'#0f172a'))+';border:1px solid '+(unlocked?'#22c55e':'#334155')+';border-radius:12px;padding:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;width:52px;height:52px;position:relative;'+(unlocked?'':'filter:grayscale(1);opacity:.7');
     b.onclick = ()=>{
-      if(!unlocked){ toast('🔒 Avatar Misterius belum kebuka! Selesaikan kategorinya sampai 100%'); return; }
+      if(!unlocked){ toast('🔒 ' + (sp.cat==='bolang' ? sp.desc : 'Avatar Misterius belum kebuka! Selesaikan kategorinya sampai 100%')); return; }
       changeAvatar(sp.file); closeAvatarPicker();
     };
     grid.appendChild(b);
@@ -6158,6 +6158,7 @@ const SPECIAL_AVATARS=[
   {cat:'bolang', file:'/avatars/special-raja-mahjong.jpg', name:'RAJA MAHJONG', desc:'Tamat Bolang 100% - Juara Turnamen Australia'},
 ];
 function isSpecialUnlocked(sp){
+  if(sp.cat==='bolang') return (typeof bolangTitles !== 'undefined' && (bolangTitles || []).includes('RAJA MAHJONG'));
   let stars=getAchStars();
   if(sp.cat==='legend') return stars.every(c=>c.done);
   let c=stars.find(x=>x.id===sp.cat);
@@ -6279,10 +6280,10 @@ function showAchRewardPopup(sp, isLegend){
   let av = document.getElementById('achRewardAvatar');
   let t = document.getElementById('achRewardTitle');
   let d = document.getElementById('achRewardDesc');
-  if(kick) kick.innerText = isLegend ? '👑👑 LEGEND! SEMUA KATEGORI 100%!' : '🎁 HADIAH KEBUKA! KATEGORI 100%!';
+  if(kick) kick.innerText = (sp && sp.cat==='bolang') ? '👑 RAJA MAHJONG! TAMAT BOLANG 100%!' : (isLegend ? '👑👑 LEGEND! SEMUA KATEGORI 100%!' : '🎁 HADIAH KEBUKA! KATEGORI 100%!');
   if(av) av.innerHTML = avatarHTML(sp.file, 64);
   if(t) t.innerText = sp.name;
-  if(d) d.innerText = isLegend ? 'Lu udah tamat 5 kategori! Ini avatar paling langka di game. Pakai sekarang, biar di leaderboard ada 👑 + ✨ LEGEND.' : 'Kategori ' + sp.cat + ' udah 100%! Avatar spesial ini udah kebuka, pakai sekarang?';
+  if(d) d.innerText = (sp && sp.cat==='bolang') ? 'Lu udah menang Turnamen Australia dan jadi RAJA MAHJONG! Avatar juara ini udah kebuka, pakai sekarang?' : (isLegend ? 'Lu udah tamat 5 kategori! Ini avatar paling langka di game. Pakai sekarang, biar di leaderboard ada 👑 + ✨ LEGEND.' : 'Kategori ' + sp.cat + ' udah 100%! Avatar spesial ini udah kebuka, pakai sekarang?');
   let p = document.getElementById('achRewardPopup'); if(p) p.style.display='flex';
   if(typeof playMjSound==='function') playMjSound('win');
 }
