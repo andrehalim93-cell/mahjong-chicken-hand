@@ -4170,10 +4170,6 @@ function bolangSettleGame(d){
 } else {
   toast('😅 Kalah. Taruhan ' + BOLANG_BET().toLocaleString('id-ID') + ' hangus.');
 }
-socket.on('bolangCoinsUpdated', (d)=>{
-  if(d && typeof d.coins === 'number'){ bolangCoins = d.coins; bolangSaveLocal(); bolangUpdateProgress(); }
-});
-  bolangSaveToDB();
   bolangUpdateProgress();
   bolangRenderWorld();
 }
@@ -5036,7 +5032,8 @@ function showProInfoModal(force){
 function closeProInfoModal(){
   try{
     let cb = document.getElementById('proInfoDontShow');
-    if(cb && cb.checked) localStorage.setItem('mahjong_pro_info_seen', proInfoToday());
+    let t = proInfoToday();
+    if(cb && cb.checked && t) localStorage.setItem('mahjong_pro_info_seen', t);
   }catch(e){}
   let m = document.getElementById('proInfoModal');
   if(m) m.style.display = 'none';
@@ -5458,6 +5455,9 @@ socket.on('gameOver', d=>{
     fx.classList.remove('show'); fx.classList.remove('showTile');
     showWinModal(d);
   }, 2200);
+});
+socket.on('bolangCoinsUpdated', (d)=>{
+  if(d && typeof d.coins === 'number'){ bolangCoins = d.coins; bolangSaveLocal(); bolangUpdateProgress(); }
 });
 function showWinModal(d){
   // FIX STUCK ABIS HU: modal harus muncul dulu, isi tangan belakangan. Kalo isi tangan error, modal tetep muncul.
