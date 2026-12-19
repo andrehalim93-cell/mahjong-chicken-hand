@@ -4587,7 +4587,7 @@ function bolangBusDepart(){
   if(!bolangHasTicketFor(info)){ toast('🎟️ Belum punya tiket! Beli dulu di Loket.'); return; }
   if(bolangCoins < info.next.minMoney){ toast('❌ Koin sisa kurang!'); return; }
   let titleDariKotaLama = null;
-  if(info.isCity && info.next.toLevel !== 10){ titleDariKotaLama = bolangLevelObj().title; }
+  if(info.isCity){ titleDariKotaLama = bolangLevelObj().title; }
   bolangLevel = info.next.toLevel;
   bolangFloor = info.next.toFloor;
   bolangOwnedTicket = null;
