@@ -5022,10 +5022,6 @@ async function fetchServerToday(){
 }
 function proInfoToday(){ return window._serverToday || ''; }
 // BARU - JANGAN TAMPILIN LAGI = CUMA HARI INI, JAM 00.00 MUNCUL LAGI
-function proInfoToday(){
-  let d = new Date();
-  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
-}
 function showProInfoModal(force){
   if(force) window._proInfoManual = true;
   try{
