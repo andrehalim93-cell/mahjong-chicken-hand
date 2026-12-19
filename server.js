@@ -549,8 +549,14 @@ app.post('/api/change-avatar', async (req,res)=>{
         'special-sosial.png': ['play_friend','friend5','friend10','friend20','friend30','invite10','invite50','chat100','chat500','emote50','emote200','loyal_friend','best_friend'],
         'special-rahasia.png': ['ninja','owl','revenge','midnight_hu','silent_killer','first_try','lose10','perfect_defense','maraton5','maraton10','tukang_intip','no_flower_win','kembar','kalah_tipis','bangkit3'],
       };
-      let file = av.split('/').pop();
-      if(file==='special-legend.png'){
+           let file = av.split('/').pop();
+      if(file==='special-raja-mahjong.jpg'){
+        let { data: bp } = await supabase.from('bolang_progress').select('titles').eq('user_id', normId(id)).maybeSingle();
+        let titles = Array.isArray(bp?.titles) ? bp.titles : [];
+        if(!titles.includes('RAJA MAHJONG')) return res.status(403).json({ok:false, error:'Avatar RAJA MAHJONG belum kebuka! Tamatkan Bolang dulu.'});
+      } else if(file==='special-hu-langit.jpg'){
+        if(!unlocked.has('hu_langit')) return res.status(403).json({ok:false, error:'Avatar HU LANGIT belum kebuka! HU dari 14 tile pertama dulu.'});
+      } else if(file==='special-legend.png'){
         let allOk = Object.values(REQ).every(list=>list.every(x=>unlocked.has(x)));
         if(!allOk) return res.status(403).json({ok:false, error:'Avatar LEGEND belum kebuka! Semua kategori harus 100% dulu.'});
       } else {
@@ -580,7 +586,7 @@ app.post('/api/save-ach', async (req,res)=>{
     if(!id || !ach) return res.status(400).json({ok:false});
     if(authToken){ let at = await verifyAuthToken(authToken, id); if(!at || at.exp<Date.now() || at.userId!==normId(id)) return res.status(403).json({ok:false}); }
     else { if(!password) return res.status(400).json({ok:false}); let { data:user } = await supabase.from('users').select('password_hash').eq('id', normId(id)).maybeSingle(); if(!user) return res.status(400).json({ok:false}); let match = await bcrypt.compare(String(password), user.password_hash); if(!match) return res.status(403).json({ok:false}); }
-const KNOWN_ACH = ['first_pong','first_chow','first_kong','pong10','pong20','pong35','pong50','pong100','chow10','chow20','chow35','chow50','chow100','kong10','kong2','meld100','combo_meld','first_game','first_hu','hu10','hu25','hu50','hu100','fast_hu','clean_win','hu_from_discard','streak3','streak5','streak10','perfect_hu','comeback','last_tile_hu','flower4','unlucky_to_lucky','self_hu5','login7','login30','games10','games100','games500','bot1','bot10','bot20','bot50','bot_streak10','bot_fast','play_friend','friend5','friend10','friend20','friend30','invite10','invite50','chat100','chat500','emote50','emote200','loyal_friend','best_friend','ninja','owl','revenge','midnight_hu','silent_killer','first_try','lose10','perfect_defense','maraton5','maraton10','tukang_intip','no_flower_win','kembar','kalah_tipis','bangkit3','pro_hu1','pro_hu10','pro_hu25','pro_hu50','pro_kong1','pro_meld100'];
+const KNOWN_ACH = ['first_pong','first_chow','first_kong','pong10','pong20','pong35','pong50','pong100','chow10','chow20','chow35','chow50','chow100','kong10','kong2','meld100','combo_meld','first_game','first_hu','hu10','hu25','hu50','hu100','fast_hu','clean_win','hu_from_discard','streak3','streak5','streak10','perfect_hu','comeback','last_tile_hu','flower4','unlucky_to_lucky','self_hu5','login7','login30','games10','games100','games500','bot1','bot10','bot20','bot50','bot_streak10','bot_fast','play_friend','friend5','friend10','friend20','friend30','invite10','invite50','chat100','chat500','emote50','emote200','loyal_friend','best_friend','ninja','owl','revenge','midnight_hu','silent_killer','first_try','lose10','perfect_defense','maraton5','maraton10','tukang_intip','no_flower_win','kembar','kalah_tipis','bangkit3','pro_hu1','pro_hu10','pro_hu25','pro_hu50','pro_kong1','pro_meld100','hu_langit'];
 let { data:oldRow } = await supabase.from('users').select('ach').eq('id', normId(id)).maybeSingle();
 let oldAch = oldRow?.ach||{unlocked:[],stats:{}}; if(typeof oldAch==='string'){ try{ oldAch=JSON.parse(oldAch); }catch(e){ oldAch={unlocked:[],stats:{}}; } }
 let oldSet = new Set(oldAch.unlocked||[]);
