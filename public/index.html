@@ -2619,7 +2619,7 @@ function loginSuccess(user, passwordForSave, showProfile, authToken){
   el('authScreen').classList.add('hidden');
   el('homeScreen').classList.remove('hidden');
     toast('Halo '+user.display_name+'!');
-  if(showProfile){ clearTimeout(window._profileTimer); window._profileTimer = setTimeout(()=>{ showProInfoModal(false); }, 900); }
+  if(showProfile){ clearTimeout(window._profileTimer); window._profileTimer = setTimeout(()=>{ fetchServerToday().then(()=>{ showProInfoModal(false); }); }, 900); }
   refreshRooms();
   registerOnlineFriend();
   try{
@@ -5004,6 +5004,23 @@ function closeProRules(){
   let m = document.getElementById('proRulesModal');
   if(m) m.style.display = 'none';
 }
+// AMBIL JAM SERVER (WIB), BUKAN JAM HP
+window._serverToday = ''; // format: 2026-12-19
+async function fetchServerToday(){
+  try{
+    let r = await fetch('/', { method:'HEAD', cache:'no-store' });
+    let d = r.headers.get('Date'); // jam server Render (UTC)
+    if(!d) throw 0;
+    let serverDate = new Date(new Date(d).getTime() + 7*3600*1000); // +7 = WIB
+    window._serverToday = serverDate.getUTCFullYear() + '-' + String(serverDate.getUTCMonth()+1).padStart(2,'0') + '-' + String(serverDate.getUTCDate()).padStart(2,'0');
+  }catch(e){
+    // Kalo offline / gagal, fallback ke jam HP dulu, biar popup tetep jalan
+    let h = new Date();
+    window._serverToday = h.getFullYear() + '-' + String(h.getMonth()+1).padStart(2,'0') + '-' + String(h.getDate()).padStart(2,'0');
+  }
+  return window._serverToday;
+}
+function proInfoToday(){ return window._serverToday || ''; }
 // BARU - JANGAN TAMPILIN LAGI = CUMA HARI INI, JAM 00.00 MUNCUL LAGI
 function proInfoToday(){
   let d = new Date();
@@ -5011,11 +5028,10 @@ function proInfoToday(){
 }
 function showProInfoModal(force){
   if(force) window._proInfoManual = true;
-  // Kalo hari ini udah dicentang, skip ke profil. Besok tanggalnya beda, popup muncul lagi otomatis
   try{
     let saved = localStorage.getItem('mahjong_pro_info_seen') || '';
-    if(!force && saved === proInfoToday()) return showProfileAfterPro();
-    if(saved === '1') localStorage.removeItem('mahjong_pro_info_seen'); // migrasi dari versi lama yg selamanya
+    if(!force && saved && saved === proInfoToday()) return showProfileAfterPro();
+    if(saved === '1') localStorage.removeItem('mahjong_pro_info_seen');
   }catch(e){}
   let m = document.getElementById('proInfoModal');
   if(m) m.style.display = 'flex';
@@ -5023,14 +5039,11 @@ function showProInfoModal(force){
 function closeProInfoModal(){
   try{
     let cb = document.getElementById('proInfoDontShow');
-    // Centang = simpen TANGGAL hari ini, bukan '1' selamanya
     if(cb && cb.checked) localStorage.setItem('mahjong_pro_info_seen', proInfoToday());
   }catch(e){}
-    let m = document.getElementById('proInfoModal');
+  let m = document.getElementById('proInfoModal');
   if(m) m.style.display = 'none';
-  // Kalo dibuka dari tombol INFORMASI, tutup aja, jangan nyodorin profil
   if(window._proInfoManual){ window._proInfoManual = false; return; }
-  // <-- INI KUNCINYA: habis tutup PRO, baru buka PROFIL
   showProfileAfterPro();
 }
 function showProfileAfterPro(){
