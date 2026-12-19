@@ -4467,6 +4467,12 @@ function bolangClaimReward(){
   bolangUnlockTitle(title);
   bolangSaveNow();
   toast('🎉 HADIAH DITERIMA: ' + title + '!');
+  if(title === 'RAJA MAHJONG'){
+    setTimeout(()=>{
+      let sp = (typeof SPECIAL_AVATARS !== 'undefined' ? SPECIAL_AVATARS.find(x=>x.cat === 'bolang') : null);
+      if(sp && typeof showAchRewardPopup === 'function') showAchRewardPopup(sp, true);
+    }, 600);
+  }
 }
 function bolangSetActiveTitle(t){
   toast('🏆 Title otomatis pake yang terakhir didapet: ' + (bolangActiveTitle || '-'));
@@ -6149,6 +6155,7 @@ const SPECIAL_AVATARS=[
   {cat:'sosial',  file:'/avatars/special-sosial.png',  name:'Soulmate Meja',  desc:'Sosial 13/13'},
   {cat:'rahasia', file:'/avatars/special-rahasia.png', name:'Master Rahasia', desc:'Rahasia 15/15'},
   {cat:'legend',  file:'/avatars/special-legend.png',  name:'CHICKEN HAND LEGEND', desc:'Semua 5 kategori 100%'},
+  {cat:'bolang', file:'/avatars/special-raja-mahjong.jpg', name:'RAJA MAHJONG', desc:'Tamat Bolang 100% - Juara Turnamen Australia'},
 ];
 function isSpecialUnlocked(sp){
   let stars=getAchStars();
