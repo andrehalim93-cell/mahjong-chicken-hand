@@ -2671,11 +2671,6 @@ function openAvatarPicker(){
   sep.style.cssText='width:100%;text-align:center;color:#facc15;font-size:12px;font-weight:900;margin:6px 0 2px';
   sep.innerText='🏆 AVATAR SPESIAL - BUKA LEWAT ACHIEVEMENT';
   grid.appendChild(sep);
-  // 2b. AVATAR LEGENDA - 3 avatar paling langka
-  let sep2 = document.createElement('div');
-  sep2.style.cssText='width:100%;text-align:center;color:#fde68a;font-size:12px;font-weight:900;margin:10px 0 2px';
-  sep2.innerText='👑 AVATAR LEGENDA';
-  grid.appendChild(sep2);
   let bolangSp = SPECIAL_AVATARS.filter(sp=>['legend','bolang','hu_langit'].includes(sp.cat));
   let biasaSp = SPECIAL_AVATARS.filter(sp=>!['legend','bolang','hu_langit'].includes(sp.cat));
   function bolangRenderSp(sp, parent){
