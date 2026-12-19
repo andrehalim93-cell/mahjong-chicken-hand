@@ -2666,24 +2666,36 @@ function openAvatarPicker(){
     b.onclick = ()=>{ changeAvatar(a); closeAvatarPicker(); };
     grid.appendChild(b);
   });
-  // 2. Garis pemisah
+  // 2a. AVATAR SPESIAL - 5 kategori achievement
   let sep = document.createElement('div');
   sep.style.cssText='width:100%;text-align:center;color:#facc15;font-size:12px;font-weight:900;margin:6px 0 2px';
   sep.innerText='🏆 AVATAR SPESIAL - BUKA LEWAT ACHIEVEMENT';
   grid.appendChild(sep);
-  // 3. Avatar spesial - ke-lock / kebuka
-  SPECIAL_AVATARS.forEach(sp=>{
+  // 2b. AVATAR LEGENDA - 3 avatar paling langka
+  let sep2 = document.createElement('div');
+  sep2.style.cssText='width:100%;text-align:center;color:#fde68a;font-size:12px;font-weight:900;margin:10px 0 2px';
+  sep2.innerText='👑 AVATAR LEGENDA';
+  grid.appendChild(sep2);
+  let bolangSp = SPECIAL_AVATARS.filter(sp=>['legend','bolang','hu_langit'].includes(sp.cat));
+  let biasaSp = SPECIAL_AVATARS.filter(sp=>!['legend','bolang','hu_langit'].includes(sp.cat));
+  function bolangRenderSp(sp, parent){
     let unlocked = isSpecialUnlocked(sp);
     let b = document.createElement('button');
     b.innerHTML = unlocked ? avatarHTML(sp.file, 40) : '<span style="font-size:28px">🔒</span>';
-    b.title = unlocked ? sp.name : '🔒 ' + (sp.cat==='bolang' ? sp.desc : 'Avatar Misterius - Selesaikan kategorinya sampai 100%');
+    b.title = unlocked ? sp.name : '🔒 ' + sp.desc;
     b.style.cssText = 'background:'+(sp.file===currentUser.avatar?'#facc15':(unlocked?'#14532d':'#0f172a'))+';border:1px solid '+(unlocked?'#22c55e':'#334155')+';border-radius:12px;padding:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;width:52px;height:52px;position:relative;'+(unlocked?'':'filter:grayscale(1);opacity:.7');
     b.onclick = ()=>{
-      if(!unlocked){ toast('🔒 ' + (sp.cat==='bolang' ? sp.desc : 'Avatar Misterius belum kebuka! Selesaikan kategorinya sampai 100%')); return; }
+      if(!unlocked){ toast('🔒 ' + sp.desc); return; }
       changeAvatar(sp.file); closeAvatarPicker();
     };
-    grid.appendChild(b);
-  });
+    parent.appendChild(b);
+  }
+  biasaSp.forEach(sp=>bolangRenderSp(sp, grid));
+  let sep3 = document.createElement('div');
+  sep3.style.cssText='width:100%;text-align:center;color:#facc15;font-size:12px;font-weight:900;margin:6px 0 2px';
+  sep3.innerText='👑 AVATAR LEGENDA';
+  grid.appendChild(sep3);
+  bolangSp.forEach(sp=>bolangRenderSp(sp, grid));
   // 4. Keterangan di bawah
   let note = document.createElement('div');
   note.style.cssText='width:100%;text-align:center;color:#94a3b8;font-size:11px;margin-top:6px';
@@ -6156,9 +6168,11 @@ const SPECIAL_AVATARS=[
   {cat:'rahasia', file:'/avatars/special-rahasia.png', name:'Master Rahasia', desc:'Rahasia 15/15'},
   {cat:'legend',  file:'/avatars/special-legend.png',  name:'CHICKEN HAND LEGEND', desc:'Semua 5 kategori 100%'},
   {cat:'bolang', file:'/avatars/special-raja-mahjong.jpg', name:'RAJA MAHJONG', desc:'Tamat Bolang 100% - Juara Turnamen Australia'},
+  {cat:'hu_langit', file:'/avatars/special-hu-langit.jpg', name:'HU LANGIT', desc:'HU dari 14 tile pertama, tanpa buang tile'},
 ];
 function isSpecialUnlocked(sp){
   if(sp.cat==='bolang') return (typeof bolangTitles !== 'undefined' && (bolangTitles || []).includes('RAJA MAHJONG'));
+  if(sp.cat==='hu_langit'){ try{ return getAchData().unlocked.includes('hu_langit'); }catch(e){ return false; } }
   let stars=getAchStars();
   if(sp.cat==='legend') return stars.every(c=>c.done);
   let c=stars.find(x=>x.id===sp.cat);
@@ -6438,6 +6452,20 @@ function achOnWin(d){
   if(window._achGame && window._achGame.discardOpens>=10) unlockAch('tukang_intip');
   if(!myFlowers || myFlowers.length===0) unlockAch('no_flower_win');
   unlockAch('first_hu');
+    if(window._achGame && window._achGame.discards===0 && (window._achGame.myPongChow||0)===0 && (window._achGame.myMeldTaken||0)===0 && !window._achLastHuFromDiscard){
+    let _d = getAchData();
+    if(!_d.unlocked.includes('hu_langit')){
+      _d.unlocked.push('hu_langit'); saveAchData(_d);
+      setTimeout(()=>{
+        let _sp = SPECIAL_AVATARS.find(x=>x.cat==='hu_langit');
+        if(_sp && typeof showAchRewardPopup === 'function'){
+          showAchRewardPopup(_sp, false);
+          let _k = document.getElementById('achRewardKicker'); if(_k) _k.innerText = '👑👑 HU LANGIT! TANGAN DEWA!';
+          let _dd = document.getElementById('achRewardDesc'); if(_dd) _dd.innerText = 'Baru dapet 14 tile pertama, belum buang apa-apa, langsung HU! Avatar paling langka ini udah kebuka, pakai sekarang?';
+        }
+      }, 600);
+    }
+  }
   // MATA ELANG - cuma kalo HU-nya dari buangan lawan
   if(window._achLastHuFromDiscard){ if(addAchStat('hu_discard',1)>=5) unlockAch('hu_from_discard'); }
   // RAJA BUNGA - myFlowers itu isi bunga lu, udah ke-update otomatis
