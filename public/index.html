@@ -6876,8 +6876,7 @@ setInterval(()=>{
 </script>
 <!-- LOADING PALSU BOLANG - 10 DETIK -->
 <div id="bolangFakeLoading" style="display:none;position:fixed;inset:0;z-index:20000;background:#07130c;align-items:center;justify-content:center">
-  <img src="assets/bolang-loading.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(18px) brightness(0.6);transform:scale(1.1)">
-  <img src="assets/bolang-loading.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain">
+  <img id="bolangLoadingImg" src="assets/bolang-loading.jpg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
   <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.75),transparent 55%)"></div>
   <div style="position:relative;text-align:center;width:100%;padding:0 22px;margin-top:38vh">
     <div style="color:#fde68a;font-weight:900;font-size:22px;text-shadow:0 2px 8px #000">🀄 MASUK DUNIA BOLANG...</div>
@@ -6909,5 +6908,35 @@ setInterval(()=>{
     <button onclick="bolangCloseBadgeView()" style="margin-top:16px;width:100%;padding:12px;border:none;border-radius:12px;background:linear-gradient(180deg,#4ade80,#22c55e);font-weight:900;font-size:16px;cursor:pointer">✅ TUTUP</button>
   </div>
 </div>
+<script>
+function bolangPickRandomLoading(){
+  try{
+    let img = document.getElementById('bolangLoadingImg');
+    if(!img) return;
+    if(window.innerWidth <= 768){
+      let list = ['assets/bolang-loading-1.jpg','assets/bolang-loading-2.jpg','assets/bolang-loading-3.jpg','assets/bolang-loading-4.jpg'];
+      let pick = list[Math.floor(Math.random() * list.length)];
+      img.src = pick;
+      img.style.objectFit = 'contain';
+      img.style.background = '#07130c';
+    } else {
+      img.src = 'assets/bolang-loading.jpg';
+      img.style.objectFit = 'cover';
+    }
+  }catch(e){}
+}
+let bolangLoadingWatcher = new MutationObserver(function(){
+  try{
+    let box = document.getElementById('bolangFakeLoading');
+    if(box && box.style.display !== 'none' && getComputedStyle(box).display !== 'none'){
+      bolangPickRandomLoading();
+    }
+  }catch(e){}
+});
+try{
+  let box2 = document.getElementById('bolangFakeLoading');
+  if(box2) bolangLoadingWatcher.observe(box2, {attributes:true, attributeFilter:['style']});
+}catch(e){}
+</script>
 </body>
 </html>
