@@ -361,6 +361,19 @@ app.post('/api/bolang-cafe-claim', async (req,res)=>{
     return res.json({ok:true, data:{ ok:true }});
   }catch(e){ console.log('BOLANG-CAFE-CLAIM EX:', e); return res.json({ok:false, error:'Server error'}); }
 });
+const BOLANG_BET = [
+  [2000], // 0 DESA
+  [5000,10000,20000,30000,50000,100000], // 1 JAKARTA
+  [50000,100000,150000,200000,250000,300000], // 2 SINGAPURA
+  [100000,150000,200000,250000,300000,500000], // 3 MALAYSIA
+  [150000,200000,250000,300000,500000,750000], // 4 JEPANG
+  [200000,250000,300000,500000,750000,1000000], // 5 TAIWAN
+  [250000,300000,500000,750000,1000000,1250000], // 6 KOREA
+  [300000,500000,750000,1000000,1250000,1500000], // 7 HONGKONG
+  [500000,750000,1000000,1250000,1500000,1750000], // 8 MACAU
+  [750000,1000000,1250000,1500000,1750000,2000000], // 9 CHINA
+  [0], // 10 AUSTRALIA (turnamen, gak pake bet)
+];
 app.post('/api/bolang-save', async (req,res)=>{
   try{
     let { id, coins, story_done, has_entered, level, floor, titles, active_title, authToken } = req.body || {};
@@ -388,14 +401,27 @@ let at2 = tt.length ? tt[tt.length-1] : '';
 // Ambil level lama dari database dulu, jangan percaya level dari HP mentah-mentah
 let oldLevel = 0;
 try{
-  let { data: oldData } = await supabase.from('bolang_progress').select('level').eq('user_id', id).maybeSingle();
-  if(oldData && typeof oldData.level === 'number') oldLevel = oldData.level;
+let { data: oldData } = await supabase.from('bolang_progress').select('level,coins').eq('user_id', id).maybeSingle();
+if(oldData && typeof oldData.level === 'number') oldLevel = oldData.level;
+let oldCoins = (oldData && typeof oldData.coins === 'number') ? oldData.coins : 0;
 }catch(e){ oldLevel = 0; }
 
 // Akun baru (belum ada di DB) dianggap level 0, jadi max boleh ke level 1 doang
 // Akun lama level 2, max boleh ke level 3 doang, gak boleh langsung ke 10
 if(lv > oldLevel + 1){
   return res.json({ ok:false, err:'LEVEL_LONCAT', oldLevel: oldLevel, tryLevel: lv });
+}
+// ===== KUNCI KOIN PER KOTA - VERSI BENER =====
+let betKota = (BOLANG_BET[lv] && BOLANG_BET[lv][fl]) || 2000;
+let maxNambah = betKota * 4;
+
+// Kecuali akun baru: boleh nerima 10.000 koin awal sekali, soalnya itu bukan dari menang
+if(oldCoins === 0 && safeCoins <= 10000){
+  maxNambah = 10000;
+}
+
+if(safeCoins > oldCoins + maxNambah){
+  safeCoins = oldCoins + maxNambah;
 }
     let payload = {
       user_id: id,
@@ -1165,8 +1191,47 @@ function buildFinalHands(room, winnerName, winningTile){
 function endGameDraw(room){
   clearTurnTimer(room);
   room.phase='finished';
+  bolangServerAddWin(room, null, true);
   emitToRoom(room, 'gameOver', { winner:null, message:'Tembok habis! Seri!', reason:'draw', msg:'Tembok habis! Seri!', finalHands: buildFinalHands(room, null, null) });
   addLog(room, '🏳️ Tembok habis, seri!');
+}
+const BOLANG_BET = [
+  [2000],
+  [5000,10000,20000,30000,50000,100000],
+  [50000,100000,150000,200000,250000,300000],
+  [100000,150000,200000,250000,300000,500000],
+  [150000,200000,250000,300000,500000,750000],
+  [200000,250000,300000,500000,750000,1000000],
+  [250000,300000,500000,750000,1000000,1250000],
+  [300000,500000,750000,1000000,1250000,1500000],
+  [500000,750000,1000000,1250000,1500000,1750000],
+  [750000,1000000,1250000,1500000,1750000,2000000],
+  [0],
+];
+async function bolangServerAddWin(room, winnerName, isDraw){
+  try{
+    if(!room.isBolang) return;
+    if(room.bolangLevel >= 10) return; // Australia turnamen, gak pake koin
+    let bet = (BOLANG_BET[room.bolangLevel] && BOLANG_BET[room.bolangLevel][room.bolangFloor]) || 0;
+    if(!bet) return;
+    if(isDraw){
+      // Seri: balikin taruhan ke semua pemain asli
+      for(let p of room.players){
+        if(p.isBot || !p.userId) continue;
+        let { data: u } = await supabase.from('bolang_progress').select('coins').eq('user_id', p.userId).maybeSingle();
+        let c = Number(u?.coins||0) + bet;
+        await supabase.from('bolang_progress').update({ coins: c }).eq('user_id', p.userId);
+      }
+      return;
+    }
+    let w = room.players.find(p=>p.name===winnerName);
+    if(!w || w.isBot || !w.userId) return;
+    // Menang: server yang nambahin bet x 4, BUKAN HP
+    let { data: u } = await supabase.from('bolang_progress').select('coins').eq('user_id', w.userId).maybeSingle();
+    let c = Number(u?.coins||0) + (bet * 4);
+    await supabase.from('bolang_progress').update({ coins: c }).eq('user_id', w.userId);
+    io.to(w.id).emit('bolangCoinsUpdated', { coins: c, win: bet*4 });
+  }catch(e){ console.log('BOLANG-WIN EX:', e); }
 }
 function endGameWin(room, winnerName, msg, winningTile){ 
   clearTurnTimer(room); clearClaimTimer(room); 
@@ -1183,6 +1248,7 @@ function endGameWin(room, winnerName, msg, winningTile){
   // BARU: hitung berapa orang asli (bot gak dihitung) + HU dihitung apa engga
   let realCount = room.players.filter(p=>!p.isBot).length;
   let counted = ((room.mode==='tanding' || room.mode==='pro') && realCount===4);
+  bolangServerAddWin(room, winnerName, false);
   emitToRoom(room, 'gameOver', { winner:winnerName, message:msg, msg, hand: fullHand, melds: winner?winner.melds:[], winningTile: winningTile||null, mode: room.mode, playerCount: realCount, counted: counted, finalHands: buildFinalHands(room, winnerName, winningTile) });
   addLog(room, '🏆 '+msg);
     if(winner && !winner.isBot){
@@ -1314,7 +1380,7 @@ io.on('connection', (socket)=>{
     let { data } = await supabase.from('private_messages').select('*').or(`and(from_id.eq.${myId},to_id.eq.${friendId}),and(from_id.eq.${friendId},to_id.eq.${myId})`).order('created_at', { ascending:true }).limit(100);
     socket.emit('privateChatHistory', { friendId, messages: data||[] });
   });
-  socket.on('createRoom', ({ name, roomName, isPrivate, password, mode, avatar })=>{ let _uid = socket.myUserId||'';
+  socket.on('createRoom', ({ name, roomName, isPrivate, password, mode, avatar, bolang, bolangLevel, bolangFloor })=>{ let _uid = socket.myUserId||'';
   let code = genCode();
   let _rn = String(roomName || '').toUpperCase();
   let _bolangSec = 30;
@@ -1325,6 +1391,7 @@ io.on('connection', (socket)=>{
     roomName: (roomName||'Meja '+(name||'Player')).trim(),
     isPrivate: !!isPrivate, password: isPrivate ? (password||'') : '',
     mode: mode==='tanding' ? 'tanding' : (mode==='pro' ? 'pro' : 'latihan'),
+    isBolang: !!bolang, bolangLevel: Number(bolangLevel)||0, bolangFloor: Number(bolangFloor)||0,
     hostName: (name||'Player').trim()
   };
     let host = { id:socket.id, name:(name||'Player').trim(), isBot:false, isHost:true, hand:[], melds:[], discards:[], flowers:[], level:'', avatar: avatar||'🧑', userId:_uid, bolang_title: (onlineUsers.get(_uid||'')?.bolang_title || '') };
