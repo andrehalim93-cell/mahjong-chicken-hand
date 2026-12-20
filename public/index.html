@@ -3828,6 +3828,7 @@ function bolangOpenBalaiDesa(){
 }
 function bolangCloseBalai(){
   let m = document.getElementById('bolangBalaiModal');
+  let bt = document.getElementById('bolangBalaiTitle'); if(bt) bt.innerText = bolangCityAssets().balaiName;
   if(m) m.style.display = 'none';
 }
 function bolangConfirmBalai(){
@@ -4286,6 +4287,38 @@ let t3 = siapBerangkat ? '✅ SIAP!' : '⬜';
     '<div>' + t2 + ' 2. Kumpulkan koin akumulasi ' + total.toLocaleString('id-ID') + ' <span style="color:#fde68a">(' + akumulasi.toLocaleString('id-ID') + ' / ' + total.toLocaleString('id-ID') + ')</span></div>' +
     '<div>' + t3 + ' 3. ' + naikText + '</div>';
 }
+function bolangCityAssets(){
+  let city = '';
+  try{ city = String(bolangLevelObj().city || '').toUpperCase(); }catch(e){ city = ''; }
+  if(city === 'JAKARTA') return {
+    bg: 'assets/jakarta/bg.jpg',
+    balai: 'assets/jakarta/balai.jpg',
+    bus: 'assets/jakarta/bus.jpg',
+    loket: 'assets/jakarta/loket.jpg',
+    rumah: 'assets/jakarta/rumah.jpg',
+    balaiName: 'NOIR ENTERTAINT',
+    loketName: 'AGEN TIKET PESAWAT',
+    transportName: 'BANDARA',
+    rumahName: 'RUMAH JAKARTA',
+    balaiEmoji: '🏢',
+    transportEmoji: '✈️',
+    ticketName: 'PESAWAT'
+  };
+  return {
+    bg: 'assets/desa/bg.jpg',
+    balai: 'assets/desa/balai.png',
+    bus: 'assets/desa/bus.png',
+    loket: 'assets/desa/loket.png',
+    rumah: 'assets/desa/rumah.png',
+    balaiName: 'BALAI DESA',
+    loketName: 'LOKET TIKET BUS',
+    transportName: 'BUS',
+    rumahName: 'GUBUK BOLANG',
+    balaiEmoji: '🏛️',
+    transportEmoji: '🚌',
+    ticketName: 'BUS'
+  };
+}
 function bolangRenderWorld(){
   try{ bolangRenderTasks(); }catch(e){}
   let c = document.getElementById('bolangWorldCoins'); if(c) c.innerText = bolangCoins.toLocaleString('id-ID');
@@ -4296,9 +4329,23 @@ function bolangRenderWorld(){
   let bet = document.getElementById('bolangWorldBet'); if(bet) bet.innerText = BOLANG_BET().toLocaleString('id-ID') + ' / Meja';
   let desc = document.getElementById('bolangWorldDesc'); if(desc) desc.innerText = bolangLevelObj().desc || '';
   let layers = document.getElementById('bolangWorldLayers');
-if(layers) layers.style.display = (bolangLevel === 0) ? 'block' : 'none';
-let bg = document.getElementById('bolangWorldBg');
-if(bg && bolangLevel === 0) bg.style.backgroundImage = "url('assets/desa/bg.jpg')";
+  if(layers) layers.style.display = 'block';
+  let ca = bolangCityAssets();
+  let bg = document.getElementById('bolangWorldBg');
+  if(bg) bg.style.backgroundImage = "url('" + ca.bg + "')";
+  let imgRumah = document.getElementById('bolangWorldRumahImg');
+  let imgBalai = document.getElementById('bolangWorldBalaiImg');
+  let imgLoket = document.getElementById('bolangWorldLoketImg');
+  let imgBus = document.getElementById('bolangWorldBusImg');
+  let isJkt = (bolangLevelObj().city === 'JAKARTA');
+  if(imgRumah){ imgRumah.src = ca.rumah; imgRumah.alt = ca.rumahName; imgRumah.style.left = isJkt ? '64%' : '57%'; imgRumah.style.top = isJkt ? '46%' : '58%'; imgRumah.style.width = isJkt ? '32%' : '50%'; }
+  if(imgBalai){ imgBalai.src = ca.balai; imgBalai.alt = ca.balaiName; imgBalai.style.left = isJkt ? '50%' : '0%'; imgBalai.style.top = isJkt ? '18%' : '45%'; imgBalai.style.width = isJkt ? '64%' : '53%'; if(isJkt) imgBalai.style.transform = 'translateX(-50%)'; else imgBalai.style.transform = ''; }
+  if(imgLoket){ imgLoket.src = ca.loket; imgLoket.alt = ca.loketName; imgLoket.style.left = isJkt ? '50%' : '0%'; imgLoket.style.top = isJkt ? '68%' : '73%'; imgLoket.style.width = isJkt ? '42%' : '40%'; if(isJkt) imgLoket.style.transform = 'translateX(-50%)'; else imgLoket.style.transform = ''; }
+  if(imgBus){ imgBus.src = ca.bus; imgBus.alt = ca.transportName; imgBus.style.left = isJkt ? '3%' : '50%'; imgBus.style.top = isJkt ? '44%' : '80%'; imgBus.style.width = isJkt ? '50%' : '53%'; }
+  let lbBalai = document.getElementById('bolangWorldBalaiLabel'); if(lbBalai){ lbBalai.innerText = ca.balaiEmoji + ' ' + ca.balaiName; lbBalai.style.left = isJkt ? '50%' : '5%'; lbBalai.style.top = isJkt ? '36%' : '72%'; if(isJkt) lbBalai.style.transform = 'translateX(-50%)'; else lbBalai.style.transform = ''; }
+  let lbRumah = document.getElementById('bolangWorldRumahLabel'); if(lbRumah){ lbRumah.innerText = '🏠 ' + ca.rumahName; lbRumah.style.left = isJkt ? '64%' : '62%'; lbRumah.style.top = isJkt ? '62%' : '82%'; }
+  let lbLoket = document.getElementById('bolangWorldLoketLabel'); if(lbLoket){ lbLoket.innerText = '🎟️ ' + ca.loketName; lbLoket.style.left = isJkt ? '50%' : '5%'; lbLoket.style.top = isJkt ? '82%' : '92%'; if(isJkt) lbLoket.style.transform = 'translateX(-50%)'; else lbLoket.style.transform = ''; }
+  let lbBus = document.getElementById('bolangWorldBusLabel'); if(lbBus){ lbBus.innerText = ca.transportEmoji + ' ' + ca.transportName; lbBus.style.left = isJkt ? '8%' : '55%'; lbBus.style.top = isJkt ? '62%' : '97%'; }
   let titleEl = document.getElementById('bolangWorldTitle'); if(titleEl) titleEl.innerText = '🏆 ' + (bolangActiveTitle || '???');
   try{ bolangRenderTitleList(); }catch(e){}
   let shopInfo = document.getElementById('bolangWorldShopInfo');
@@ -4560,11 +4607,11 @@ function bolangOpenShop(){
   let cn = document.getElementById('bolangShopCoins'); if(cn) cn.innerText = bolangCoins.toLocaleString('id-ID');
   // Status tiket
   let st = document.getElementById('bolangShopTicketStatus');
-  if(st) st.innerText = bolangHasTicketFor(info) ? '🎟️ Tiket: UDAH PUNYA - tinggal klik Bus buat berangkat!' : '🎟️ Tiket: BELUM PUNYA';
+  if(st) st.innerText = bolangHasTicketFor(info) ? ('🎟️ Tiket: UDAH PUNYA - tinggal klik ' + bolangCityAssets().transportName + ' buat berangkat!') : '🎟️ Tiket: BELUM PUNYA';
   let warn = document.getElementById('bolangShopWarn');
   let btn = document.getElementById('bolangShopBuyBtn');
   if(bolangHasTicketFor(info)){
-    if(warn){ warn.style.display='block'; warn.innerText='✅ Tiket udah dibeli. Tutup ini, klik gambar Bus di jalan raya buat berangkat.'; }
+    if(warn){ warn.style.display='block'; warn.innerText='✅ Tiket udah dibeli. Tutup ini, klik gambar ' + bolangCityAssets().transportName + ' di jalan raya buat berangkat.'; }
     if(btn){ btn.innerText='✅ UDAH PUNYA TIKET'; btn.style.opacity='0.5'; }
   } else if(bolangCoins < info.next.price){
     if(warn){ warn.style.display='block'; warn.innerText='❌ Koin kurang buat beli tiket. Butuh '+info.next.price.toLocaleString('id-ID')+', koin lu '+bolangCoins.toLocaleString('id-ID')+'.'; }
@@ -4591,7 +4638,7 @@ function bolangBuyTicket(){
   bolangOwnedTicket = { toLevel: info.next.toLevel, toFloor: info.next.toFloor, ticket: info.next.ticket, price: info.next.price };
   bolangSaveTicket();
   bolangSaveNow();
-  toast('🎟️ Tiket '+info.next.ticket+' kebeli! Klik gambar Bus di jalan raya buat berangkat.');
+  toast('🎟️ Tiket '+info.next.ticket+' kebeli! Klik gambar ' + bolangCityAssets().transportName + ' di jalan raya buat berangkat.');
   bolangUpdateProgress();
   try{ bolangRenderWorld(); }catch(e){}
   bolangOpenShop();
@@ -6721,12 +6768,16 @@ updateAchLabel();
 <div id="bolangWorldChar" style="position:absolute;left:43%;bottom:15%;width:260px;height:400px;background:transparent;z-index:5;transform:scale(0.21);transform-origin:bottom left;pointer-events:none">
 <canvas id="bolangWorld3dCanvas" style="width:260px;height:400px;display:block;background:transparent"></canvas>
 </div>
-<!-- LAYER DESA - 5 ASET, CUMA MUNCUL DI DESA -->
+<!-- LAYER DESA + JAKARTA - 4 ASET, GANTI GAMBAR + POSISI LEWAT bolangCityAssets() -->
 <div id="bolangWorldLayers" style="position:absolute;inset:0;z-index:6;pointer-events:none">
-  <img src="assets/desa/rumah.png" class="klik-bangunan" onclick="bolangOpenRumah()" alt="Gubuk" style="position:absolute;left:57%;top:58%;width:50%">
-  <img src="assets/desa/balai.png" class="klik-bangunan" onclick="bolangOpenBalaiDesa()" alt="Balai Desa" style="position:absolute;left:0%;top:45%;width:53%">
-  <img src="assets/desa/loket.png" class="klik-bangunan" onclick="bolangOpenShop()" alt="Loket Tiket Bus" style="position:absolute;left:0%;top:73%;width:40%">
-  <img src="assets/desa/bus.png" class="klik-bangunan" onclick="bolangClickBus()" alt="Bus" style="position:absolute;left:50%;top:80%;width:53%">
+  <img id="bolangWorldRumahImg" src="assets/desa/rumah.png" class="klik-bangunan" onclick="bolangOpenRumah()" alt="Gubuk" style="position:absolute;left:57%;top:58%;width:50%">
+  <img id="bolangWorldBalaiImg" src="assets/desa/balai.png" class="klik-bangunan" onclick="bolangOpenBalaiDesa()" alt="Balai Desa" style="position:absolute;left:0%;top:45%;width:53%">
+  <img id="bolangWorldLoketImg" src="assets/desa/loket.png" class="klik-bangunan" onclick="bolangOpenShop()" alt="Loket Tiket Bus" style="position:absolute;left:0%;top:73%;width:40%">
+  <img id="bolangWorldBusImg" src="assets/desa/bus.png" class="klik-bangunan" onclick="bolangClickBus()" alt="Bus" style="position:absolute;left:50%;top:80%;width:53%">
+  <div id="bolangWorldBalaiLabel" style="position:absolute;left:5%;top:72%;background:rgba(0,0,0,.65);color:#fde68a;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900;z-index:4;white-space:nowrap">🏛️ BALAI DESA</div>
+  <div id="bolangWorldRumahLabel" style="position:absolute;left:62%;top:82%;background:rgba(0,0,0,.65);color:#fff;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900;z-index:4;white-space:nowrap">🏠 GUBUK BOLANG</div>
+  <div id="bolangWorldLoketLabel" style="position:absolute;left:5%;top:92%;background:rgba(0,0,0,.65);color:#fde68a;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900;z-index:4;white-space:nowrap">🎟️ LOKET TIKET BUS</div>
+  <div id="bolangWorldBusLabel" style="position:absolute;left:55%;top:97%;background:rgba(0,0,0,.65);color:#fff;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:900;z-index:4;white-space:nowrap">🚌 BUS</div>
 </div>
        <div style="max-width:480px;margin:0 auto">
       <div style="display:flex;justify-content:space-between;align-items:center">
@@ -6753,7 +6804,7 @@ updateAchLabel();
 <div id="bolangBalaiModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:10003;align-items:center;justify-content:center;padding:16px">
   <div style="background:#0f172a;border:2px solid #f59e0b;border-radius:20px;padding:22px;max-width:400px;width:100%;text-align:center">
     <div style="font-size:60px">🏛️</div>
-    <h2 style="color:#fde68a;margin:8px 0">BALAI DESA</h2>
+    <h2 id="bolangBalaiTitle" style="color:#fde68a;margin:8px 0">BALAI DESA</h2>
     <div style="background:rgba(0,0,0,.4);border-radius:14px;padding:12px;margin:14px 0;font-size:13px;color:#fff;line-height:1.7">
       🪙 Koin lu: <b id="bolangBalaiCoins">0</b><br>
      🎟️ Taruhan: <b id="bolangBalaiBet">-1.000</b>
