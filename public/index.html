@@ -4681,29 +4681,40 @@ function bolangRenderStory(){
         if(im){ im.style.display = 'flex'; im.innerText = s.img; }
       }
     }
-    let tx = document.getElementById('bolangStoryText');
+       let tx = document.getElementById('bolangStoryText');
     if(!tx) return;
     clearInterval(_storyTypingTimer);
     _storyTypingFull = teks;
     _storyTypingDone = false;
     tx.innerHTML = '';
     let i = 0;
+    let out = '';
+    let stack = [];
     _storyTypingTimer = setInterval(()=>{
       if(i >= teks.length){
         clearInterval(_storyTypingTimer);
         _storyTypingDone = true;
+        tx.innerHTML = out;
         if(nb) nb.style.display = 'block';
         return;
       }
       if(teks[i] === '<'){
         let j = teks.indexOf('>', i);
         if(j === -1) j = i;
-        tx.innerHTML += teks.slice(i, j + 1);
+        let tag = teks.slice(i, j + 1);
+        out += tag;
+        if(tag[1] === '/'){
+          stack.pop();
+        } else if(tag.slice(0,2) === '<b' || tag.slice(0,2) === '<i' || tag.slice(0,5) === '<span'){
+          let nm = tag[1] === 'b' ? 'b' : (tag[1] === 'i' ? 'i' : 'span');
+          stack.push(nm);
+        }
         i = j + 1;
       } else {
-        tx.innerHTML += teks[i];
+        out += teks[i];
         i++;
       }
+      tx.innerHTML = out + stack.slice().reverse().map(t2=>'</'+t2+'>').join('');
     }, 18);
   }catch(e){ console.log('RENDER STORY GAGAL:', e); }
 }
@@ -4730,11 +4741,6 @@ function bolangOpenStory(){
   bolangRenderStory();
   let m = document.getElementById('bolangStoryModal');
   if(m) m.style.display = 'flex';
-}
-function bolangStoryNext(){
-  if(bolangStoryIdx < BOLANG_STORY.length-1){ bolangStoryIdx++; bolangRenderStory(); return; }
-  bolangCloseStory();
-  bolangShowStartCoin();
 }
 function bolangStoryPrev(){
   if(bolangStoryIdx > 0){ bolangStoryIdx--; bolangRenderStory(); }
