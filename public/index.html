@@ -2364,7 +2364,7 @@ button[onclick*="fullscreen"], button[onclick*="FullScreen"]{
   </div>
 </div>
 <div id="huFx"><div id="huFxTile"></div><div id="huFxText"><div class="huBig">🀄 HU!!</div><div class="huName" id="huFxName"></div></div></div>
-<div id="winModal"><div class="winBox"><div id="winAvatar" style="font-size:64px;line-height:1"></div><div style="font-size:48px">🎉</div><h2 id="winTitle">HU! CHICKEN HAND!</h2><p id="winMsg">...</p><div id="winHand" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:12px 0 4px"></div><div id="winMeldLabel" style="font-size:11px;color:#92400e;font-weight:800"></div><div id="rematchStatus" style="font-size:13px;font-weight:900;color:#92400e;margin-top:8px"></div><button id="rematchBtn" class="btn btn-gold" onclick="this.innerText='⏳ UDAH KLIK, NUNGGU TEMEN...';this.style.opacity='0.6';document.getElementById('rematchStatus').innerText='🔁 Kamu udah klik, nunggu temen...';socket.emit('rematch',{code:myCode});">🔁 REMATCH - MAIN LAGI (ORANG SAMA)</button><button class="btn btn-dark" style="margin-top:8px" onclick="openShowdown()">🃏 BUKA KARTU — LIHAT TANGAN SEMUA</button><button class="btn btn-dark" onclick="cancelRematchAndHome()">🏠 BALIK KE HOME</button></div></div>
+<div id="winModal"><div class="winBox"><div id="winAvatar" style="font-size:64px;line-height:1"></div><div style="font-size:48px">🎉</div><h2 id="winTitle">HU! CHICKEN HAND!</h2><p id="winMsg">...</p><div id="winHand" style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:12px 0 4px"></div><div id="winMeldLabel" style="font-size:11px;color:#92400e;font-weight:800"></div><div id="rematchStatus" style="font-size:13px;font-weight:900;color:#92400e;margin-top:8px"></div><div id="rematchVotersBox" style="display:none;margin-top:8px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 10px;text-align:left;font-size:12px;line-height:1.6;color:#78350f"></div><button id="rematchBtn" class="btn btn-gold" onclick="this.innerText='⏳ UDAH KLIK, NUNGGU TEMEN...';this.style.opacity='0.6';document.getElementById('rematchStatus').innerText='🔁 Kamu udah klik, nunggu temen...';socket.emit('rematch',{code:myCode});">🔁 REMATCH - MAIN LAGI (ORANG SAMA)</button><button class="btn btn-dark" style="margin-top:8px" onclick="openShowdown()">🃏 BUKA KARTU — LIHAT TANGAN SEMUA</button><button class="btn btn-dark" onclick="cancelRematchAndHome()">🏠 BALIK KE HOME</button></div></div>
 <!-- POPUP BUKA KARTU / SHOWDOWN -->
 <div id="showdownModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:400;overflow-y:auto;padding:16px" onclick="if(event.target===this) closeShowdown()">
   <div style="max-width:560px;margin:0 auto;background:linear-gradient(180deg,#1a4d2e,#07130c);border:1px solid rgba(250,204,21,.5);border-radius:18px;padding:16px 12px;position:relative">
@@ -5642,9 +5642,27 @@ function openShowdown(){
 function closeShowdown(){ let m = el('showdownModal'); if(m) m.style.display = 'none'; }
 socket.on('playAgainReady', d=>{ el('winModal').classList.remove('show'); el('gameScreen').classList.add('hidden'); el('lobbyScreen').classList.remove('hidden');   el('chatFab').classList.remove('showInGame'); el('chatPanel').classList.remove('show'); chatOpen=false; myHand=[]; myMelds=[]; myFlowers=[]; usedBotNames=[]; if(el('winHand')) el('winHand').innerHTML=''; if(el('winMeldLabel')) el('winMeldLabel').innerText=''; renderMyHand(); });
 socket.on('rematchUpdate', d=>{
-  if(d.count===0){ el('rematchStatus').innerText = ''; return; }
-  el('rematchStatus').innerText = '🔁 ' + d.count + '/' + d.total + ' udah klik REMATCH';
-  if(d.count >= d.total) el('rematchStatus').innerText = '🔁 Semua setuju! Acak kartu baru...';
+  let statusEl = el('rematchStatus');
+  let box = document.getElementById('rematchVotersBox');
+  if(!d) return;
+  if(d.count===0){
+    if(statusEl) statusEl.innerText = '';
+    if(box){ box.style.display = 'none'; box.innerHTML = ''; }
+    return;
+  }
+  if(statusEl) statusEl.innerText = '🔁 ' + d.count + '/' + d.total + ' udah klik REMATCH';
+  if(d.count >= d.total && statusEl) statusEl.innerText = '🔁 Semua setuju! Acak kartu baru...';
+  if(!box) return;
+  let voters = Array.isArray(d.voters) ? d.voters : [];
+  let players = Array.isArray(d.players) ? d.players : (currentPlayers||[]).filter(p=>p && !p.isBot).map(p=>p.name);
+  let waiting = players.filter(n=>voters.indexOf(n)===-1);
+  let html = '';
+  if(voters.length) html += '<div>✅ <b>Udah klik:</b> ' + voters.map(n=>esc(String(n))).join(', ') + '</div>';
+  if(waiting.length) html += '<div>⏳ <b>Belum klik / nunggu:</b> ' + waiting.map(n=>esc(String(n))).join(', ') + '</div>';
+  else if(voters.length) html += '<div>⏳ <b>Belum klik:</b> - (semua udah klik!)</div>';
+  if(d.cancelledBy) html += '<div style="color:#b45309">⚠️ Vote dibatalin sama ' + esc(String(d.cancelledBy)) + '</div>';
+  box.innerHTML = html;
+  box.style.display = html ? 'block' : 'none';
 });
 socket.on('gameStarted', ()=>{
   el('winModal').classList.remove('show');
@@ -5652,6 +5670,7 @@ socket.on('gameStarted', ()=>{
   rematchClicked = false;
   if(el('rematchBtn')){ el('rematchBtn').innerText = '🔁 REMATCH - MAIN LAGI (ORANG SAMA)'; el('rematchBtn').style.opacity = '1'; }
   if(el('rematchStatus')) el('rematchStatus').innerText = '';
+  if(document.getElementById('rematchVotersBox')){ document.getElementById('rematchVotersBox').style.display = 'none'; document.getElementById('rematchVotersBox').innerHTML = ''; }
 });
 function addLog(m){ let l=el('gameLog'); l.innerHTML = m + '<br>' + l.innerHTML; }
 const TILE_COLORS = {
