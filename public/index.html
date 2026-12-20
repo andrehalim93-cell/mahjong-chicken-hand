@@ -4762,6 +4762,7 @@ function bolangShowStartCoin(){
   if(m) m.style.display = 'flex';
 }
 function bolangClaimStartCoin(){
+  if(bolangStoryDone) return;
   bolangCoins = 10000;
   bolangStoryDone = true;
   bolangHasEntered = true;
