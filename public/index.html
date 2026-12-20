@@ -6767,8 +6767,44 @@ updateAchLabel();
   </div>
 </div>
 <!-- BOLANG - TAHAP 3R: DUNIA BOLANG FULL SCREEN, BERSIH, BEDA DARI HOME -->
+<style id="bolangPcFix">
+  /* KHUSUS PC: dunia dibikin frame HP di tengah, biar gak melar + gak kepotong */
+  @media (min-width: 769px){
+    #bolangWorld{
+      background: #000 !important;
+      display: none;
+      align-items: flex-start !important;
+      justify-content: center !important;
+    }
+    #bolangWorld[style*="display: block"],
+    #bolangWorld[style*="display:block"],
+    #bolangWorld[style*="display: flex"],
+    #bolangWorld[style*="display:flex"]{
+      display: flex !important;
+    }
+    #bolangWorldBg{
+      width: 480px !important;
+      max-width: 480px !important;
+      min-width: 480px !important;
+      height: 100dvh !important;
+      margin: 0 auto !important;
+      background-size: cover !important;
+      background-position: center !important;
+      background-repeat: no-repeat !important;
+      box-shadow: 0 0 0 2px rgba(255,255,255,.15), 0 0 60px rgba(0,0,0,.8) !important;
+      overflow: hidden !important;
+      flex: none !important;
+    }
+    /* Bolang + bangunan di dalem frame, ukurannya balik kayak HP */
+    #bolangWorldChar{
+      transform: scale(0.21) !important;
+    }
+    /* Biar di PC gak ada scroll aneh */
+    #bolangWorldBg::-webkit-scrollbar{ display: none; }
+  }
+</style>
 <div id="bolangWorld" style="display:none;position:fixed;inset:0;height:100vh;height:100dvh;overflow:hidden;z-index:10002;background:#0B0714">
-     <div id="bolangWorldBg" style="position:relative;height:100vh;height:100dvh;overflow:hidden;background-image:url('assets/desa/bg.jpg');background-size:100% 100%;background-position:center;background-repeat:no-repeat;padding:10px;padding-bottom:10px;font-family:system-ui,-apple-system,sans-serif">
+     <div id="bolangWorldBg" style="position:relative;height:100vh;height:100dvh;overflow:hidden;background-image:url('assets/desa/bg.jpg');background-size:cover;background-position:center;background-repeat:no-repeat;padding:10px;padding-bottom:10px;font-family:system-ui,-apple-system,sans-serif">
 <!-- LANGIT - AWAN + BURUNG RANDOM -->
 <div id="bolangLangit" style="position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden"></div>
 <!-- BOLANG DI TANAH DEPAN RUMAH GUBUK -->
