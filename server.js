@@ -594,12 +594,12 @@ app.post('/api/save-ach', async (req,res)=>{
     if(authToken){ let at = await verifyAuthToken(authToken, id); if(!at || at.exp<Date.now() || at.userId!==normId(id)) return res.status(403).json({ok:false}); }
     else { if(!password) return res.status(400).json({ok:false}); let { data:user } = await supabase.from('users').select('password_hash').eq('id', normId(id)).maybeSingle(); if(!user) return res.status(400).json({ok:false}); let match = await bcrypt.compare(String(password), user.password_hash); if(!match) return res.status(403).json({ok:false}); }
     const KNOWN_ACH = ['first_pong','first_chow','first_kong','pong10','pong20','pong35','pong50','pong100','chow10','chow20','chow35','chow50','chow100','kong10','kong2','meld100','combo_meld','first_game','first_hu','hu10','hu25','hu50','hu100','fast_hu','clean_win','hu_from_discard','streak3','streak5','streak10','perfect_hu','comeback','last_tile_hu','flower4','unlucky_to_lucky','self_hu5','login7','login30','games10','games100','games500','bot1','bot10','bot20','bot50','bot_streak10','bot_fast','play_friend','friend5','friend10','friend20','friend30','invite10','invite50','chat100','chat500','emote50','emote200','loyal_friend','best_friend','ninja','owl','revenge','midnight_hu','silent_killer','first_try','lose10','perfect_defense','maraton5','maraton10','tukang_intip','no_flower_win','kembar','kalah_tipis','bangkit3','pro_hu1','pro_hu10','pro_hu25','pro_hu50','pro_kong1','pro_meld100','hu_langit'];
+    const NO_PROOF_ACH = ['login7','login30','chat100','chat500','emote50','emote200','invite10','invite50','play_friend','friend5','friend10','friend20','friend30','loyal_friend','best_friend','owl','midnight_hu','ninja','tukang_intip'];
     let { data:oldRow } = await supabase.from('users').select('ach').eq('id', normId(id)).maybeSingle();
     let oldAch = oldRow?.ach||{unlocked:[],stats:{}}; if(typeof oldAch==='string'){ try{ oldAch=JSON.parse(oldAch); }catch(e){ oldAch={unlocked:[],stats:{}}; } }
     let oldSet = new Set(oldAch.unlocked||[]);
     let incoming = Array.isArray(ach.unlocked)?[...new Set(ach.unlocked.filter(x=>KNOWN_ACH.includes(x)))]:[];
     let added = incoming.filter(x=>!oldSet.has(x));
-    // ===== KUNCI BARU: tanpa bukti main dari server, unlocked baru DIBUANG semua =====
     let allowed = [];
     let proof = null;
     if(proofToken && achProofTokens.has(proofToken)){
@@ -610,15 +610,15 @@ app.post('/api/save-ach', async (req,res)=>{
     }
     if(proof){
       if(proof.achId){
-        // Bukti spesifik (misal hu_langit): cuma boleh buka achievement itu doang
         if(added.includes(proof.achId)) allowed = [proof.achId];
       } else {
-        // Bukti main biasa: max 3 achievement baru per 1 game
-        allowed = added.slice(0,3);
+        allowed = added.slice(0,10);
       }
     } else {
       allowed = [];
     }
+    let noProofAllowed = added.filter(x=>NO_PROOF_ACH.includes(x));
+    noProofAllowed.forEach(x=>{ if(!allowed.includes(x)) allowed.push(x); });
     let merged = [...oldSet, ...allowed];
     let cleanStats = {}; if(ach.stats&&typeof ach.stats==='object'){ for(let k in ach.stats){ let v=Number(ach.stats[k]); if(Number.isFinite(v)) cleanStats[k]=Math.max(0,Math.min(v,1000000)); } }
     for(let k in (oldAch.stats||{})){ if(cleanStats[k]===undefined) cleanStats[k]=oldAch.stats[k]; }
@@ -1267,6 +1267,11 @@ function endGameDraw(room){
   bolangServerAddWin(room, null, true);
   emitToRoom(room, 'gameOver', { winner:null, message:'Tembok habis! Seri!', reason:'draw', msg:'Tembok habis! Seri!', finalHands: buildFinalHands(room, null, null) });
   addLog(room, '🏳️ Tembok habis, seri!');
+  room.players.forEach(p=>{
+    if(p.isBot || !p.userId) return;
+    let proof = makeAchProofToken(p.userId, null);
+    io.to(p.id).emit('achProof', { proofToken: proof });
+  });
 }
 async function bolangServerAddWin(room, winnerName, isDraw){
   try{
@@ -1620,7 +1625,7 @@ if(room.players.length<2){ socket.emit('errorMsg', 'Minimal 2 pemain buat mulai!
   });
 
    socket.on('playAgain', ({ code })=>{ socket.emit('errorMsg','Pake tombol Rematch, bukan Play Again!'); });
-  socket.on('rematch', ({ code })=>{
+    socket.on('rematch', ({ code })=>{
     let room = rooms[(code||'').toUpperCase()];
     if(!room) return;
     let me = room.players.find(p=>p.id===socket.id);
@@ -1631,11 +1636,13 @@ if(room.players.length<2){ socket.emit('errorMsg', 'Minimal 2 pemain buat mulai!
     let count = room.rematchVotes.filter(n=>humans.some(p=>p.name===n)).length;
     emitToRoom(room, 'rematchUpdate', { count, total: humans.length, voters: room.rematchVotes });
     if(count >= humans.length && humans.length>0){
-    room.rematchVotes = []; 
-    room.phase='lobby'; 
-    room.players.forEach(p=>{ p.hand=[]; p.melds=[]; p.discards=[]; p.flowers=[]; }); 
-    // Langsung mulai lagi, gak balik lobby, pemain sama persis 
-    room._countFromWinner = true; 
+    room.rematchVotes = [];
+    room.phase='lobby';
+    room.players.forEach(p=>{ p.hand=[]; p.melds=[]; p.discards=[]; p.flowers=[]; });
+    room.lastDiscard = null;
+    room.waitingClaim = false;
+    // Langsung mulai lagi, gak balik lobby, pemain sama persis
+    room._countFromWinner = true;
     startGame(room, room.turnTimeSec);
     }
   });
