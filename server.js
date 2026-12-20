@@ -530,7 +530,7 @@ app.post('/api/change-avatar', async (req,res)=>{
   try{
        let {id, avatar, password, authToken} = req.body || {};
     if(!id || !avatar) return res.status(400).json({ok:false, error:'ID & avatar wajib!'});
-    let { data: user } = await supabase.from('users').select('password_hash, ach').eq('id', id).maybeSingle();
+    let { data: user } = await supabase.from('users').select('password_hash, ach').eq('id', normId(id)).maybeSingle();
     if(!user) return res.status(400).json({ok:false, error:'ID tidak ditemukan!'});
     if(authToken){ let at = await verifyAuthToken(authToken, id); if(!at || at.exp<Date.now() || at.userId!==normId(id)) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'}); }
     else { if(!password) return res.status(400).json({ok:false, error:'Butuh auth!'}); let match = await bcrypt.compare(String(password), user.password_hash); if(!match) return res.status(403).json({ok:false, error:'Password salah!'}); }
@@ -543,8 +543,8 @@ app.post('/api/change-avatar', async (req,res)=>{
       let unlocked = new Set(ach.unlocked||[]);
       // Harus sama persis kayak ACH_CATS di index.html
       const REQ = {
-        'special-teknik.png': ['first_pong','first_chow','first_kong','pong10','pong20','pong35','pong50','pong100','chow10','chow20','chow35','chow50','chow100','kong10','kong2','meld100','combo_meld'],
-        'special-menang.png': ['first_game','first_hu','hu10','hu25','hu50','hu100','fast_hu','clean_win','hu_from_discard','streak3','streak5','streak10','perfect_hu','comeback','last_tile_hu','flower4','unlucky_to_lucky','self_hu5','login7','login30','games10','games100','games500'],
+        'special-teknik.png': ['first_pong','first_chow','first_kong','pong10','pong20','pong35','pong50','pong100','chow10','chow20','chow35','chow50','chow100','kong10','kong2','meld100','combo_meld','pro_kong1','pro_meld100'],
+        'special-menang.png': ['first_game','first_hu','hu10','hu25','hu50','hu100','fast_hu','clean_win','hu_from_discard','streak3','streak5','streak10','perfect_hu','comeback','last_tile_hu','flower4','unlucky_to_lucky','self_hu5','login7','login30','games10','games100','games500','pro_hu1','pro_hu10','pro_hu25','pro_hu50'],
         'special-bot.png': ['bot1','bot10','bot20','bot50','bot_streak10','bot_fast'],
         'special-sosial.png': ['play_friend','friend5','friend10','friend20','friend30','invite10','invite50','chat100','chat500','emote50','emote200','loyal_friend','best_friend'],
         'special-rahasia.png': ['ninja','owl','revenge','midnight_hu','silent_killer','first_try','lose10','perfect_defense','maraton5','maraton10','tukang_intip','no_flower_win','kembar','kalah_tipis','bangkit3'],
@@ -567,7 +567,7 @@ app.post('/api/change-avatar', async (req,res)=>{
       }
     }
 
-    await supabase.from('users').update({ avatar: av }).eq('id', id);
+    await supabase.from('users').update({ avatar: av }).eq('id', normId(id));
     res.json({ok:true});
   }catch(e){ res.status(500).json({ok:false}); }
 });
