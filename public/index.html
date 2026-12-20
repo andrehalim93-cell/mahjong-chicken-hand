@@ -4337,10 +4337,6 @@ function bolangRenderWorld(){
   if(imgBalai){ imgBalai.src = ca.balai; imgBalai.alt = ca.balaiName; imgBalai.style.left = isJkt ? '50%' : '0%'; imgBalai.style.top = isJkt ? '18%' : '45%'; imgBalai.style.width = isJkt ? '64%' : '53%'; if(isJkt) imgBalai.style.transform = 'translateX(-50%)'; else imgBalai.style.transform = ''; }
   if(imgLoket){ imgLoket.src = ca.loket; imgLoket.alt = ca.loketName; imgLoket.style.left = isJkt ? '50%' : '0%'; imgLoket.style.top = isJkt ? '68%' : '73%'; imgLoket.style.width = isJkt ? '42%' : '40%'; if(isJkt) imgLoket.style.transform = 'translateX(-50%)'; else imgLoket.style.transform = ''; }
   if(imgBus){ imgBus.src = ca.bus; imgBus.alt = ca.transportName; imgBus.style.left = isJkt ? '3%' : '50%'; imgBus.style.top = isJkt ? '44%' : '80%'; imgBus.style.width = isJkt ? '50%' : '53%'; }
-  let lbBalai = document.getElementById('bolangWorldBalaiLabel'); if(lbBalai){ lbBalai.innerText = ca.balaiEmoji + ' ' + ca.balaiName; lbBalai.style.left = isJkt ? '50%' : '5%'; lbBalai.style.top = isJkt ? '36%' : '72%'; if(isJkt) lbBalai.style.transform = 'translateX(-50%)'; else lbBalai.style.transform = ''; }
-  let lbRumah = document.getElementById('bolangWorldRumahLabel'); if(lbRumah){ lbRumah.innerText = '🏠 ' + ca.rumahName; lbRumah.style.left = isJkt ? '64%' : '62%'; lbRumah.style.top = isJkt ? '62%' : '82%'; }
-  let lbLoket = document.getElementById('bolangWorldLoketLabel'); if(lbLoket){ lbLoket.innerText = '🎟️ ' + ca.loketName; lbLoket.style.left = isJkt ? '50%' : '5%'; lbLoket.style.top = isJkt ? '82%' : '92%'; if(isJkt) lbLoket.style.transform = 'translateX(-50%)'; else lbLoket.style.transform = ''; }
-  let lbBus = document.getElementById('bolangWorldBusLabel'); if(lbBus){ lbBus.innerText = ca.transportEmoji + ' ' + ca.transportName; lbBus.style.left = isJkt ? '8%' : '55%'; lbBus.style.top = isJkt ? '62%' : '97%'; }
   let titleEl = document.getElementById('bolangWorldTitle'); if(titleEl) titleEl.innerText = '🏆 ' + (bolangActiveTitle || '???');
   try{ bolangRenderTitleList(); }catch(e){}
   let shopInfo = document.getElementById('bolangWorldShopInfo');
