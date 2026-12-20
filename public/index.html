@@ -3976,26 +3976,24 @@ async function bolangStartWork(){
   if(bolangWorkIsActive()){ toast('⏳ Lu lagi kerja! Tunggu sampe kelar.'); bolangOpenWorkModal(); return; }
   if(bolangCoins >= BOLANG_BET()){ toast('✅ Koin lu udah cukup, gak perlu kerja!'); return; }
   let w = bolangWorkInfo();
-  // TEST MODE: ketik di Console bolangWorkTest() biar durasi jadi 60 detik, buat tes tanpa nunggu 20 menit
-  let testMode = false; try{ testMode = (localStorage.getItem('bolang_work_test') === '1'); }catch(e){}
-  let durMs = testMode ? 60000 : (w.minutes ? (w.minutes * 60 * 1000) : ((w.hours || 1) * 3600 * 1000));
-  let durText2 = testMode ? '60 detik TEST' : (w.minutes ? (w.minutes + ' menit') : ((w.hours || 1) + ' jam'));
   let uid = (typeof myUserId === 'function') ? myUserId() : '';
   if(!uid) return toast('Login dulu!');
   try{
     let _tok = ''; try{ _tok = sessionStorage.getItem('mahjong_auth_token') || ''; }catch(e){}
-    let r = await fetch('/api/bolang-work-start', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: uid, level: bolangLevel, durationMs: durMs, reward: w.reward || 0, job: w.job || '', authToken: _tok }) });
+    // ANTI CONSOLE: HP cuma kirim level. Durasi + hadiah ditentuin server dari tabel WORK_TABLE.
+    // Jangan kirim durationMs / reward lagi, soalnya server bakal cuekin juga.
+    let r = await fetch('/api/bolang-work-start', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: uid, level: bolangLevel, authToken: _tok }) });
     let j = await r.json();
     if(!j || !j.ok){
       if(!_tok) return toast('❌ Sesi login habis, login ulang dulu!');
       return toast('❌ ' + (j && j.error ? j.error : 'Gagal mulai kerja'));
     }
     if(!j.data || !j.data.endAt) return toast('❌ Server gak ngasih waktu kerja, coba lagi.');
-    bolangWork = { level: bolangLevel, job: w.job, emoji: w.emoji, reward: w.reward, startedAt: j.data.startedAt, endAt: j.data.endAt };
+    bolangWork = { level: bolangLevel, job: j.data.job || w.job, emoji: w.emoji, reward: j.data.reward || w.reward, startedAt: j.data.startedAt, endAt: j.data.endAt };
     bolangWorkSaveLocal();
     bolangCloseBalai();
     bolangOpenWorkModal();
-    toast('🌾 Mulai kerja: ' + w.job + ' (' + durText2 + ')');
+    toast('🌾 Mulai kerja: ' + (j.data.job || w.job) + ' (' + (w.minutes ? (w.minutes + ' menit') : '15 menit') + ')');
   }catch(e){ toast('❌ Gagal mulai kerja, cek koneksi!'); }
 }
 async function bolangClaimWork(){
@@ -4015,8 +4013,6 @@ let r = await fetch('/api/bolang-work-claim', { method:'POST', headers:{'Content
     toast('✅ KLAIM BERHASIL! +' + Number(j.data.reward || 0).toLocaleString('id-ID') + ' koin! Koin lu sekarang ' + bolangCoins.toLocaleString('id-ID'));
   }catch(e){ toast('❌ Gagal klaim, cek koneksi!'); }
 }
-function bolangWorkTest(){ try{ localStorage.setItem('bolang_work_test','1'); }catch(e){} toast('🧪 TEST MODE ON: kerja jadi 60 detik. Ketik bolangWorkTestOff() buat matiin.'); }
-function bolangWorkTestOff(){ try{ localStorage.removeItem('bolang_work_test'); }catch(e){} toast('🧪 TEST MODE OFF: kerja balik jadi jam beneran.'); }
 // 6E: pas load, pulihin kerja yang belum kelar
 try{ bolangWorkLoadLocal(); }catch(e){}
 // ===== 6F: TURNAMEN AUSTRALIA 64 ORANG =====
@@ -4161,11 +4157,10 @@ function bolangCloseCafeModal(){ let m = document.getElementById('bolangCafeModa
 async function bolangStartCafe(){
   let uid = (typeof myUserId === 'function') ? myUserId() : '';
   if(!uid) return toast('Login dulu!');
-  let testMode = false; try{ testMode = (localStorage.getItem('bolang_work_test') === '1'); }catch(e){}
-  let durMs = testMode ? 60000 : (30 * 60 * 1000);
   try{
     let _tok = ''; try{ _tok = sessionStorage.getItem('mahjong_auth_token') || ''; }catch(e){}
-    let r = await fetch('/api/bolang-cafe-start', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: uid, durationMs: durMs, authToken: _tok }) });
+    // ANTI CONSOLE: cafe SELALU 30 menit di server. HP gak usah kirim durationMs.
+    let r = await fetch('/api/bolang-cafe-start', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: uid, authToken: _tok }) });
     let j = await r.json();
     if(!j || !j.ok) return toast('❌ ' + (j && j.error ? j.error : 'Gagal mulai kerja di cafe'));
     bolangCafe = { startedAt: j.data.startedAt, endAt: j.data.endAt };
@@ -4626,22 +4621,28 @@ function bolangCloseShop(){
   let m = document.getElementById('bolangShopModal'); if(m) m.style.display='none';
 }
 // SHOP SEKARANG CUMA BELI TIKET, GAK BERANGKAT
-function bolangBuyTicket(){
+async function bolangBuyTicket(){
   let info = bolangNextInfo();
   if(!info) return;
   if(bolangHasTicketFor(info)){ toast('🎟️ Tiket udah punya, tinggal klik Bus!'); bolangOpenShop(); return; }
-  if(bolangCoins < info.next.price){
-    toast('❌ Koin kurang buat beli tiket! Butuh '+info.next.price.toLocaleString('id-ID'));
-    bolangOpenShop(); return;
-  }
-  bolangCoins -= info.next.price;
-  bolangOwnedTicket = { toLevel: info.next.toLevel, toFloor: info.next.toFloor, ticket: info.next.ticket, price: info.next.price };
-  bolangSaveTicket();
-  bolangSaveNow();
-  toast('🎟️ Tiket '+info.next.ticket+' kebeli! Klik gambar ' + bolangCityAssets().transportName + ' di jalan raya buat berangkat.');
-  bolangUpdateProgress();
-  try{ bolangRenderWorld(); }catch(e){}
-  bolangOpenShop();
+  let uid = (typeof myUserId === 'function') ? myUserId() : '';
+  if(!uid) return toast('Login dulu!');
+  try{
+    let _tok = ''; try{ _tok = sessionStorage.getItem('mahjong_auth_token') || ''; }catch(e){}
+    // ANTI CONSOLE: beli tiket lewat server. Server yang motong koin + nyimpen tiket.
+    // HP gak boleh motong koin sendiri lagi, gak boleh nyimpen tiket sendiri lagi.
+    let r = await fetch('/api/bolang-buy-ticket', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: uid, authToken: _tok }) });
+    let j = await r.json();
+    if(!j || !j.ok) return toast('❌ ' + (j && j.error ? j.error : 'Gagal beli tiket'));
+    bolangCoins = Number(j.data.coins || bolangCoins);
+    bolangOwnedTicket = j.data.ticket || null;
+    bolangSaveTicket();
+    bolangSaveNow();
+    toast('🎟️ Tiket ' + (j.data.ticket ? j.data.ticket.ticket : info.next.ticket) + ' kebeli! Klik gambar Bus di jalan raya buat berangkat.');
+    bolangUpdateProgress();
+    try{ bolangRenderWorld(); }catch(e){}
+    bolangOpenShop();
+  }catch(e){ toast('❌ Gagal beli tiket, cek koneksi!'); }
 }
 // KLIK BUS = BUKA POPUP BUS
 function bolangClickBus(){ bolangOpenBus(); }
@@ -4674,50 +4675,60 @@ function bolangOpenBus(){
 function bolangCloseBus(){
   let m = document.getElementById('bolangBusModal'); if(m) m.style.display='none';
 }
-function bolangBusDepart(){
+async function bolangBusDepart(){
   let info = bolangNextInfo();
   if(!info) return;
   if(!bolangHasTicketFor(info)){ toast('🎟️ Belum punya tiket! Beli dulu di Loket.'); return; }
   if(bolangCoins < info.next.minMoney){ toast('❌ Koin sisa kurang!'); return; }
-  let titleDariKotaLama = null;
-  if(info.isCity){ titleDariKotaLama = bolangLevelObj().title; }
-  bolangLevel = info.next.toLevel;
-  bolangFloor = info.next.toFloor;
-  bolangOwnedTicket = null;
-  bolangSaveTicket();
-  bolangSaveNow();
-  bolangCloseBus();
-  let tm = document.getElementById('bolangTravelModal');
-  let em = document.getElementById('bolangTravelEmoji');
-  let tx = document.getElementById('bolangTravelText');
-  if(em) em.innerText = info.isCity ? (info.next.ticket === 'BUS' ? '🚌' : '✈️') : '🛗';
-  if(tx) tx.innerText = info.isCity ? ('OTW ke '+BOLANG_LEVELS[bolangLevel].city+'...') : ('OTW ke '+BOLANG_LEVELS[bolangLevel].floors[bolangFloor].name+'...');
-  if(tm) tm.style.display='block';
-  let bar = document.getElementById('bolangTravelBar');
-  let bus = document.getElementById('bolangTravelBus');
-  let pct = document.getElementById('bolangTravelPct');
-  let startAt = Date.now();
-  let durMs = 8000;
-  if(bar) bar.style.width = '0%';
-  if(bus) bus.style.left = '0%';
-  if(pct) pct.innerText = '0% — OTW...';
-  if(window._bolangTravelTimer) clearInterval(window._bolangTravelTimer);
-  window._bolangTravelTimer = setInterval(()=>{
-    let gone = Date.now() - startAt;
-    let p = Math.min(100, Math.round(gone / durMs * 100));
-    if(bar) bar.style.width = p + '%';
-    if(bus) bus.style.left = p + '%';
-    if(pct) pct.innerText = p + '% — ' + (p < 30 ? 'Baru berangkat...' : (p < 60 ? 'Lagi di jalan...' : (p < 90 ? 'Udah deket...' : 'Udah nyampe!')));
-    if(gone >= durMs){
-      clearInterval(window._bolangTravelTimer);
-      window._bolangTravelTimer = null;
-      if(tm) tm.style.display='none';
-      bolangUpdateProgress();
-      bolangRenderWorld();
-      toast('📍 Nyampe di '+ (info.isCity ? BOLANG_LEVELS[bolangLevel].city : BOLANG_LEVELS[bolangLevel].floors[bolangFloor].name) +'!');
-      if(titleDariKotaLama) setTimeout(()=>{ bolangShowRewardPopup(titleDariKotaLama); }, 500);
-    }
-  }, 100);
+  let uid = (typeof myUserId === 'function') ? myUserId() : '';
+  if(!uid) return toast('Login dulu!');
+  try{
+    let _tok = ''; try{ _tok = sessionStorage.getItem('mahjong_auth_token') || ''; }catch(e){}
+    // ANTI CONSOLE: berangkat lewat server. Server yang ngecek tiket + sisa koin + naikin level.
+    // HP gak boleh ganti bolangLevel sendiri lagi.
+    let r = await fetch('/api/bolang-depart', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: uid, authToken: _tok }) });
+    let j = await r.json();
+    if(!j || !j.ok) return toast('❌ ' + (j && j.error ? j.error : 'Gagal berangkat'));
+    let titleDariKotaLama = null;
+    if(info.isCity){ titleDariKotaLama = bolangLevelObj().title; }
+    bolangLevel = j.data.level;
+    bolangFloor = j.data.floor;
+    bolangOwnedTicket = null;
+    bolangSaveTicket();
+    bolangSaveNow();
+    bolangCloseBus();
+    let tm = document.getElementById('bolangTravelModal');
+    let em = document.getElementById('bolangTravelEmoji');
+    let tx = document.getElementById('bolangTravelText');
+    if(em) em.innerText = info.isCity ? (info.next.ticket === 'BUS' ? '🚌' : '✈️') : '🛗';
+    if(tx) tx.innerText = info.isCity ? ('OTW ke '+BOLANG_LEVELS[bolangLevel].city+'...') : ('OTW ke '+BOLANG_LEVELS[bolangLevel].floors[bolangFloor].name+'...');
+    if(tm) tm.style.display='block';
+    let bar = document.getElementById('bolangTravelBar');
+    let bus = document.getElementById('bolangTravelBus');
+    let pct = document.getElementById('bolangTravelPct');
+    let startAt = Date.now();
+    let durMs = 8000;
+    if(bar) bar.style.width = '0%';
+    if(bus) bus.style.left = '0%';
+    if(pct) pct.innerText = '0% — OTW...';
+    if(window._bolangTravelTimer) clearInterval(window._bolangTravelTimer);
+    window._bolangTravelTimer = setInterval(()=>{
+      let gone = Date.now() - startAt;
+      let p = Math.min(100, Math.round(gone / durMs * 100));
+      if(bar) bar.style.width = p + '%';
+      if(bus) bus.style.left = p + '%';
+      if(pct) pct.innerText = p + '% — ' + (p < 30 ? 'Baru berangkat...' : (p < 60 ? 'Lagi di jalan...' : (p < 90 ? 'Udah deket...' : 'Udah nyampe!')));
+      if(gone >= durMs){
+        clearInterval(window._bolangTravelTimer);
+        window._bolangTravelTimer = null;
+        if(tm) tm.style.display='none';
+        bolangUpdateProgress();
+        bolangRenderWorld();
+        toast('📍 Nyampe di '+ (info.isCity ? BOLANG_LEVELS[bolangLevel].city : BOLANG_LEVELS[bolangLevel].floors[bolangFloor].name) +'!');
+        if(titleDariKotaLama) setTimeout(()=>{ bolangShowRewardPopup(titleDariKotaLama); }, 500);
+      }
+    }, 100);
+  }catch(e){ toast('❌ Gagal berangkat, cek koneksi!'); }
 }
 // ===== BOLANG - TAHAP 3: STORYTELLER + MODAL 10.000 =====
 let bolangStoryIdx = 0;
