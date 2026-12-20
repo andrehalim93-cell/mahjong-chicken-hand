@@ -68,6 +68,13 @@ async function verifyAuthToken(tok, userId){
   return at;
 }
 const huTokens = new Map(); // token -> { exp, ownerId, ownerSocketId }
+const achProofTokens = new Map(); // token -> { exp, ownerId, achId: null | 'hu_langit' | 'pro_hu1' | ... }
+function makeAchProofToken(ownerId, achId){
+  let token = 'ach_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,10);
+  achProofTokens.set(token, { exp: Date.now() + 10*60*1000, ownerId: String(ownerId||'').toLowerCase(), achId: achId || null });
+  return token;
+}
+function makeHuLangitToken(ownerId){ return makeAchProofToken(ownerId, 'hu_langit'); }
 function makeHuToken(roomCode, winnerSocketId, ownerId){
   let token = crypto.createHash('sha256').update(roomCode + '|' + winnerSocketId + '|' + Date.now() + '|' + Math.random() + '|' + HU_SECRET).digest('hex');
   huTokens.set(token, { exp: Date.now() + 5*60*1000, ownerId: ownerId ? String(ownerId).toLowerCase() : '', ownerSocketId: winnerSocketId });
@@ -582,23 +589,42 @@ app.get('/api/get-ach', async (req,res)=>{
 });
 app.post('/api/save-ach', async (req,res)=>{
   try{
-        let {id, password, authToken, ach} = req.body || {};
+    let {id, password, authToken, ach, proofToken} = req.body || {};
     if(!id || !ach) return res.status(400).json({ok:false});
     if(authToken){ let at = await verifyAuthToken(authToken, id); if(!at || at.exp<Date.now() || at.userId!==normId(id)) return res.status(403).json({ok:false}); }
     else { if(!password) return res.status(400).json({ok:false}); let { data:user } = await supabase.from('users').select('password_hash').eq('id', normId(id)).maybeSingle(); if(!user) return res.status(400).json({ok:false}); let match = await bcrypt.compare(String(password), user.password_hash); if(!match) return res.status(403).json({ok:false}); }
-const KNOWN_ACH = ['first_pong','first_chow','first_kong','pong10','pong20','pong35','pong50','pong100','chow10','chow20','chow35','chow50','chow100','kong10','kong2','meld100','combo_meld','first_game','first_hu','hu10','hu25','hu50','hu100','fast_hu','clean_win','hu_from_discard','streak3','streak5','streak10','perfect_hu','comeback','last_tile_hu','flower4','unlucky_to_lucky','self_hu5','login7','login30','games10','games100','games500','bot1','bot10','bot20','bot50','bot_streak10','bot_fast','play_friend','friend5','friend10','friend20','friend30','invite10','invite50','chat100','chat500','emote50','emote200','loyal_friend','best_friend','ninja','owl','revenge','midnight_hu','silent_killer','first_try','lose10','perfect_defense','maraton5','maraton10','tukang_intip','no_flower_win','kembar','kalah_tipis','bangkit3','pro_hu1','pro_hu10','pro_hu25','pro_hu50','pro_kong1','pro_meld100','hu_langit'];
-let { data:oldRow } = await supabase.from('users').select('ach').eq('id', normId(id)).maybeSingle();
-let oldAch = oldRow?.ach||{unlocked:[],stats:{}}; if(typeof oldAch==='string'){ try{ oldAch=JSON.parse(oldAch); }catch(e){ oldAch={unlocked:[],stats:{}}; } }
-let oldSet = new Set(oldAch.unlocked||[]);
-let incoming = Array.isArray(ach.unlocked)?[...new Set(ach.unlocked.filter(x=>KNOWN_ACH.includes(x)))]:[];
-let added = incoming.filter(x=>!oldSet.has(x));
-if(added.length>10) added = added.slice(0,10);
-let merged = [...oldSet, ...added];
-let cleanStats = {}; if(ach.stats&&typeof ach.stats==='object'){ for(let k in ach.stats){ let v=Number(ach.stats[k]); if(Number.isFinite(v)) cleanStats[k]=Math.max(0,Math.min(v,1000000)); } }
-for(let k in (oldAch.stats||{})){ if(cleanStats[k]===undefined) cleanStats[k]=oldAch.stats[k]; }
-let clean = {unlocked:merged, stats:cleanStats};
-await supabase.from('users').update({ach: clean}).eq('id', normId(id));
-    res.json({ok:true});
+    const KNOWN_ACH = ['first_pong','first_chow','first_kong','pong10','pong20','pong35','pong50','pong100','chow10','chow20','chow35','chow50','chow100','kong10','kong2','meld100','combo_meld','first_game','first_hu','hu10','hu25','hu50','hu100','fast_hu','clean_win','hu_from_discard','streak3','streak5','streak10','perfect_hu','comeback','last_tile_hu','flower4','unlucky_to_lucky','self_hu5','login7','login30','games10','games100','games500','bot1','bot10','bot20','bot50','bot_streak10','bot_fast','play_friend','friend5','friend10','friend20','friend30','invite10','invite50','chat100','chat500','emote50','emote200','loyal_friend','best_friend','ninja','owl','revenge','midnight_hu','silent_killer','first_try','lose10','perfect_defense','maraton5','maraton10','tukang_intip','no_flower_win','kembar','kalah_tipis','bangkit3','pro_hu1','pro_hu10','pro_hu25','pro_hu50','pro_kong1','pro_meld100','hu_langit'];
+    let { data:oldRow } = await supabase.from('users').select('ach').eq('id', normId(id)).maybeSingle();
+    let oldAch = oldRow?.ach||{unlocked:[],stats:{}}; if(typeof oldAch==='string'){ try{ oldAch=JSON.parse(oldAch); }catch(e){ oldAch={unlocked:[],stats:{}}; } }
+    let oldSet = new Set(oldAch.unlocked||[]);
+    let incoming = Array.isArray(ach.unlocked)?[...new Set(ach.unlocked.filter(x=>KNOWN_ACH.includes(x)))]:[];
+    let added = incoming.filter(x=>!oldSet.has(x));
+    // ===== KUNCI BARU: tanpa bukti main dari server, unlocked baru DIBUANG semua =====
+    let allowed = [];
+    let proof = null;
+    if(proofToken && achProofTokens.has(proofToken)){
+      proof = achProofTokens.get(proofToken);
+      achProofTokens.delete(proofToken);
+      if(proof.exp < Date.now()) proof = null;
+      if(proof && proof.ownerId !== normId(id)) proof = null;
+    }
+    if(proof){
+      if(proof.achId){
+        // Bukti spesifik (misal hu_langit): cuma boleh buka achievement itu doang
+        if(added.includes(proof.achId)) allowed = [proof.achId];
+      } else {
+        // Bukti main biasa: max 3 achievement baru per 1 game
+        allowed = added.slice(0,3);
+      }
+    } else {
+      allowed = [];
+    }
+    let merged = [...oldSet, ...allowed];
+    let cleanStats = {}; if(ach.stats&&typeof ach.stats==='object'){ for(let k in ach.stats){ let v=Number(ach.stats[k]); if(Number.isFinite(v)) cleanStats[k]=Math.max(0,Math.min(v,1000000)); } }
+    for(let k in (oldAch.stats||{})){ if(cleanStats[k]===undefined) cleanStats[k]=oldAch.stats[k]; }
+    let clean = {unlocked:merged, stats:cleanStats};
+    await supabase.from('users').update({ach: clean}).eq('id', normId(id));
+    res.json({ok:true, granted:allowed, rejected:added.filter(x=>!allowed.includes(x))});
   }catch(e){ console.log('SAVE-ACH EX:', e); res.status(500).json({ok:false}); }
 });
 // ============ AKHIR TAMBAHAN BARU ============
@@ -1267,28 +1293,41 @@ async function bolangServerAddWin(room, winnerName, isDraw){
     io.to(w.id).emit('bolangCoinsUpdated', { coins: c, win: bet*4 });
   }catch(e){ console.log('BOLANG-WIN EX:', e); }
 }
-function endGameWin(room, winnerName, msg, winningTile){ 
-  clearTurnTimer(room); clearClaimTimer(room); 
+function endGameWin(room, winnerName, msg, winningTile){
+  clearTurnTimer(room); clearClaimTimer(room);
   room.phase='finished'; room.waitingClaim=false; room.lastWinnerName=winnerName;
   let winner = room.players.find(p=>p.name===winnerName);
-  // FIX HU 14 TILE: jangan cuma kirim winner.hand (sisa tangan, bisa cuma 4 tile kalau udah ada meld).
-  // Full = semua meld PONG/CHOW yang udah kebuka + sisa tangan + tile HU (kalau HU dari buangan orang, tile itu belum masuk tangan).
   let fullHand = [];
   if(winner){
     (winner.melds||[]).forEach(m=>{ (m.tiles||[]).forEach(t=>fullHand.push(t)); });
     (winner.hand||[]).forEach(t=>fullHand.push(t));
     if(winningTile && !fullHand.some(t=>t.id===winningTile.id)) fullHand.push(winningTile);
   }
-  // BARU: hitung berapa orang asli (bot gak dihitung) + HU dihitung apa engga
   let realCount = room.players.filter(p=>!p.isBot).length;
   let counted = ((room.mode==='tanding' || room.mode==='pro') && realCount===4);
   bolangServerAddWin(room, winnerName, false);
   emitToRoom(room, 'gameOver', { winner:winnerName, message:msg, msg, hand: fullHand, melds: winner?winner.melds:[], winningTile: winningTile||null, mode: room.mode, playerCount: realCount, counted: counted, finalHands: buildFinalHands(room, winnerName, winningTile) });
   addLog(room, '🏆 '+msg);
-    if(winner && !winner.isBot){
-    // Cuma kalo counted, baru kasih token. Kalo latihan / gak full 4, gak dikasih token.
+  if(winner && !winner.isBot){
     let huToken = counted ? makeHuToken(room.code, winner.id, winner.userId || winner.name) : null;
     io.to(winner.id).emit('youHu', { mode: room.mode, playerCount: realCount, counted: counted, huToken: huToken });
+    // ===== BUKTI MAIN: semua pemain asli dapet 1 token bukti main =====
+    room.players.forEach(p=>{
+      if(p.isBot || !p.userId) return;
+      let proof = makeAchProofToken(p.userId, null);
+      io.to(p.id).emit('achProof', { proofToken: proof });
+    });
+    // ===== BUKTI KHUSUS HU LANGIT: cuma kalo server sendiri yang liat syaratnya terpenuhi =====
+    // Syarat server: winner belum pernah buang (discards 0) + belum pernah ambil meld (melds 0) + HU-nya bukan dari buangan lawan
+    // winningTile dari buangan lawan itu tandanya: tile itu ada di lastDiscard, di sini kita anggap bukan kalo winner.discards 0 & melds 0 & room.lastDiscard==null
+    // Biar aman, kita cek yang paling keras: discards 0 + melds 0
+    try{
+      let isHuLangit = winner && (winner.discards||[]).length===0 && (winner.melds||[]).length===0 && !room.lastDiscard;
+      if(isHuLangit && winner.userId){
+        let tokLangit = makeHuLangitToken(winner.userId);
+        io.to(winner.id).emit('achProof', { proofToken: tokLangit, achId: 'hu_langit' });
+      }
+    }catch(e){}
   }
 }
 
