@@ -4666,7 +4666,7 @@ function bolangRenderStory(){
     if(!s) return;
     let nama = bolangGetPlayerName() || 'Bolang';
     let namaAman = (typeof esc === 'function') ? esc(nama) : nama;
-    let teks = s.text.split('Bolang').join('<b style="color:#fde68a">' + namaAman + '</b>');
+    let teks = s.text.split('Bolang').join('<span style="color:#1a1000;background:linear-gradient(180deg,#fde68a,#f59e0b);padding:1px 8px;border-radius:99px;font-weight:900;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.6)"> ' + namaAman + '</span>');
     let t = document.getElementById('bolangStoryTitle');
     if(t) t.innerText = s.title;
     let pg = document.getElementById('bolangStoryPage');
