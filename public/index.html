@@ -3900,14 +3900,36 @@ function bolangWorkSaveLocal(){ try{ if(bolangWork) localStorage.setItem('bolang
 function bolangWorkLoadLocal(){ try{ let w = JSON.parse(localStorage.getItem('bolang_work') || 'null'); if(w && w.endAt && w.level === bolangLevel) bolangWork = w; else if(w && w.endAt) bolangWork = w; }catch(e){} }
 function bolangWorkFmt(ms){ if(ms < 0) ms = 0; let s = Math.floor(ms / 1000); let h = String(Math.floor(s / 3600)).padStart(2,'0'); let m = String(Math.floor((s % 3600) / 60)).padStart(2,'0'); let ss = String(s % 60).padStart(2,'0'); return h + ':' + m + ':' + ss; }
 function bolangWorkIsActive(){ return !!(bolangWork && bolangWork.endAt && Date.now() < bolangWork.endAt); }
+function bolangWorkBg(){
+  let city = '';
+  try{ city = String(bolangLevelObj().city || '').toUpperCase(); }catch(e){ city = ''; }
+  if(city === 'DESA') return 'assets/bolang-kerja-panen.jpeg';
+  if(city === 'JAKARTA') return 'assets/bolang-kerja-panen.jpeg';
+  if(city === 'SINGAPURA') return 'assets/bolang-kerja-panen.jpeg';
+  if(city === 'MALAYSIA') return 'assets/bolang-kerja-panen.jpeg';
+  if(city === 'JEPANG') return 'assets/bolang-kerja-panen.jpeg';
+  if(city === 'TAIWAN') return 'assets/bolang-kerja-panen.jpeg';
+  if(city === 'KOREA') return 'assets/bolang-kerja-panen.jpeg';
+  if(city === 'HONGKONG') return 'assets/bolang-kerja-panen.jpeg';
+  if(city === 'MACAU') return 'assets/bolang-kerja-panen.jpeg';
+  if(city === 'CHINA') return 'assets/bolang-kerja-panen.jpeg';
+  if(city === 'AUSTRALIA') return 'assets/bolang-kerja-panen.jpeg';
+  return 'assets/bolang-kerja-panen.jpeg';
+}
 function bolangOpenWorkModal(){
   let w = bolangWorkInfo();
   let m = document.getElementById('bolangWorkModal'); if(!m) return;
+  let card = document.getElementById('bolangWorkCard');
+  if(card){
+    let bg = bolangWorkBg();
+    card.style.backgroundImage = "url('" + bg + "')";
+    card.style.backgroundColor = '#0f172a';
+  }
   let em = document.getElementById('bolangWorkEmoji'); if(em) em.innerText = w.emoji || '🌾';
   let t = document.getElementById('bolangWorkTitle'); if(t) t.innerText = bolangWorkIsActive() ? ('SEDANG ' + (w.job || '')) : 'KOIN HABIS!';
   let d = document.getElementById('bolangWorkDesc'); if(d) d.innerHTML = 'Koin lu <b>' + bolangCoins.toLocaleString('id-ID') + '</b>, taruhan di <b>' + bolangLevelObj().city + ' - ' + bolangFloorObj().name + '</b> = <b>' + BOLANG_BET().toLocaleString('id-ID') + '</b>.<br>' + (bolangWorkIsActive() ? 'Kerja lu lagi jalan, tunggu sampe kelar.' : 'Mau kerja dulu biar dapet modal lagi?');
   let dt = document.getElementById('bolangWorkDetail'); if(dt) dt.innerHTML = (w.emoji || '') + ' Kerja: <b>' + (w.job || '') + '</b><br>⏳ Durasi: <b>' + (w.hours || 1) + ' jam</b><br>💰 Hadiah: <b>' + (w.reward || 0).toLocaleString('id-ID') + ' koin</b>';
-  m.style.display = 'flex';
+  m.style.display = 'block';
   bolangWorkTick();
 }
 function bolangCloseWorkModal(){ let m = document.getElementById('bolangWorkModal'); if(m) m.style.display = 'none'; }
@@ -6719,19 +6741,24 @@ updateAchLabel();
  </div>
 </div>
 <!-- 6E: MODAL KERJA DARURAT - MUNCUL KALO KOIN < TARUHAN -->
-<div id="bolangWorkModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:10006;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#0f172a;border:2px solid #f59e0b;border-radius:20px;padding:22px;max-width:400px;width:100%;text-align:center;color:#fff">
-    <div id="bolangWorkEmoji" style="font-size:60px;animation:bolangStoryFloat 1.2s ease-in-out infinite">🌾</div>
-    <h2 id="bolangWorkTitle" style="color:#fde68a;margin:8px 0">KOIN HABIS!</h2>
-    <div id="bolangWorkDesc" style="font-size:13px;color:#cbd5e1;line-height:1.6">Koin lu kurang buat taruhan di sini.<br>Mau kerja dulu biar dapet modal lagi?</div>
-    <div id="bolangWorkDetail" style="background:rgba(0,0,0,.4);border-radius:14px;padding:12px;margin:14px 0;font-size:13px;line-height:1.7"></div>
-    <div id="bolangWorkCountdown" style="font-size:28px;font-weight:900;color:#fde68a;display:none">00:00:00</div>
-    <div style="background:#1e293b;border-radius:10px;height:12px;overflow:hidden;margin:10px 0;display:none" id="bolangWorkBarWrap"><div id="bolangWorkBar" style="height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#fde68a)"></div></div>
-    <div style="display:flex;gap:10px;margin-top:12px">
-      <button id="bolangWorkActionBtn" class="btn btn-gold" onclick="bolangWorkAction()" style="flex:1">🌾 MULAI KERJA</button>
-      <button class="btn btn-dark" onclick="bolangCloseWorkModal()" style="flex:1">❌ NANTI AJA</button>
+<div id="bolangWorkModal" style="display:none;position:fixed;inset:0;background:#000;z-index:10006">
+  <div id="bolangWorkCard" style="position:relative;width:100%;height:100dvh;background:#0f172a;background-size:cover;background-position:center;overflow:hidden">
+    <div style="position:absolute;top:0;left:0;right:0;padding:14px 16px 30px;background:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,0));z-index:2;text-align:center">
+      <div style="font-size:11px;color:#e2e8f0;letter-spacing:1px">💰 KOIN HABIS — KERJA DULU</div>
+      <div id="bolangWorkEmoji" style="display:none">🌾</div>
     </div>
-    <div style="font-size:11px;color:#94a3b8;margin-top:10px">Selama kerja, lu gak bisa main. Boleh tutup game, countdown tetep jalan (dicek server).</div>
+    <div style="position:absolute;left:0;right:0;bottom:0;padding:70px 18px 20px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.55) 25%,rgba(0,0,0,.88) 100%);z-index:2;text-align:center">
+      <h2 id="bolangWorkTitle" style="color:#fde68a;margin:0 0 8px;font-size:22px;text-shadow:0 2px 6px rgba(0,0,0,.9)">KOIN HABIS!</h2>
+      <div id="bolangWorkDesc" style="font-size:13px;color:#e2e8f0;line-height:1.6;text-shadow:0 1px 4px rgba(0,0,0,.95)">Koin lu kurang buat taruhan di sini.<br>Mau kerja dulu biar dapet modal lagi?</div>
+      <div id="bolangWorkDetail" style="background:rgba(0,0,0,.45);border-radius:14px;padding:12px;margin:14px 0;font-size:13px;line-height:1.7;color:#fff;text-align:center"></div>
+      <div id="bolangWorkCountdown" style="font-size:34px;font-weight:900;color:#fde68a;display:none;text-shadow:0 2px 8px rgba(0,0,0,.9)">00:00:00</div>
+      <div style="background:rgba(255,255,255,.25);border-radius:10px;height:12px;overflow:hidden;margin:10px 0;display:none" id="bolangWorkBarWrap"><div id="bolangWorkBar" style="height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#fde68a)"></div></div>
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <button id="bolangWorkActionBtn" class="btn btn-gold" onclick="bolangWorkAction()" style="flex:1">🌾 MULAI KERJA</button>
+        <button class="btn btn-dark" onclick="bolangCloseWorkModal()" style="flex:1">❌ NANTI AJA</button>
+      </div>
+      <div style="font-size:11px;color:#cbd5e1;margin-top:10px;text-shadow:0 1px 3px rgba(0,0,0,.9)">Selama kerja, lu gak bisa main. Boleh tutup game, countdown tetep jalan (dicek server).</div>
+    </div>
   </div>
 </div>
 <!-- 6F: MODAL TURNAMEN AUSTRALIA 64 ORANG -->
