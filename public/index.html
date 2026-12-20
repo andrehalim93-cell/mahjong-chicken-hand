@@ -2047,16 +2047,18 @@ button[onclick*="fullscreen"], button[onclick*="FullScreen"]{
     </div>
   </div>
 </div>
-<!-- BOLANG - TAHAP 3: STORYTELLER -->
-<div id="bolangStoryModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:10000;align-items:center;justify-content:center;padding:16px">
-  <div id="bolangStoryCard" style="background:#0f172a;border:2px solid #f59e0b;border-radius:20px;padding:20px;max-width:460px;width:100%;text-align:center;background-size:cover;background-position:center;overflow:hidden;position:relative">
-    <div style="font-size:12px;color:#94a3b8">📖 CERITA BOLANG - <span id="bolangStoryPage">1 / 5</span></div>
-    <h2 id="bolangStoryTitle" style="color:#fde68a;margin:8px 0">Di Sebuah Desa di Jakarta</h2>
-    <div id="bolangStoryImg" style="font-size:70px;margin:10px 0;animation:bolangStoryFloat 2s ease-in-out infinite">🌾</div>
-    <p id="bolangStoryText" style="color:#e2e8f0;font-size:14px;line-height:1.7;text-align:left"></p>
-    <div style="display:flex;gap:10px;margin-top:16px">
-      <button class="btn btn-dark" onclick="bolangStoryPrev()" style="flex:1">⬅️ SEBELUMNYA</button>
-      <button id="bolangStoryNextBtn" class="btn btn-gold" onclick="bolangStoryNext()" style="flex:1">SELANJUTNYA ➡️</button>
+<!-- BOLANG - TAHAP 3: STORYTELLER - FULLSCREEN + TYPEWRITER -->
+<div id="bolangStoryModal" style="display:none;position:fixed;inset:0;background:#000;z-index:10000">
+  <div id="bolangStoryCard" onclick="bolangStorySkipTyping()" style="position:relative;width:100%;height:100dvh;background:#0f172a;background-size:cover;background-position:center;overflow:hidden">
+    <div style="position:absolute;top:0;left:0;right:0;padding:14px 16px 30px;background:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,0));z-index:2;text-align:center">
+      <div style="font-size:11px;color:#e2e8f0;letter-spacing:1px">📖 CERITA BOLANG - <span id="bolangStoryPage">1 / 5</span></div>
+    </div>
+    <div id="bolangStoryImg" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:80px">🌾</div>
+    <div style="position:absolute;left:0;right:0;bottom:0;padding:70px 18px 20px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.55) 25%,rgba(0,0,0,.85) 100%);z-index:2">
+      <h2 id="bolangStoryTitle" style="color:#fde68a;margin:0 0 8px;font-size:19px;text-shadow:0 2px 6px rgba(0,0,0,.9)">Di Sebuah Desa di Jakarta</h2>
+      <p id="bolangStoryText" style="color:#fff;font-size:14px;line-height:1.65;text-align:left;margin:0;text-shadow:0 1px 4px rgba(0,0,0,.95);min-height:110px"></p>
+      <button id="bolangStoryNextBtn" onclick="event.stopPropagation();bolangStoryNext()" style="display:none;width:100%;margin-top:14px;padding:13px;border:none;border-radius:14px;background:linear-gradient(180deg,#facc15,#f59e0b);color:#000;font-weight:900;font-size:15px;cursor:pointer">SELANJUTNYA ➡️</button>
+      <div style="text-align:center;color:#94a3b8;font-size:10px;margin-top:8px">Ketuk layar buat nampilin semua tulisan</div>
     </div>
   </div>
 </div>
@@ -4631,9 +4633,9 @@ try{
 }catch(e){}
 let BOLANG_STORY = [
   {
-    title:'Di Sebuah Desa',
+    title:'Di Sebuah Desa di Jakarta',
     bg:'assets/bolang-cerita-1.jpg',
-    text:'Di sebuah desa kecil, hiduplah seorang bocah bernama <b style="color:#fde68a">Bolang</b>.<br><br>Hidupnya sederhana. Tiap hari dia bertani, bantuin orang, dan pulang dengan badan capek tapi hati tetap tenang.'
+    text:'Di sebuah desa kecil di Jakarta, hiduplah seorang bocah bernama <b style="color:#fde68a">Bolang</b>.<br><br>Hidupnya sederhana. Tiap hari dia bertani, bantuin orang, dan pulang dengan badan capek tapi hati tetap tenang.'
   },
   {
     title:'Gubuk di Tengah Sawah',
@@ -4643,55 +4645,86 @@ let BOLANG_STORY = [
   {
     title:'Nonton Turnamen Mahjong',
     bg:'assets/bolang-cerita-3.jpg',
-    text:'Tiba-tiba, dari jauh terdengar suara riuh...'
+    text:'Tiba-tiba, dari jauh terdengar suara riuh.<br><br>Bolang ngintip. Ternyata ada <b style="color:#fde68a">turnamen Mahjong</b>! Orang-orang tepuk tangan, yang menang dielu-eluin kayak pahlawan.<br><br>Buat pertama kalinya, mata Bolang berbinar.'
   },
   {
     title:'Timbul Niat Ubah Nasib',
     bg:'assets/bolang-cerita-4.jpg',
-    text:'Di gubuk itu, Bolang mikir keras...'
+    text:'Di gubuk itu, Bolang mikir keras.<br><br><i>"Kalau aku terus bertani gini aja, nasibku gak akan berubah..."</i><br><br><i>"Aku mau jadi seperti mereka. Aku mau jadi <b style="color:#fde68a">RAJA MAHJONG</b>!"</i>'
   },
   {
     title:'Perjalanan Dimulai',
     bg:'assets/bolang-cerita-5.jpg',
-    text:'Malam itu, Bolang mutusin buat mencari tahu...'
-  },
+    text:'Malam itu, Bolang mutusin buat mencari tahu.<br><br>Apakah di desa ini ada tempat untuk berlatih bermain mahjong.<br><br>Perjalanan panjang ini baru dimulai. Semoga bisa mencapai tujuan yang diinginkan.'
+  }
 ];
+let _storyTypingTimer = null;
+let _storyTypingFull = '';
+let _storyTypingDone = true;
 function bolangRenderStory(){
   try{
     let s = BOLANG_STORY[bolangStoryIdx];
     if(!s) return;
-    // Nama pemain = nama tampilan lu, bukan "Bolang"
-    // bolangGetPlayerName() udah ada di file lu, ngambil dari currentUser.display_name
     let nama = bolangGetPlayerName() || 'Bolang';
-    // esc() udah ada di file lu, biar nama yang aneh-aneh gak ngerusak HTML
     let namaAman = (typeof esc === 'function') ? esc(nama) : nama;
-    // Ganti semua kata "Bolang" di teks cerita jadi nama lu
     let teks = s.text.split('Bolang').join('<b style="color:#fde68a">' + namaAman + '</b>');
-
     let t = document.getElementById('bolangStoryTitle');
     if(t) t.innerText = s.title;
-    let card = document.getElementById('bolangStoryCard');
-    if(card){
-      if(s.bg){
-        card.style.backgroundImage = "linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.78)), url('" + s.bg + "')";
-        card.style.backgroundSize = 'cover';
-        card.style.backgroundPosition = 'center';
-      } else {
-        card.style.backgroundImage = 'none';
-      }
-    }
-    let im = document.getElementById('bolangStoryImg');
-    if(im){
-      if(s.bg){ im.style.display = 'none'; }
-      else { im.style.display = 'block'; im.innerText = s.img; }
-    }
-    let tx = document.getElementById('bolangStoryText');
-    if(tx) tx.innerHTML = teks;
     let pg = document.getElementById('bolangStoryPage');
     if(pg) pg.innerText = (bolangStoryIdx + 1) + ' / ' + BOLANG_STORY.length;
     let nb = document.getElementById('bolangStoryNextBtn');
-    if(nb) nb.innerText = (bolangStoryIdx >= BOLANG_STORY.length - 1) ? 'AMBIL MODAL ➡️' : 'SELANJUTNYA ➡️';
+    if(nb){ nb.innerText = (bolangStoryIdx >= BOLANG_STORY.length - 1) ? 'AMBIL MODAL ➡️' : 'SELANJUTNYA ➡️'; nb.style.display = 'none'; }
+    let card = document.getElementById('bolangStoryCard');
+    let im = document.getElementById('bolangStoryImg');
+    if(card){
+      if(s.bg){
+        card.style.backgroundImage = "url('" + s.bg + "')";
+        if(im) im.style.display = 'none';
+      } else {
+        card.style.backgroundImage = 'none';
+        if(im){ im.style.display = 'flex'; im.innerText = s.img; }
+      }
+    }
+    let tx = document.getElementById('bolangStoryText');
+    if(!tx) return;
+    clearInterval(_storyTypingTimer);
+    _storyTypingFull = teks;
+    _storyTypingDone = false;
+    tx.innerHTML = '';
+    let i = 0;
+    _storyTypingTimer = setInterval(()=>{
+      if(i >= teks.length){
+        clearInterval(_storyTypingTimer);
+        _storyTypingDone = true;
+        if(nb) nb.style.display = 'block';
+        return;
+      }
+      if(teks[i] === '<'){
+        let j = teks.indexOf('>', i);
+        if(j === -1) j = i;
+        tx.innerHTML += teks.slice(i, j + 1);
+        i = j + 1;
+      } else {
+        tx.innerHTML += teks[i];
+        i++;
+      }
+    }, 18);
   }catch(e){ console.log('RENDER STORY GAGAL:', e); }
+}
+function bolangStorySkipTyping(){
+  if(_storyTypingDone) return;
+  clearInterval(_storyTypingTimer);
+  let tx = document.getElementById('bolangStoryText');
+  if(tx) tx.innerHTML = _storyTypingFull;
+  _storyTypingDone = true;
+  let nb = document.getElementById('bolangStoryNextBtn');
+  if(nb) nb.style.display = 'block';
+}
+function bolangStoryNext(){
+  if(!_storyTypingDone){ bolangStorySkipTyping(); return; }
+  if(bolangStoryIdx < BOLANG_STORY.length-1){ bolangStoryIdx++; bolangRenderStory(); return; }
+  bolangCloseStory();
+  bolangShowStartCoin();
 }
 function bolangOpenStory(){
   // Tutup dunia kalo kebuka, buka cerita
