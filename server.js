@@ -1414,27 +1414,39 @@ io.on('connection', (socket)=>{
     let { data } = await supabase.from('private_messages').select('*').or(`and(from_id.eq.${myId},to_id.eq.${friendId}),and(from_id.eq.${friendId},to_id.eq.${myId})`).order('created_at', { ascending:true }).limit(100);
     socket.emit('privateChatHistory', { friendId, messages: data||[] });
   });
-  socket.on('createRoom', ({ name, roomName, isPrivate, password, mode, avatar, bolang, bolangLevel, bolangFloor })=>{ let _uid = socket.myUserId||'';
-  let code = genCode();
-  let _rn = String(roomName || '').toUpperCase();
-  let _bolangSec = 30;
-  if(_rn.indexOf('JAKARTA') >= 0 || _rn.indexOf('SINGAPURA') >= 0 || _rn.indexOf('MALAYSIA') >= 0) _bolangSec = 20;
-  else if(_rn.indexOf('JEPANG') >= 0 || _rn.indexOf('TAIWAN') >= 0 || _rn.indexOf('KOREA') >= 0 || _rn.indexOf('HONGKONG') >= 0 || _rn.indexOf('MACAU') >= 0 || _rn.indexOf('CHINA') >= 0 || _rn.indexOf('AUSTRALIA') >= 0) _bolangSec = 15;
-  else if(_rn.indexOf('DESA') >= 0) _bolangSec = 30;
-  let room = { code, players:[], wall:[], phase:'lobby', turnIdx:0, lastDiscard:null, waitingClaim:false, turnTimeSec: mode==='pro' ? 15 : _bolangSec, turnTimer:null, lastDice:null, passCount:0, passNeeded:0, passedNames:[], claimTimer:null, skin:'hijau',
-    roomName: (roomName||'Meja '+(name||'Player')).trim(),
-    isPrivate: !!isPrivate, password: isPrivate ? (password||'') : '',
-    mode: mode==='tanding' ? 'tanding' : (mode==='pro' ? 'pro' : 'latihan'),
-    isBolang: !!bolang, bolangLevel: Number(bolangLevel)||0, bolangFloor: Number(bolangFloor)||0,
-    hostName: (name||'Player').trim()
-  };
+    socket.on('createRoom', async ({ name, roomName, isPrivate, password, mode, avatar, bolang, bolangLevel, bolangFloor })=>{
+    let _uid = socket.myUserId||'';
+    let _realLevel = 0;
+    let _realFloor = 0;
+    if(bolang && _uid){
+      try{
+        let { data: bp } = await supabase.from('bolang_progress').select('level,floor').eq('user_id', normId(_uid)).maybeSingle();
+        if(bp){
+          _realLevel = Number(bp.level||0);
+          _realFloor = Number(bp.floor||0);
+        }
+      }catch(e){}
+    }
+    let code = genCode();
+    let _rn = String(roomName || '').toUpperCase();
+    let _bolangSec = 30;
+    if(_rn.indexOf('JAKARTA') >= 0 || _rn.indexOf('SINGAPURA') >= 0 || _rn.indexOf('MALAYSIA') >= 0) _bolangSec = 20;
+    else if(_rn.indexOf('JEPANG') >= 0 || _rn.indexOf('TAIWAN') >= 0 || _rn.indexOf('KOREA') >= 0 || _rn.indexOf('HONGKONG') >= 0 || _rn.indexOf('MACAU') >= 0 || _rn.indexOf('CHINA') >= 0 || _rn.indexOf('AUSTRALIA') >= 0) _bolangSec = 15;
+    else if(_rn.indexOf('DESA') >= 0) _bolangSec = 30;
+    let room = { code, players:[], wall:[], phase:'lobby', turnIdx:0, lastDiscard:null, waitingClaim:false, turnTimeSec: mode==='pro' ? 15 : _bolangSec, turnTimer:null, lastDice:null, passCount:0, passNeeded:0, passedNames:[], claimTimer:null, skin:'hijau',
+      roomName: (roomName||'Meja '+(name||'Player')).trim(),
+      isPrivate: !!isPrivate, password: isPrivate ? (password||'') : '',
+      mode: mode==='tanding' ? 'tanding' : (mode==='pro' ? 'pro' : 'latihan'),
+      isBolang: !!bolang, bolangLevel: _realLevel, bolangFloor: _realFloor,
+      hostName: (name||'Player').trim()
+    };
     let host = { id:socket.id, name:(name||'Player').trim(), isBot:false, isHost:true, hand:[], melds:[], discards:[], flowers:[], level:'', avatar: avatar||'🧑', userId:_uid, bolang_title: (onlineUsers.get(_uid||'')?.bolang_title || '') };
-  room.players.push(host);
+    room.players.push(host);
     rooms[code]=room; socket.join(code);
-  if(socket.myUserId){ let u = onlineUsers.get(socket.myUserId); if(u){ u.roomCode = code; onlineUsers.set(socket.myUserId, u); } socket.myRoomCode = code; broadcastOnline(); }
-  socket.emit('roomCreated', { code, players:publicPlayers(room) }); emitLobby(room);
-  io.emit('roomListUpdated');
-});
+    if(socket.myUserId){ let u = onlineUsers.get(socket.myUserId); if(u){ u.roomCode = code; onlineUsers.set(socket.myUserId, u); } socket.myRoomCode = code; broadcastOnline(); }
+    socket.emit('roomCreated', { code, players:publicPlayers(room) }); emitLobby(room);
+    io.emit('roomListUpdated');
+  });
 
   socket.on('joinRoom', ({ name, code, password, avatar })=>{
     code = (code||'').toUpperCase().trim();
@@ -1492,7 +1504,7 @@ socket.on('fillBots', ({ code, level })=>{
   if(!room) return;
   if(room.mode==='tanding' || room.mode==='pro') return socket.emit('errorMsg','Mode PRO gak bisa tambah BOT!');
   let me = room.players.find(p=>p.id===socket.id);
-  if(me && !me.isHost){ socket.emit('errorMsg','Cuma HOST!'); return; }
+  if(!me || !me.isHost){ socket.emit('errorMsg','Cuma HOST!'); return; }
   level = (level||'normal').toLowerCase();
   let fallbacks = ['ANDI','BUDI','SARI','DEWI','EKO','FITRI'];
   while(room.players.length < 4){
