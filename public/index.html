@@ -2049,7 +2049,7 @@ button[onclick*="fullscreen"], button[onclick*="FullScreen"]{
 </div>
 <!-- BOLANG - TAHAP 3: STORYTELLER -->
 <div id="bolangStoryModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:10000;align-items:center;justify-content:center;padding:16px">
-  <div style="background:#0f172a;border:2px solid #f59e0b;border-radius:20px;padding:20px;max-width:460px;width:100%;text-align:center">
+  <div id="bolangStoryCard" style="background:#0f172a;border:2px solid #f59e0b;border-radius:20px;padding:20px;max-width:460px;width:100%;text-align:center;background-size:cover;background-position:center;overflow:hidden;position:relative">
     <div style="font-size:12px;color:#94a3b8">📖 CERITA BOLANG - <span id="bolangStoryPage">1 / 5</span></div>
     <h2 id="bolangStoryTitle" style="color:#fde68a;margin:8px 0">Di Sebuah Desa di Jakarta</h2>
     <div id="bolangStoryImg" style="font-size:70px;margin:10px 0;animation:bolangStoryFloat 2s ease-in-out infinite">🌾</div>
@@ -4671,8 +4671,21 @@ function bolangRenderStory(){
 
     let t = document.getElementById('bolangStoryTitle');
     if(t) t.innerText = s.title;
+    let card = document.getElementById('bolangStoryCard');
+    if(card){
+      if(s.bg){
+        card.style.backgroundImage = "linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,.78)), url('" + s.bg + "')";
+        card.style.backgroundSize = 'cover';
+        card.style.backgroundPosition = 'center';
+      } else {
+        card.style.backgroundImage = 'none';
+      }
+    }
     let im = document.getElementById('bolangStoryImg');
-    if(im) im.innerText = s.img;
+    if(im){
+      if(s.bg){ im.style.display = 'none'; }
+      else { im.style.display = 'block'; im.innerText = s.img; }
+    }
     let tx = document.getElementById('bolangStoryText');
     if(tx) tx.innerHTML = teks;
     let pg = document.getElementById('bolangStoryPage');
