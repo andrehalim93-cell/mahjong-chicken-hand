@@ -3935,14 +3935,24 @@ function bolangOpenWorkModal(){
 }
 function bolangCloseWorkModal(){ let m = document.getElementById('bolangWorkModal'); if(m) m.style.display = 'none'; }
 function bolangWorkTick(){
-  let cd = document.getElementById('bolangWorkCountdown'); let bw = document.getElementById('bolangWorkBarWrap'); let bar = document.getElementById('bolangWorkBar'); let btn = document.getElementById('bolangWorkActionBtn'); let em = document.getElementById('bolangWorkEmoji');
+  let cd = document.getElementById('bolangWorkCountdown'); let bw = document.getElementById('bolangWorkBarWrap'); let bar = document.getElementById('bolangWorkBar'); let btn = document.getElementById('bolangWorkActionBtn'); let closeBtn = document.getElementById('bolangWorkCloseBtn'); let wrap = document.getElementById('bolangWorkBtnWrap'); let em = document.getElementById('bolangWorkEmoji');
   if(!cd || !btn) return;
   if(bolangWorkTimer) clearInterval(bolangWorkTimer); bolangWorkTimer = null;
-  if(!bolangWork){ cd.style.display = 'none'; if(bw) bw.style.display = 'none'; btn.innerText = '🌾 MULAI KERJA'; btn.disabled = false; return; }
+  function workBtnNormal(){
+    if(btn) btn.style.display = '';
+    if(closeBtn){ closeBtn.style.flex = '1'; closeBtn.style.width = ''; closeBtn.style.margin = ''; }
+    if(wrap) wrap.style.justifyContent = '';
+  }
+  function workBtnOnlyClose(){
+    if(btn) btn.style.display = 'none';
+    if(closeBtn){ closeBtn.style.flex = 'none'; closeBtn.style.width = '60%'; closeBtn.style.margin = '0 auto'; }
+    if(wrap) wrap.style.justifyContent = 'center';
+  }
+  if(!bolangWork){ cd.style.display = 'none'; if(bw) bw.style.display = 'none'; btn.innerText = '🌾 MULAI KERJA'; btn.disabled = false; workBtnNormal(); return; }
   let left = bolangWork.endAt - Date.now();
   if(left <= 0){
     cd.style.display = 'block'; cd.innerText = '00:00:00'; if(bw) bw.style.display = 'block'; if(bar) bar.style.width = '100%';
-    btn.innerText = '✅ KLAIM ' + (bolangWork.reward || 0).toLocaleString('id-ID') + ' KOIN'; btn.disabled = false;
+    btn.innerText = '✅ KLAIM ' + (bolangWork.reward || 0).toLocaleString('id-ID') + ' KOIN'; btn.disabled = false; workBtnNormal();
     let t = document.getElementById('bolangWorkTitle'); if(t) t.innerText = 'KERJA SELESAI!';
     return;
   }
@@ -3951,10 +3961,10 @@ function bolangWorkTick(){
   let done = total - left;
   if(bar) bar.style.width = Math.min(100, Math.max(0, Math.round(done / total * 100))) + '%';
   cd.innerText = bolangWorkFmt(left);
-  btn.innerText = '⏳ LAGI KERJA - ' + bolangWorkFmt(left); btn.disabled = true;
+  workBtnOnlyClose();
   let t2 = document.getElementById('bolangWorkTitle'); if(t2) t2.innerText = 'SEDANG ' + (bolangWork.job || '');
   if(em && bolangWork.emoji) em.innerText = bolangWork.emoji;
-  bolangWorkTimer = setInterval(()=>{ let l2 = bolangWork.endAt - Date.now(); if(l2 <= 0){ bolangWorkTick(); } else { cd.innerText = bolangWorkFmt(l2); if(bar) bar.style.width = Math.min(100, Math.max(0, Math.round((total - l2) / total * 100))) + '%'; btn.innerText = '⏳ LAGI KERJA - ' + bolangWorkFmt(l2); } }, 1000);
+  bolangWorkTimer = setInterval(()=>{ let l2 = bolangWork.endAt - Date.now(); if(l2 <= 0){ bolangWorkTick(); } else { cd.innerText = bolangWorkFmt(l2); if(bar) bar.style.width = Math.min(100, Math.max(0, Math.round((total - l2) / total * 100))) + '%'; } }, 1000);
 }
 function bolangWorkAction(){
   if(!bolangWork){ bolangStartWork(); return; }
@@ -6752,9 +6762,9 @@ updateAchLabel();
       <div id="bolangWorkDetail" style="background:rgba(0,0,0,.45);border-radius:14px;padding:12px;margin:14px 0;font-size:13px;line-height:1.7;color:#fff;text-align:center"></div>
       <div id="bolangWorkCountdown" style="font-size:34px;font-weight:900;color:#fde68a;display:none;text-shadow:0 2px 8px rgba(0,0,0,.9)">00:00:00</div>
       <div style="background:rgba(255,255,255,.25);border-radius:10px;height:12px;overflow:hidden;margin:10px 0;display:none" id="bolangWorkBarWrap"><div id="bolangWorkBar" style="height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#fde68a)"></div></div>
-      <div style="display:flex;gap:10px;margin-top:12px">
+      <div id="bolangWorkBtnWrap" style="display:flex;gap:10px;margin-top:12px;justify-content:center">
         <button id="bolangWorkActionBtn" class="btn btn-gold" onclick="bolangWorkAction()" style="flex:1">🌾 MULAI KERJA</button>
-        <button class="btn btn-dark" onclick="bolangCloseWorkModal()" style="flex:1">❌ NANTI AJA</button>
+        <button id="bolangWorkCloseBtn" class="btn btn-dark" onclick="bolangCloseWorkModal()" style="flex:1">❌ TUTUP</button>
       </div>
       <div style="font-size:11px;color:#cbd5e1;margin-top:10px;text-shadow:0 1px 3px rgba(0,0,0,.9)">Selama bekerja, Boleh tutup game, countdown tetep jalan.</div>
     </div>
