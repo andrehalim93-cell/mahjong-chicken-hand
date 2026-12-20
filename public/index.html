@@ -1914,6 +1914,115 @@ button[onclick*="fullscreen"], button[onclick*="FullScreen"]{
 }
 #bolangWorldLayers img{ pointer-events:auto; }
 #toast{ z-index:10010 !important; }
+/* ===== KHUSUS PC (min-width: 769px) - HP GAK KENA SAMA SEKALI ===== */
+@media (min-width: 769px){
+
+  /* --- 1. LOGIN: tengah beneran, vertikal + horizontal, gak nempel atas --- */
+  #authScreen{
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 100dvh !important;
+    padding: 20px !important;
+  }
+  #authScreen > div{
+    max-width: 480px !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+  }
+  #authScreen .card{
+    max-width: 480px !important;
+    margin: 0 auto !important;
+  }
+
+  /* --- 2. HOME: buka lebarnya dari 460px jadi 960px, biar gak ada kosong hijau gede --- */
+  #homeScreen{
+    padding: 20px 24px 40px !important;
+  }
+  .homeTop,
+  .homeTabs{
+    max-width: 960px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  .homeTop{
+    padding: 8px 0 !important;
+  }
+  .homeTabs{
+    gap: 10px !important;
+  }
+  .homeTabBtn{
+    font-size: 13px !important;
+    padding: 14px 8px !important;
+  }
+  /* Card di home: lobby + temen + leaderboard dibikin lebar, bolang tetep tengah */
+  .homeTabPanel{
+    max-width: 960px !important;
+    margin: 0 auto !important;
+  }
+  .homeTabPanel .card{
+    max-width: 960px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  /* Tab BOLANG: card-nya jangan ikut lebar, biar globe-nya tetep tengah, gak melar */
+  #tab-bolang .card{
+    max-width: 560px !important;
+  }
+  /* Tab LOBBY: daftar meja di PC jadi 2 kolom, biar gak memanjang ke bawah doang */
+  #tab-lobby #publicRoomList{
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+  }
+  /* Tombol LAYAR PENUH di PC disembunyiin, soalnya di PC udah lebar */
+  .fsTopBtn{
+    display: none !important;
+  }
+
+  /* --- 3. DUNIA BOLANG (yang kemarin): frame HP 480px di tengah, biar gak melar --- */
+  #bolangWorld{
+    background: #000 !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+  }
+  #bolangWorld[style*="display: block"],
+  #bolangWorld[style*="display:block"],
+  #bolangWorld[style*="display: flex"],
+  #bolangWorld[style*="display:flex"]{
+    display: flex !important;
+  }
+  #bolangWorldBg{
+    width: 480px !important;
+    max-width: 480px !important;
+    min-width: 480px !important;
+    height: 100dvh !important;
+    margin: 0 auto !important;
+    background-size: cover !important;
+    background-position: center !important;
+    box-shadow: 0 0 0 2px rgba(255,255,255,.15), 0 0 60px rgba(0,0,0,.8) !important;
+    overflow: hidden !important;
+    flex: none !important;
+  }
+
+  /* --- 4. LOADING: kasih wadah tengah, tombolnya jangan melar --- */
+  #bolangLoadingOverlay{
+    padding: 20px !important;
+  }
+  #bolangLoadingOverlay button{
+    max-width: 320px !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+  }
+  /* Semua modal di PC: jangan nempel pinggir, tengah + max 480px */
+  #bolangBalaiModal > div,
+  #bolangShopModal > div,
+  #bolangBusModal > div,
+  #bolangWelcomeModal > div,
+  #bolangStartCoinModal > div{
+    margin: auto !important;
+  }
+}
 </style>
 </head>
 <body>
