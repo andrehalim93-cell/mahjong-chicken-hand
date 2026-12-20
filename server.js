@@ -336,7 +336,7 @@ async function jobDel(id, kind){
 }
 app.post('/api/bolang-work-start', async (req,res)=>{
   try{
-    let { id, level, durationMs, reward, job, authToken } = req.body || {};
+    let { id, level, authToken } = req.body || {};
     id = normId(id);
     if(!id) return res.json({ok:false, error:'ID kosong!'});
     if(!authToken) return res.status(401).json({ok:false, error:'Wajib login dulu!'});
@@ -344,13 +344,37 @@ app.post('/api/bolang-work-start', async (req,res)=>{
     if(!at1 || at1.exp < Date.now() || at1.userId !== id) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'});
     let cur = await jobGet(id, 'work');
     if(cur && Date.now() < cur.endAt) return res.json({ok:false, error:'Lu lagi kerja! Tunggu sampe kelar.'});
-    let dur = Number(durationMs) || 3600000;
-    if(dur < 10000 || dur > 3*3600*1000) dur = 3600000; // min 10 detik (buat tes), max 3 jam (Australia)
-    let rew = Math.max(0, Math.min(1500000, Math.floor(Number(reward) || 0)));
+    // ANTI CONSOLE 1: durasi + hadiah DITENTUIN SERVER dari level, BUKAN dari HP.
+    // HP cuma boleh kirim level. Kalo HP ngirim durationMs / reward, DICUEKIN total.
+    // Tabel ini HARUS sama persis sama BOLANG_LEVELS di index.txt.
+    // Desa = 15 menit / 10.000, Jakarta sampe China = 20 menit / sesuai kota, Australia = 30 menit / 0.
+    let lv = Number(level);
+    if(!Number.isFinite(lv) || lv < 0 || lv > 10) lv = 0;
+    let WORK_TABLE = [
+      { job:'BERTANI', minutes:15, reward:10000 },
+      { job:'BERJUALAN KORAN', minutes:20, reward:50000 },
+      { job:'PELAYAN RESTORAN', minutes:20, reward:200000 },
+      { job:'BARTENDER DI BAR', minutes:20, reward:300000 },
+      { job:'KOKI DI RESTORAN', minutes:20, reward:400000 },
+      { job:'KASIR MINIMARKET', minutes:20, reward:500000 },
+      { job:'PENJAGA KASIR SAUNA BERNUANSA KOREA', minutes:20, reward:500000 },
+      { job:'KASIR DI KASINO', minutes:20, reward:600000 },
+      { job:'DEALER DI KASINO', minutes:20, reward:1000000 },
+      { job:'TOUR GUIDE DI CHINA', minutes:20, reward:1500000 },
+      { job:'PENYANYI BAR DI CAFE', minutes:30, reward:0 }
+    ];
+    let wInfo = WORK_TABLE[lv] || WORK_TABLE[0];
+    let dur = wInfo.minutes * 60 * 1000;
+    let rew = wInfo.reward;
+    // TEST MODE KHUSUS DEV: cuma jalan kalo di server lu set BOLANG_TEST=1.
+    // Di production (Vercel / Railway) jangan set ini, biar tetep 15 / 20 menit.
+    // Cara nyalain buat ngetes: di server lu, set env BOLANG_TEST=1, restart server, kerja jadi 60 detik.
+    // Abis ngetes, matiin lagi (hapus env-nya, restart).
+    if(process.env.BOLANG_TEST === '1') dur = 60000;
     let now = Date.now();
-    let w = { level: Number(level) || 0, job: String(job || ''), reward: rew, startedAt: now, endAt: now + dur, claimed:false };
+    let w = { level: lv, job: wInfo.job, reward: rew, startedAt: now, endAt: now + dur, claimed:false };
     await jobSet(id, 'work', w);
-    return res.json({ok:true, data:w});
+    return res.json({ok:true, data:{ startedAt: w.startedAt, endAt: w.endAt, job: w.job, reward: w.reward }});
   }catch(e){ console.log('BOLANG-WORK-START EX:', e); return res.json({ok:false, error:'Server error'}); }
 });
 app.post('/api/bolang-work-claim', async (req,res)=>{
@@ -380,7 +404,7 @@ app.post('/api/bolang-work-claim', async (req,res)=>{
 let bolangCafeMap_6F = new Map(); // id -> {startedAt, endAt, claimed}
 app.post('/api/bolang-cafe-start', async (req,res)=>{
   try{
-    let { id, durationMs, authToken } = req.body || {};
+    let { id, authToken } = req.body || {};
     id = normId(id);
     if(!id) return res.json({ok:false, error:'ID kosong!'});
     if(!authToken) return res.status(401).json({ok:false, error:'Wajib login dulu!'});
@@ -388,12 +412,14 @@ app.post('/api/bolang-cafe-start', async (req,res)=>{
     if(!at3 || at3.exp < Date.now() || at3.userId !== id) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'});
     let cur = await jobGet(id, 'cafe');
     if(cur && Date.now() < cur.endAt) return res.json({ok:false, error:'Lu lagi di cafe! Tunggu sampe kelar.'});
-    let dur = Number(durationMs) || (3*3600*1000);
-    if(dur < 10000 || dur > 3*3600*1000) dur = 3*3600*1000;
+    // ANTI CONSOLE 1b: cafe SELALU 30 menit, gak peduli HP ngirim berapa.
+    // Kalo HP ngirim durationMs 10000, DICUEKIN.
+    let dur = 30 * 60 * 1000;
+    if(process.env.BOLANG_TEST === '1') dur = 60000;
     let now = Date.now();
     let w = { startedAt: now, endAt: now + dur, claimed:false };
     await jobSet(id, 'cafe', w);
-    return res.json({ok:true, data:w});
+    return res.json({ok:true, data:{ startedAt: w.startedAt, endAt: w.endAt }});
   }catch(e){ console.log('BOLANG-CAFE-START EX:', e); return res.json({ok:false, error:'Server error'}); }
 });
 app.post('/api/bolang-cafe-claim', async (req,res)=>{
@@ -413,6 +439,85 @@ app.post('/api/bolang-cafe-claim', async (req,res)=>{
     // 6F: cafe gak kasih koin, cuma buka jadwal turnamen lagi. Jadi gak update coins.
     return res.json({ok:true, data:{ ok:true }});
   }catch(e){ console.log('BOLANG-CAFE-CLAIM EX:', e); return res.json({ok:false, error:'Server error'}); }
+});
+// ===== ANTI CONSOLE 2: TIKET DI SERVER =====
+// Tiket gak lagi cuma di localStorage. Beli + berangkat lewat server.
+// Server yang motong koin, nyimpen tiket, ngecek sisa koin, baru naikin level.
+// Tabel ini HARUS sama persis sama BOLANG_LEVELS.next di index.txt.
+// Format: [fromLevel, fromFloor, toLevel, toFloor, ticket, price, minMoney]
+// Desa (0,0) -> Jakarta (1,0): BUS 50.000, sisa 50.000
+// Jakarta lantai 1 (1,0) -> lantai 2 (1,1): SILVER 50.000, sisa 100.000, dst.
+// Kalo di index.txt lu ada harga yang beda, samain tabel ini sama index.txt lu.
+let BOLANG_TICKET_TABLE = [
+  [0,0,1,0,'BUS',50000,50000],
+  [1,0,1,1,'SILVER',50000,100000],
+  [1,1,1,2,'SILVER',80000,200000],
+  [1,2,1,3,'SILVER',100000,300000],
+  [1,3,1,4,'GOLD',150000,400000],
+  [1,4,1,5,'GOLD',200000,500000],
+  [1,5,2,0,'PESAWAT',300000,500000],
+  [2,0,2,1,'SILVER',100000,200000],
+  [2,1,2,2,'SILVER',150000,300000],
+  [2,2,2,3,'GOLD',200000,400000],
+  [2,3,2,4,'GOLD',250000,500000],
+  [2,4,2,5,'PLATINUM',300000,600000],
+  [2,5,3,0,'PESAWAT',400000,600000]
+];
+function bolangFindTicket(fromLevel, fromFloor){
+  for(let r of BOLANG_TICKET_TABLE){
+    if(r[0] === fromLevel && r[1] === fromFloor) return { toLevel:r[2], toFloor:r[3], ticket:r[4], price:r[5], minMoney:r[6] };
+  }
+  return null;
+}
+app.post('/api/bolang-buy-ticket', async (req,res)=>{
+  try{
+    let { id, authToken } = req.body || {};
+    id = normId(id);
+    if(!id) return res.json({ok:false, error:'ID kosong!'});
+    if(!authToken) return res.status(401).json({ok:false, error:'Wajib login dulu!'});
+    let at = await verifyAuthToken(authToken, id);
+    if(!at || at.exp < Date.now() || at.userId !== id) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'});
+    // Ambil posisi sekarang dari DB, jangan percaya HP.
+    let { data: oldData } = await supabase.from('bolang_progress').select('level,floor,coins').eq('user_id', id).maybeSingle();
+    let curLevel = (oldData && typeof oldData.level === 'number') ? oldData.level : 0;
+    let curFloor = (oldData && typeof oldData.floor === 'number') ? oldData.floor : 0;
+    let curCoins = (oldData && typeof oldData.coins === 'number') ? oldData.coins : 0;
+    let t = bolangFindTicket(curLevel, curFloor);
+    if(!t) return res.json({ok:false, error:'Udah mentok, gak ada tujuan lagi.'});
+    let oldTicket = await jobGet(id, 'ticket');
+    if(oldTicket && oldTicket.toLevel === t.toLevel && oldTicket.toFloor === t.toFloor) return res.json({ok:false, error:'Tiket udah punya!'});
+    if(curCoins < t.price) return res.json({ok:false, error:'Koin kurang buat beli tiket! Butuh ' + t.price});
+    // Server yang motong koin, bukan HP.
+    let newCoins = curCoins - t.price;
+    await supabase.from('bolang_progress').update({ coins: newCoins, updated_at: new Date().toISOString() }).eq('user_id', id);
+    let ticket = { toLevel: t.toLevel, toFloor: t.toFloor, ticket: t.ticket, price: t.price, minMoney: t.minMoney };
+    await jobSet(id, 'ticket', ticket);
+    return res.json({ok:true, data:{ coins: newCoins, ticket: ticket }});
+  }catch(e){ console.log('BOLANG-BUY-TICKET EX:', e); return res.json({ok:false, error:'Server error'}); }
+});
+app.post('/api/bolang-depart', async (req,res)=>{
+  try{
+    let { id, authToken } = req.body || {};
+    id = normId(id);
+    if(!id) return res.json({ok:false, error:'ID kosong!'});
+    if(!authToken) return res.status(401).json({ok:false, error:'Wajib login dulu!'});
+    let at = await verifyAuthToken(authToken, id);
+    if(!at || at.exp < Date.now() || at.userId !== id) return res.status(403).json({ok:false, error:'Sesi kadaluarsa, login ulang!'});
+    let ticket = await jobGet(id, 'ticket');
+    if(!ticket) return res.json({ok:false, error:'Belum punya tiket! Beli dulu di Loket.'});
+    let { data: oldData } = await supabase.from('bolang_progress').select('level,floor,coins').eq('user_id', id).maybeSingle();
+    let curLevel = (oldData && typeof oldData.level === 'number') ? oldData.level : 0;
+    let curFloor = (oldData && typeof oldData.floor === 'number') ? oldData.floor : 0;
+    let curCoins = (oldData && typeof oldData.coins === 'number') ? oldData.coins : 0;
+    // Tiket harus nyambung sama posisi sekarang. Kalo tiketnya buat level lain, tolak.
+    let expect = bolangFindTicket(curLevel, curFloor);
+    if(!expect || expect.toLevel !== ticket.toLevel || expect.toFloor !== ticket.toFloor) return res.json({ok:false, error:'Tiket gak nyambung sama posisi lu! Beli lagi.'});
+    if(curCoins < ticket.minMoney) return res.json({ok:false, error:'Koin sisa kurang! Butuh sisa ' + ticket.minMoney});
+    // Hangusin tiket, naikin level, simpen ke DB. Ini SATU-SATUNYA jalan buat naik level / lantai.
+    await jobDel(id, 'ticket');
+    await supabase.from('bolang_progress').update({ level: ticket.toLevel, floor: ticket.toFloor, updated_at: new Date().toISOString() }).eq('user_id', id);
+    return res.json({ok:true, data:{ level: ticket.toLevel, floor: ticket.toFloor, coins: curCoins }});
+  }catch(e){ console.log('BOLANG-DEPART EX:', e); return res.json({ok:false, error:'Server error'}); }
 });
 const BOLANG_BET = [
   [2000], // 0 DESA
@@ -450,21 +555,22 @@ app.post('/api/bolang-save', async (req,res)=>{
     tt = tt.filter(t=>BOLANG_VALID_TITLES_6C.indexOf(t) <= maxIdx);
 // Auto: active_title di server selalu = title terakhir, gak bisa pilih manual
 let at2 = tt.length ? tt[tt.length-1] : '';
-    // ===== FIX CARA 1: ANTI LONCAT LEVEL VIA CONSOLE =====
-// Ambil level lama dari database dulu, jangan percaya level dari HP mentah-mentah
-let oldLevel = 0;
-let oldCoins = 0;
-try{
-let { data: oldData } = await supabase.from('bolang_progress').select('level,coins').eq('user_id', id).maybeSingle();
-if(oldData && typeof oldData.level === 'number') oldLevel = oldData.level;
-if(oldData && typeof oldData.coins === 'number') oldCoins = oldData.coins;
-}catch(e){ oldLevel = 0; oldCoins = 0; }
-
-// Akun baru (belum ada di DB) dianggap level 0, jadi max boleh ke level 1 doang
-// Akun lama level 2, max boleh ke level 3 doang, gak boleh langsung ke 10
-if(lv > oldLevel + 1){
-  return res.json({ ok:false, err:'LEVEL_LONCAT', oldLevel: oldLevel, tryLevel: lv });
-}
+    // ===== ANTI CONSOLE 3: bolang-save GAK BOLEH NGUBAH LEVEL / LANTAI =====
+    // Level / lantai cuma boleh naik lewat /api/bolang-depart (yang udah cek tiket + koin).
+    // Kalo HP ngirim level beda, DICUEKIN, pake level dari DB.
+    // Jadi ketik bolangLevel = 10; bolangSaveNow() di Console udah gak ngaruh apa-apa lagi.
+    let oldLevel = 0;
+    let oldFloor = 0;
+    let oldCoins = 0;
+    try{
+    let { data: oldData } = await supabase.from('bolang_progress').select('level,floor,coins').eq('user_id', id).maybeSingle();
+    if(oldData && typeof oldData.level === 'number') oldLevel = oldData.level;
+    if(oldData && typeof oldData.floor === 'number') oldFloor = oldData.floor;
+    if(oldData && typeof oldData.coins === 'number') oldCoins = oldData.coins;
+    }catch(e){ oldLevel = 0; oldFloor = 0; oldCoins = 0; }
+    // Paksa level / lantai pake yang dari DB, bukan dari HP.
+    lv = oldLevel;
+    fl = oldFloor;
 // ===== KUNCI B: HP DILARANG NAMBAH KOIN =====
 // Koin nambah cuma dari server pas menang (bolangServerAddWin).
 // bolang-save cuma boleh ngurangin (beli tiket) + koin awal 10.000 buat akun baru.
