@@ -4335,6 +4335,8 @@ function bolangBackToWorld(){
 }
 function bolangRematch(){
   // Main lagi = keluar meja ini, terus buka konfirmasi Balai lagi (bayar 1.000 lagi)
+  myHand = []; myMelds = []; myFlowers = []; currentPlayers = [];
+  if(el('poolAllTiles')) el('poolAllTiles').innerHTML = '';
   try{ socket.emit('cancelRematch', { code: myCode }); }catch(e){}
   try{ if(myCode) socket.emit('leaveRoom', { code: myCode }); }catch(e){}
   bolangInGame = false;
@@ -5545,6 +5547,27 @@ socket.on('skinUpdated', d=>{ applySkin(d.skin); toast('🎨 Skin meja diganti!'
 function removeBot(name){ if(confirm('Hapus '+name+'?')) socket.emit('removeBot',{code:myCode, botName:name}); }
 socket.on('errorMsg', m=>{ showErr(m); toast(m); if(bolangInGame && !bolangAutoStarted && /Minimal 2 pemain|Cuma HOST|Meja|Room/i.test(String(m||''))){ try{ clearInterval(bolangAutoTimer); }catch(e){} bolangHideLoading(); bolangInGame = false; bolangInTourney = false; myCode = ''; currentPlayers = []; } });
 socket.on('gameStarted', d=>{
+  // FIX: MAIN LAGI - meja lama harus ilang dulu, baru game baru mulai
+  // Kalo ini gak ada, buangan + meld lawan + tile tengah dari game lama tetep nempel
+  myHand = []; myMelds = []; myFlowers = [];
+  selectedTile = null; lastDrawnTileId = null;
+  if(window._achGame) window._achGame.discards = 0;
+  // Buangan tengah + tile tengah + meld lawan dibersihin
+  ['poolAllTiles','poolTop','poolLeft','poolRight','poolBottom'].forEach(id=>{ let e = el(id); if(e) e.innerHTML = ''; });
+  if(el('lastTileEl')) el('lastTileEl').innerHTML = '👆 Klik buat liat buangan';
+  if(el('lastTileEl')) el('lastTileEl').classList.remove('proClaimable');
+  if(el('meldTop')) el('meldTop').innerHTML = '';
+  if(el('meldLeft')) el('meldLeft').innerHTML = '';
+  if(el('meldRight')) el('meldRight').innerHTML = '';
+  if(el('myMelds')) el('myMelds').innerHTML = '';
+  if(el('myFlowers')) el('myFlowers').innerHTML = '';
+  if(el('gameLog')) el('gameLog').innerHTML = '';
+  if(el('actionBar')) el('actionBar').innerHTML = '';
+  if(el('meldPopup')) el('meldPopup').style.display = 'none';
+  if(el('discardModal')) el('discardModal').classList.remove('open');
+  // Render ulang langsung pake pemain baru (discards-nya udah [] dari server)
+  if(d.players){ currentPlayers = d.players; renderSeats(d.players, d.turn); renderCentralPool(d.players); }
+  renderMyHand();
   trapBackInGame();
   el('lobbyScreen').classList.add('hidden'); el('gameScreen').classList.remove('hidden');
   el('winModal').classList.remove('show');
