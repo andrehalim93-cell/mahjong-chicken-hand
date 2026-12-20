@@ -1625,7 +1625,7 @@ if(room.players.length<2){ socket.emit('errorMsg', 'Minimal 2 pemain buat mulai!
   });
 
    socket.on('playAgain', ({ code })=>{ socket.emit('errorMsg','Pake tombol Rematch, bukan Play Again!'); });
-    socket.on('rematch', ({ code })=>{
+      socket.on('rematch', ({ code })=>{
     let room = rooms[(code||'').toUpperCase()];
     if(!room) return;
     let me = room.players.find(p=>p.id===socket.id);
@@ -1634,7 +1634,7 @@ if(room.players.length<2){ socket.emit('errorMsg', 'Minimal 2 pemain buat mulai!
     if(!room.rematchVotes.includes(me.name)) room.rematchVotes.push(me.name);
     let humans = room.players.filter(p=>!p.isBot && !p.disconnected);
     let count = room.rematchVotes.filter(n=>humans.some(p=>p.name===n)).length;
-    emitToRoom(room, 'rematchUpdate', { count, total: humans.length, voters: room.rematchVotes });
+    emitToRoom(room, 'rematchUpdate', { count, total: humans.length, voters: room.rematchVotes, players: humans.map(p=>p.name) });
     if(count >= humans.length && humans.length>0){
     room.rematchVotes = [];
     room.phase='lobby';
@@ -1649,8 +1649,11 @@ if(room.players.length<2){ socket.emit('errorMsg', 'Minimal 2 pemain buat mulai!
   socket.on('cancelRematch', ({ code })=>{
     let room = rooms[(code||'').toUpperCase()];
     if(!room) return;
+    let me = room.players.find(p=>p.id===socket.id);
+    if(!me || me.isBot) return;
     room.rematchVotes = [];
-    emitToRoom(room, 'rematchUpdate', { count: 0, total: room.players.filter(p=>!p.isBot).length, voters: [] });
+    let humans = room.players.filter(p=>!p.isBot && !p.disconnected);
+    emitToRoom(room, 'rematchUpdate', { count: 0, total: humans.length, voters: [], players: humans.map(p=>p.name), cancelledBy: me.name });
   });
 
   socket.on('drawTile', ({ code })=>{
