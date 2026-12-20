@@ -2577,6 +2577,7 @@ function loginSuccess(user, passwordForSave, showProfile, authToken){
       localStorage.removeItem('bolang_titles');
       localStorage.removeItem('bolang_active_title');
       localStorage.removeItem('bolang_updated_at');
+      localStorage.removeItem('bolang_ticket');
       bolangCoins = 0;
       bolangLevel = 0;
       bolangFloor = 0;
@@ -2585,6 +2586,7 @@ function loginSuccess(user, passwordForSave, showProfile, authToken){
       bolangStoryDone = false;
       bolangHasEntered = false;
       bolangLoadedFromDB = false;
+      bolangOwnedTicket = null;
     }
     // Simpen pemilik save Bolang yang sekarang, buat cek ganti akun berikutnya
     try{ if(newId) localStorage.setItem('bolang_owner_id', newId); }catch(e){}
@@ -2593,10 +2595,12 @@ function loginSuccess(user, passwordForSave, showProfile, authToken){
       localStorage.removeItem('bolang_coins');
       localStorage.removeItem('bolang_story_done');
       localStorage.removeItem('bolang_has_entered');
+      localStorage.removeItem('bolang_ticket');
       bolangCoins = 0;
       bolangStoryDone = false;
       bolangHasEntered = false;
       bolangLoadedFromDB = false;
+      bolangOwnedTicket = null;
     }
   }catch(e){}
   currentUser = user;
@@ -4911,6 +4915,8 @@ async function bolangLoadFromDB(){
         bolangActiveTitle = '';
         bolangStoryDone = false;
         bolangHasEntered = false;
+        bolangOwnedTicket = null;
+        try{ localStorage.removeItem('bolang_ticket'); }catch(e){}
         bolangSaveLocal(); // timpa localStorage lama biar bersih
       }
       bolangLoadedFromDB = true;
