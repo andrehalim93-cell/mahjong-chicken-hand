@@ -4645,14 +4645,32 @@ function bolangBusDepart(){
   let tx = document.getElementById('bolangTravelText');
   if(em) em.innerText = info.isCity ? (info.next.ticket === 'BUS' ? '🚌' : '✈️') : '🛗';
   if(tx) tx.innerText = info.isCity ? ('OTW ke '+BOLANG_LEVELS[bolangLevel].city+'...') : ('OTW ke '+BOLANG_LEVELS[bolangLevel].floors[bolangFloor].name+'...');
-  if(tm) tm.style.display='flex';
-  setTimeout(()=>{
-    if(tm) tm.style.display='none';
-    bolangUpdateProgress();
-    bolangRenderWorld();
-    toast('📍 Nyampe di '+ (info.isCity ? BOLANG_LEVELS[bolangLevel].city : BOLANG_LEVELS[bolangLevel].floors[bolangFloor].name) +'!');
-    if(titleDariKotaLama) setTimeout(()=>{ bolangShowRewardPopup(titleDariKotaLama); }, 500);
-  }, 1200);
+  if(tm) tm.style.display='block';
+  let bar = document.getElementById('bolangTravelBar');
+  let bus = document.getElementById('bolangTravelBus');
+  let pct = document.getElementById('bolangTravelPct');
+  let startAt = Date.now();
+  let durMs = 8000;
+  if(bar) bar.style.width = '0%';
+  if(bus) bus.style.left = '0%';
+  if(pct) pct.innerText = '0% — OTW...';
+  if(window._bolangTravelTimer) clearInterval(window._bolangTravelTimer);
+  window._bolangTravelTimer = setInterval(()=>{
+    let gone = Date.now() - startAt;
+    let p = Math.min(100, Math.round(gone / durMs * 100));
+    if(bar) bar.style.width = p + '%';
+    if(bus) bus.style.left = p + '%';
+    if(pct) pct.innerText = p + '% — ' + (p < 30 ? 'Baru berangkat...' : (p < 60 ? 'Lagi di jalan...' : (p < 90 ? 'Udah deket...' : 'Udah nyampe!')));
+    if(gone >= durMs){
+      clearInterval(window._bolangTravelTimer);
+      window._bolangTravelTimer = null;
+      if(tm) tm.style.display='none';
+      bolangUpdateProgress();
+      bolangRenderWorld();
+      toast('📍 Nyampe di '+ (info.isCity ? BOLANG_LEVELS[bolangLevel].city : BOLANG_LEVELS[bolangLevel].floors[bolangFloor].name) +'!');
+      if(titleDariKotaLama) setTimeout(()=>{ bolangShowRewardPopup(titleDariKotaLama); }, 500);
+    }
+  }, 100);
 }
 // ===== BOLANG - TAHAP 3: STORYTELLER + MODAL 10.000 =====
 let bolangStoryIdx = 0;
@@ -6903,11 +6921,22 @@ updateAchLabel();
   </div>
 </div>
 <!-- TAHAP 6B: ANIMASI PERJALANAN BUS / PESAWAT -->
-<div id="bolangTravelModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:10005;align-items:center;justify-content:center;padding:16px">
-  <div style="text-align:center">
-    <div id="bolangTravelEmoji" style="font-size:100px;animation:bolangStoryFloat 1s ease-in-out infinite">🚌</div>
-    <div id="bolangTravelText" style="color:#fde68a;font-size:18px;font-weight:900;margin-top:12px">OTW ke Jakarta...</div>
-    <div style="color:#cbd5e1;font-size:12px;margin-top:6px">Sabar ya, Bolang lagi di jalan...</div>
+<div id="bolangTravelModal" style="display:none;position:fixed;inset:0;background:#000;z-index:10005">
+  <div id="bolangTravelCard" style="position:relative;width:100%;height:100dvh;background:#0f172a;background-image:url('assets/bolang-bus-jakarta.webp');background-size:cover;background-position:center;overflow:hidden">
+    <div style="position:absolute;top:0;left:0;right:0;padding:14px 16px 30px;background:linear-gradient(180deg,rgba(0,0,0,.65),rgba(0,0,0,0));z-index:2;text-align:center">
+      <div style="font-size:11px;color:#e2e8f0;letter-spacing:1px">🚌 PERJALANAN — DESA → JAKARTA</div>
+      <div id="bolangTravelEmoji" style="display:none">🚌</div>
+    </div>
+    <div style="position:absolute;left:0;right:0;bottom:0;padding:70px 18px 22px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.55) 25%,rgba(0,0,0,.88) 100%);z-index:2;text-align:center">
+      <h2 id="bolangTravelText" style="color:#fde68a;margin:0 0 6px;font-size:22px;text-shadow:0 2px 6px rgba(0,0,0,.9)">OTW ke JAKARTA...</h2>
+      <div style="color:#e2e8f0;font-size:12px;margin-bottom:12px;text-shadow:0 1px 3px rgba(0,0,0,.9)">Sabar ya, Bolang lagi di jalan...</div>
+      <div style="position:relative;background:rgba(255,255,255,.25);border-radius:999px;height:34px;overflow:hidden;margin:8px 0">
+        <div id="bolangTravelBar" style="height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#fde68a);border-radius:999px"></div>
+        <div id="bolangTravelBus" style="position:absolute;top:50%;left:0%;transform:translate(-50%,-50%);font-size:26px;transition:left .1s linear">🚌</div>
+      </div>
+      <div id="bolangTravelPct" style="color:#fff;font-size:13px;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.9)">0% — OTW...</div>
+      <div style="font-size:11px;color:#cbd5e1;margin-top:6px">Jangan tutup game dulu ya, bentar lagi nyampe...</div>
+    </div>
   </div>
 </div>
 <!-- BOLANG 3D DI DUNIA BOLANG - Ranger, muter pelan, tanpa tombol, auto-jalan -->
