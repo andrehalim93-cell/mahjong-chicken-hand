@@ -3606,11 +3606,11 @@ function BOLANG_WIN(){ return bolangWin(); }
 // ===== TAHAP 6A: TABEL BOLANG - PERSIS EXCEL, JANGAN DIUBAH MANUAL =====
 const BOLANG_TOTAL_CHECKPOINT = 56;
 const BOLANG_LEVELS = [
-  { level:0, city:'DESA', title:'SANG PETUALANG', desc:'Sebuah desa kecil yang tenang. Dari sinilah perjalanan Bolang dimulai.', work:{ job:'BERTANI', hours:1, reward:10000, emoji:'🌾' },
+  { level:0, city:'DESA', title:'SANG PETUALANG', desc:'Sebuah desa kecil yang tenang. Dari sinilah perjalanan Bolang dimulai.', work:{ job:'BERTANI', minutes:15, reward:10000, emoji:'🌾' },
     floors:[
       { floor:0, name:'BALAI DESA', bet:2000, bots:['easy','easy','easy'], checkpoint:1, next:{ kind:'city', ticket:'BUS', price:50000, minMoney:50000, toLevel:1, toFloor:0 } }
     ]},
-  { level:1, city:'JAKARTA', title:'JAWARA JAKARTA', desc:'Gedung di perkotaan Jakarta.', work:{ job:'BERJUALAN KORAN', hours:2, reward:50000, emoji:'📰' },
+  { level:1, city:'JAKARTA', title:'JAWARA JAKARTA', desc:'Gedung di perkotaan Jakarta.', work:{ job:'BERJUALAN KORAN', minutes:20, reward:50000, emoji:'📰' },
     floors:[
       { floor:0, name:'LANTAI 1', bet:5000, bots:['easy','easy','easy'], checkpoint:2, next:{ kind:'floor', ticket:'BRONZE', price:50000, minMoney:100000, toLevel:1, toFloor:1 } },
       { floor:1, name:'LANTAI 2', bet:10000, bots:['easy','easy','normal'], checkpoint:3, next:{ kind:'floor', ticket:'SILVER', price:80000, minMoney:200000, toLevel:1, toFloor:2 } },
@@ -3619,7 +3619,7 @@ const BOLANG_LEVELS = [
       { floor:4, name:'LANTAI 5', bet:50000, bots:['easy','normal','normal'], checkpoint:6, next:{ kind:'floor', ticket:'VIP', price:200000, minMoney:750000, toLevel:1, toFloor:5 } },
       { floor:5, name:'LANTAI 6', bet:100000, bots:['normal','normal','normal'], checkpoint:7, next:{ kind:'city', ticket:'PESAWAT', price:750000, minMoney:250000, toLevel:2, toFloor:0 } }
     ]},
-  { level:2, city:'SINGAPURA', title:'SINGA MERLION', desc:'Gedung latar kota Singapura.', work:{ job:'PELAYAN RESTORAN', hours:2, reward:200000, emoji:'🍽️' },
+  { level:2, city:'SINGAPURA', title:'SINGA MERLION', desc:'Gedung latar kota Singapura.', work:{ job:'PELAYAN RESTORAN', minutes:20, reward:200000, emoji:'🍽️' },
     floors:[
       { floor:0, name:'LANTAI 1', bet:50000, bots:['easy','normal','normal'], checkpoint:8, next:{ kind:'floor', ticket:'BRONZE', price:100000, minMoney:500000, toLevel:2, toFloor:1 } },
       { floor:1, name:'LANTAI 2', bet:100000, bots:['easy','normal','normal'], checkpoint:9, next:{ kind:'floor', ticket:'SILVER', price:200000, minMoney:750000, toLevel:2, toFloor:2 } },
@@ -3628,7 +3628,7 @@ const BOLANG_LEVELS = [
       { floor:4, name:'LANTAI 5', bet:250000, bots:['normal','normal','normal'], checkpoint:12, next:{ kind:'floor', ticket:'VIP', price:500000, minMoney:1500000, toLevel:2, toFloor:5 } },
       { floor:5, name:'LANTAI 6', bet:300000, bots:['normal','normal','normal'], checkpoint:13, next:{ kind:'city', ticket:'PESAWAT', price:1000000, minMoney:500000, toLevel:3, toFloor:0 } }
     ]},
-  { level:3, city:'MALAYSIA', title:'PENDEKAR MALAYA', desc:'Gedung latar kota Malaysia.', work:{ job:'BARTENDER DI BAR', hours:2, reward:300000, emoji:'🍹' },
+  { level:3, city:'MALAYSIA', title:'PENDEKAR MALAYA', desc:'Gedung latar kota Malaysia.', work:{ job:'BARTENDER DI BAR', minutes:20, reward:300000, emoji:'🍹' },
     floors:[
       { floor:0, name:'LANTAI 1', bet:100000, bots:['normal','normal','normal'], checkpoint:14, next:{ kind:'floor', ticket:'SILVER', price:200000, minMoney:750000, toLevel:3, toFloor:1 } },
       { floor:1, name:'LANTAI 2', bet:150000, bots:['normal','normal','normal'], checkpoint:15, next:{ kind:'floor', ticket:'GOLD', price:300000, minMoney:1000000, toLevel:3, toFloor:2 } },
@@ -3637,7 +3637,7 @@ const BOLANG_LEVELS = [
       { floor:4, name:'LANTAI 5', bet:300000, bots:['normal','normal','hard'], checkpoint:18, next:{ kind:'floor', ticket:'VIP', price:750000, minMoney:1750000, toLevel:3, toFloor:5 } },
       { floor:5, name:'LANTAI 6', bet:500000, bots:['normal','hard','hard'], checkpoint:19, next:{ kind:'city', ticket:'PESAWAT', price:1500000, minMoney:750000, toLevel:4, toFloor:0 } }
     ]},
-  { level:4, city:'JEPANG', title:'RONIN MAHJONG', desc:'Gedung latar kota Jepang.', work:{ job:'KOKI DI RESTORAN', hours:2, reward:400000, emoji:'🍳' },
+  { level:4, city:'JEPANG', title:'RONIN MAHJONG', desc:'Gedung latar kota Jepang.', work:{ job:'KOKI DI RESTORAN', minutes:20, reward:400000, emoji:'🍳' },
     floors:[
       { floor:0, name:'LANTAI 1', bet:150000, bots:['normal','normal','hard'], checkpoint:20, next:{ kind:'floor', ticket:'GOLD', price:300000, minMoney:1000000, toLevel:4, toFloor:1 } },
       { floor:1, name:'LANTAI 2', bet:200000, bots:['normal','normal','hard'], checkpoint:21, next:{ kind:'floor', ticket:'PLATINUM', price:400000, minMoney:1250000, toLevel:4, toFloor:2 } },
@@ -3646,7 +3646,7 @@ const BOLANG_LEVELS = [
       { floor:4, name:'LANTAI 5', bet:500000, bots:['normal','hard','hard'], checkpoint:24, next:{ kind:'floor', ticket:'VIP', price:1000000, minMoney:2000000, toLevel:4, toFloor:5 } },
       { floor:5, name:'LANTAI 6', bet:750000, bots:['normal','hard','hard'], checkpoint:25, next:{ kind:'city', ticket:'PESAWAT', price:2000000, minMoney:1000000, toLevel:5, toFloor:0 } }
     ]},
-  { level:5, city:'TAIWAN', title:'NAGA FORMOSA', desc:'Gedung latar kota Taiwan.', work:{ job:'KASIR MINIMARKET', hours:2, reward:500000, emoji:'🏪' },
+  { level:5, city:'TAIWAN', title:'NAGA FORMOSA', desc:'Gedung latar kota Taiwan.', work:{ job:'KASIR MINIMARKET', minutes:20, reward:500000, emoji:'🏪' },
     floors:[
       { floor:0, name:'LANTAI 1', bet:200000, bots:['normal','hard','hard'], checkpoint:26, next:{ kind:'floor', ticket:'PLATINUM', price:400000, minMoney:1250000, toLevel:5, toFloor:1 } },
       { floor:1, name:'LANTAI 2', bet:250000, bots:['normal','hard','hard'], checkpoint:27, next:{ kind:'floor', ticket:'VIP', price:500000, minMoney:1500000, toLevel:5, toFloor:2 } },
@@ -3655,7 +3655,7 @@ const BOLANG_LEVELS = [
       { floor:4, name:'LANTAI 5', bet:750000, bots:['hard','hard','hard'], checkpoint:30, next:{ kind:'floor', ticket:'VIP', price:1250000, minMoney:2250000, toLevel:5, toFloor:5 } },
       { floor:5, name:'LANTAI 6', bet:1000000, bots:['hard','hard','hard'], checkpoint:31, next:{ kind:'city', ticket:'PESAWAT', price:2500000, minMoney:1500000, toLevel:6, toFloor:0 } }
     ]},
-  { level:6, city:'KOREA', title:'BINTANG SEOUL', desc:'Gedung latar kota Korea.', work:{ job:'PENJAGA KASIR SAUNA BERNUANSA KOREA', hours:2, reward:500000, emoji:'🧖' },
+  { level:6, city:'KOREA', title:'BINTANG SEOUL', desc:'Gedung latar kota Korea.', work:{ job:'PENJAGA KASIR SAUNA BERNUANSA KOREA', minutes:20, reward:500000, emoji:'🧖' },
     floors:[
       { floor:0, name:'LANTAI 1', bet:250000, bots:['normal','hard','hard'], checkpoint:32, next:{ kind:'floor', ticket:'VIP', price:500000, minMoney:1500000, toLevel:6, toFloor:1 } },
       { floor:1, name:'LANTAI 2', bet:300000, bots:['normal','hard','hard'], checkpoint:33, next:{ kind:'floor', ticket:'VIP', price:750000, minMoney:1750000, toLevel:6, toFloor:2 } },
@@ -3664,7 +3664,7 @@ const BOLANG_LEVELS = [
       { floor:4, name:'LANTAI 5', bet:1000000, bots:['hard','hard','hard'], checkpoint:36, next:{ kind:'floor', ticket:'VIP', price:1500000, minMoney:2500000, toLevel:6, toFloor:5 } },
       { floor:5, name:'LANTAI 6', bet:1250000, bots:['hard','hard','extreme'], checkpoint:37, next:{ kind:'city', ticket:'PESAWAT', price:3000000, minMoney:2000000, toLevel:7, toFloor:0 } }
     ]},
-  { level:7, city:'HONGKONG', title:'RAJA KOWLOON', desc:'Gedung latar kota Hongkong.', work:{ job:'KASIR DI KASINO', hours:2, reward:600000, emoji:'🎰' },
+  { level:7, city:'HONGKONG', title:'RAJA KOWLOON', desc:'Gedung latar kota Hongkong.', work:{ job:'KASIR DI KASINO', minutes:20, reward:600000, emoji:'🎰' },
     floors:[
       { floor:0, name:'LANTAI 1', bet:300000, bots:['normal','hard','hard'], checkpoint:38, next:{ kind:'floor', ticket:'VIP', price:1000000, minMoney:1750000, toLevel:7, toFloor:1 } },
       { floor:1, name:'LANTAI 2', bet:500000, bots:['hard','hard','hard'], checkpoint:39, next:{ kind:'floor', ticket:'VIP', price:2000000, minMoney:3000000, toLevel:7, toFloor:2 } },
@@ -3673,7 +3673,7 @@ const BOLANG_LEVELS = [
       { floor:4, name:'LANTAI 5', bet:1250000, bots:['hard','hard','extreme'], checkpoint:42, next:{ kind:'floor', ticket:'VIP', price:7500000, minMoney:7500000, toLevel:7, toFloor:5 } },
       { floor:5, name:'LANTAI 6', bet:1500000, bots:['hard','hard','extreme'], checkpoint:43, next:{ kind:'city', ticket:'PESAWAT', price:3500000, minMoney:7500000, toLevel:8, toFloor:0 } }
     ]},
-  { level:8, city:'MACAU', title:'NAGA PUTIH MACAO', desc:'Gedung latar Macao Tower.', work:{ job:'DEALER DI KASINO', hours:2, reward:1000000, emoji:'🃏' },
+  { level:8, city:'MACAU', title:'NAGA PUTIH MACAO', desc:'Gedung latar Macao Tower.', work:{ job:'DEALER DI KASINO', minutes:20, reward:1000000, emoji:'🃏' },
     floors:[
       { floor:0, name:'LANTAI 1', bet:500000, bots:['hard','hard','hard'], checkpoint:44, next:{ kind:'floor', ticket:'VIP', price:2000000, minMoney:3000000, toLevel:8, toFloor:1 } },
       { floor:1, name:'LANTAI 2', bet:750000, bots:['hard','hard','hard'], checkpoint:45, next:{ kind:'floor', ticket:'VIP', price:3000000, minMoney:3500000, toLevel:8, toFloor:2 } },
@@ -3682,7 +3682,7 @@ const BOLANG_LEVELS = [
       { floor:4, name:'LANTAI 5', bet:1500000, bots:['hard','hard','extreme'], checkpoint:48, next:{ kind:'floor', ticket:'VIP', price:10000000, minMoney:10000000, toLevel:8, toFloor:5 } },
       { floor:5, name:'LANTAI 6', bet:1750000, bots:['hard','extreme','extreme'], checkpoint:49, next:{ kind:'city', ticket:'PESAWAT', price:5000000, minMoney:15000000, toLevel:9, toFloor:0 } }
     ]},
-  { level:9, city:'CHINA', title:'KAISAR NAGA', desc:'Gedung latar kota Shanghai.', work:{ job:'TOUR GUIDE DI CHINA', hours:2, reward:1500000, emoji:'🗺️' },
+  { level:9, city:'CHINA', title:'KAISAR NAGA', desc:'Gedung latar kota Shanghai.', work:{ job:'TOUR GUIDE DI CHINA', minutes:20, reward:1500000, emoji:'🗺️' },
     floors:[
       { floor:0, name:'LANTAI 1', bet:750000, bots:['hard','hard','extreme'], checkpoint:50, next:{ kind:'floor', ticket:'VIP', price:3000000, minMoney:3500000, toLevel:9, toFloor:1 } },
       { floor:1, name:'LANTAI 2', bet:1000000, bots:['hard','hard','extreme'], checkpoint:51, next:{ kind:'floor', ticket:'VIP', price:5000000, minMoney:5000000, toLevel:9, toFloor:2 } },
@@ -3691,7 +3691,7 @@ const BOLANG_LEVELS = [
       { floor:4, name:'LANTAI 5', bet:1750000, bots:['hard','extreme','extreme'], checkpoint:54, next:{ kind:'floor', ticket:'VIP', price:20000000, minMoney:15000000, toLevel:9, toFloor:5 } },
       { floor:5, name:'LANTAI 6', bet:2000000, bots:['extreme','extreme','extreme'], checkpoint:55, next:{ kind:'city', ticket:'PESAWAT+TOKEN', price:30000000, minMoney:10000000, toLevel:10, toFloor:0, note:'Pesawat 15jt + Token 15jt' } }
     ]},
-  { level:10, city:'AUSTRALIA', title:'RAJA MAHJONG', desc:'Turnamen Australia 64 orang. 4 grup, 1 juara. Yang menang jadi RAJA MAHJONG.', work:{ job:'PENYANYI BAR DI CAFE', hours:3, reward:0, emoji:'🎤' },
+  { level:10, city:'AUSTRALIA', title:'RAJA MAHJONG', desc:'Turnamen Australia 64 orang. 4 grup, 1 juara. Yang menang jadi RAJA MAHJONG.', work:{ job:'PENYANYI BAR DI CAFE', minutes:30, reward:0, emoji:'🎤' },
     floors:[
     { floor:0, name:'TURNAMEN AUSTRALIA', bet:0, bots:['extreme','extreme','extreme'], checkpoint:56, next:null }
     ]}
@@ -3895,7 +3895,7 @@ function bolangConfirmBalai(){
 // Aturan dari gambar: Desa 1 jam 10k, Jakarta 2 jam 50k, Singapura 2 jam 200k, Malaysia 2 jam 300k, Jepang 2 jam 400k, Taiwan 2 jam 500k, Korea 2 jam 500k, Hongkong 2 jam 600k, Macau 2 jam 1jt, China 2 jam 1.5jt. Australia (TAHAP 7) 3 jam.
 let bolangWork = null; // {level, job, emoji, reward, endAt, startedAt}
 let bolangWorkTimer = null;
-function bolangWorkInfo(){ return bolangLevelObj().work || { job:'BERTANI', hours:1, reward:10000, emoji:'🌾' }; }
+function bolangWorkInfo(){ return bolangLevelObj().work || { job:'BERTANI', minutes:15, reward:10000, emoji:'🌾' }; }
 function bolangWorkSaveLocal(){ try{ if(bolangWork) localStorage.setItem('bolang_work', JSON.stringify(bolangWork)); else localStorage.removeItem('bolang_work'); }catch(e){} }
 function bolangWorkLoadLocal(){ try{ let w = JSON.parse(localStorage.getItem('bolang_work') || 'null'); if(w && w.endAt && w.level === bolangLevel) bolangWork = w; else if(w && w.endAt) bolangWork = w; }catch(e){} }
 function bolangWorkFmt(ms){ if(ms < 0) ms = 0; let s = Math.floor(ms / 1000); let h = String(Math.floor(s / 3600)).padStart(2,'0'); let m = String(Math.floor((s % 3600) / 60)).padStart(2,'0'); let ss = String(s % 60).padStart(2,'0'); return h + ':' + m + ':' + ss; }
@@ -3928,7 +3928,8 @@ function bolangOpenWorkModal(){
   let em = document.getElementById('bolangWorkEmoji'); if(em) em.innerText = w.emoji || '🌾';
   let t = document.getElementById('bolangWorkTitle'); if(t) t.innerText = bolangWorkIsActive() ? ('SEDANG ' + (w.job || '')) : 'KOIN HABIS!';
   let d = document.getElementById('bolangWorkDesc'); if(d) d.innerHTML = 'Koin lu <b>' + bolangCoins.toLocaleString('id-ID') + '</b>, taruhan di <b>' + bolangLevelObj().city + ' - ' + bolangFloorObj().name + '</b> = <b>' + BOLANG_BET().toLocaleString('id-ID') + '</b>.<br>' + (bolangWorkIsActive() ? 'Kerja lu lagi jalan, tunggu sampe kelar.' : 'Mau kerja dulu biar dapet modal lagi?');
-  let dt = document.getElementById('bolangWorkDetail'); if(dt) dt.innerHTML = (w.emoji || '') + ' Kerja: <b>' + (w.job || '') + '</b><br>⏳ Durasi: <b>' + (w.hours || 1) + ' jam</b><br>💰 Hadiah: <b>' + (w.reward || 0).toLocaleString('id-ID') + ' koin</b>';
+  let durText = w.minutes ? (w.minutes + ' menit') : ((w.hours || 1) + ' jam');
+  let dt = document.getElementById('bolangWorkDetail'); if(dt) dt.innerHTML = (w.emoji || '') + ' Kerja: <b>' + (w.job || '') + '</b><br>⏳ Durasi: <b>' + durText + '</b><br>💰 Hadiah: <b>' + (w.reward || 0).toLocaleString('id-ID') + ' koin</b>';
   m.style.display = 'block';
   bolangWorkTick();
 }
@@ -3964,25 +3965,26 @@ async function bolangStartWork(){
   if(bolangWorkIsActive()){ toast('⏳ Lu lagi kerja! Tunggu sampe kelar.'); bolangOpenWorkModal(); return; }
   if(bolangCoins >= BOLANG_BET()){ toast('✅ Koin lu udah cukup, gak perlu kerja!'); return; }
   let w = bolangWorkInfo();
-  // TEST MODE: ketik di Console bolangWorkTest() biar durasi jadi 60 detik, buat tes tanpa nunggu 2 jam
+  // TEST MODE: ketik di Console bolangWorkTest() biar durasi jadi 60 detik, buat tes tanpa nunggu 20 menit
   let testMode = false; try{ testMode = (localStorage.getItem('bolang_work_test') === '1'); }catch(e){}
-  let durMs = testMode ? 60000 : ((w.hours || 1) * 3600 * 1000);
+  let durMs = testMode ? 60000 : (w.minutes ? (w.minutes * 60 * 1000) : ((w.hours || 1) * 3600 * 1000));
+  let durText2 = testMode ? '60 detik TEST' : (w.minutes ? (w.minutes + ' menit') : ((w.hours || 1) + ' jam'));
   let uid = (typeof myUserId === 'function') ? myUserId() : '';
   if(!uid) return toast('Login dulu!');
   try{
-let _tok = ''; try{ _tok = sessionStorage.getItem('mahjong_auth_token') || ''; }catch(e){}
-let r = await fetch('/api/bolang-work-start', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: uid, level: bolangLevel, durationMs: durMs, reward: w.reward || 0, job: w.job || '', authToken: _tok }) });
-let j = await r.json();
-if(!j || !j.ok){
-  if(!_tok) return toast('❌ Sesi login habis, login ulang dulu!');
-  return toast('❌ ' + (j && j.error ? j.error : 'Gagal mulai kerja'));
-}
-if(!j.data || !j.data.endAt) return toast('❌ Server gak ngasih waktu kerja, coba lagi.');
+    let _tok = ''; try{ _tok = sessionStorage.getItem('mahjong_auth_token') || ''; }catch(e){}
+    let r = await fetch('/api/bolang-work-start', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ id: uid, level: bolangLevel, durationMs: durMs, reward: w.reward || 0, job: w.job || '', authToken: _tok }) });
+    let j = await r.json();
+    if(!j || !j.ok){
+      if(!_tok) return toast('❌ Sesi login habis, login ulang dulu!');
+      return toast('❌ ' + (j && j.error ? j.error : 'Gagal mulai kerja'));
+    }
+    if(!j.data || !j.data.endAt) return toast('❌ Server gak ngasih waktu kerja, coba lagi.');
     bolangWork = { level: bolangLevel, job: w.job, emoji: w.emoji, reward: w.reward, startedAt: j.data.startedAt, endAt: j.data.endAt };
     bolangWorkSaveLocal();
     bolangCloseBalai();
     bolangOpenWorkModal();
-    toast('🌾 Mulai kerja: ' + w.job + ' (' + (testMode ? '60 detik TEST' : (w.hours + ' jam')) + ')');
+    toast('🌾 Mulai kerja: ' + w.job + ' (' + durText2 + ')');
   }catch(e){ toast('❌ Gagal mulai kerja, cek koneksi!'); }
 }
 async function bolangClaimWork(){
@@ -6790,7 +6792,7 @@ updateAchLabel();
       <button id="bolangTourneyBtn" class="btn btn-gold" onclick="bolangTourneyPlay()" style="flex:1">🏆 MAIN BABAK 1</button>
       <button class="btn btn-dark" onclick="bolangCloseTourneyModal()" style="flex:1">❌ TUTUP</button>
     </div>
-    <div style="font-size:11px;color:#94a3b8;margin-top:10px">Menang 3x = RAJA MAHJONG. Kalah sekali = gugur, nunggu 3 jam di cafe.</div>
+    <div style="font-size:11px;color:#94a3b8;margin-top:10px">Menang 3x = RAJA MAHJONG. Kalah sekali = gugur, kerja nyanyi 30 menit di cafe.</div>
   </div>
 </div>
 <!-- RUMAH BOLANG v2 - GLB + LEMARI KAYU -->
