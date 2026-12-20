@@ -5491,24 +5491,6 @@ function groupHuTiles(tiles){
   return groups;
 }
 socket.on('youHu', async d=>{
-socket.on('achProof', d=>{
-  if(d && d.proofToken) window._lastAchProof = d.proofToken;
-  if(d && d.achId === 'hu_langit'){
-    let _d2 = getAchData();
-    if(!_d2.unlocked.includes('hu_langit')){
-      _d2.unlocked.push('hu_langit');
-      saveAchData(_d2);
-      setTimeout(()=>{
-        let _sp2 = SPECIAL_AVATARS.find(x=>x.cat==='hu_langit');
-        if(_sp2 && typeof showAchRewardPopup === 'function'){
-          showAchRewardPopup(_sp2, false);
-          let _k2 = document.getElementById('achRewardKicker'); if(_k2) _k2.innerText = '👑👑 HU LANGIT! TANGAN DEWA!';
-          let _dd2 = document.getElementById('achRewardDesc'); if(_dd2) _dd2.innerText = 'Baru dapet 14 tile pertama, belum buang apa-apa, langsung HU! Avatar paling langka ini udah kebuka, pakai sekarang?';
-        }
-      }, 600);
-    }
-  }
-});
   achOnWin(d);
   let oldHu = Number(currentUser ? currentUser.hu : 0) || 0;
   // Kalau HU lama belum ke-load, ambil dulu dari server biar perbandingannya bener
@@ -5537,7 +5519,19 @@ socket.on('achProof', d=>{
 socket.on('achProof', d=>{
   if(d && d.proofToken) window._lastAchProof = d.proofToken;
   if(d && d.achId === 'hu_langit'){
-    window._pendingHuLangitProof = d.proofToken;
+    let _d2 = getAchData();
+    if(!_d2.unlocked.includes('hu_langit')){
+      _d2.unlocked.push('hu_langit');
+      saveAchData(_d2);
+      setTimeout(()=>{
+        let _sp2 = SPECIAL_AVATARS.find(x=>x.cat==='hu_langit');
+        if(_sp2 && typeof showAchRewardPopup === 'function'){
+          showAchRewardPopup(_sp2, false);
+          let _k2 = document.getElementById('achRewardKicker'); if(_k2) _k2.innerText = '👑👑 HU LANGIT! TANGAN DEWA!';
+          let _dd2 = document.getElementById('achRewardDesc'); if(_dd2) _dd2.innerText = 'Baru dapet 14 tile pertama, belum buang apa-apa, langsung HU! Avatar paling langka ini udah kebuka, pakai sekarang?';
+        }
+      }, 600);
+    }
   }
 });
 socket.on('gameOver', d=>{
