@@ -313,8 +313,9 @@ app.get('/api/bolang-get', async (req,res)=>{
 });
 // ===== 6E: KERJA DARURAT - SERVER YANG NGATUR WAKTU, BUKAN HP =====
 let bolangWorkMap_6E = new Map(); // id -> {level, job, reward, startedAt, endAt, claimed}
+let bolangTicketMap = new Map(); // id -> {toLevel, toFloor, ticket, price, minMoney} - JANGAN numpang di workMap, biar gak saling timpa
 async function jobGet(id, kind){
-  let m = (kind === 'cafe') ? bolangCafeMap_6F : bolangWorkMap_6E;
+  let m = (kind === 'cafe') ? bolangCafeMap_6F : (kind === 'ticket' ? bolangTicketMap : bolangWorkMap_6E);
   if(m.has(id)) return m.get(id);
   try{
     let { data } = await supabase.from('bolang_jobs').select('level,job,reward,started_at,end_at,claimed').eq('user_id', id).eq('kind', kind).maybeSingle();
@@ -325,12 +326,12 @@ async function jobGet(id, kind){
   }catch(e){ return null; }
 }
 async function jobSet(id, kind, w){
-  let m = (kind === 'cafe') ? bolangCafeMap_6F : bolangWorkMap_6E;
+  let m = (kind === 'cafe') ? bolangCafeMap_6F : (kind === 'ticket' ? bolangTicketMap : bolangWorkMap_6E);
   m.set(id, w);
   try{ await supabase.from('bolang_jobs').upsert({user_id:id,kind:kind,level:Number(w.level||0),job:String(w.job||''),reward:Number(w.reward||0),started_at:Number(w.startedAt||0),end_at:Number(w.endAt||0),claimed:!!w.claimed},{onConflict:'user_id,kind'}); }catch(e){}
 }
 async function jobDel(id, kind){
-  let m = (kind === 'cafe') ? bolangCafeMap_6F : bolangWorkMap_6E;
+  let m = (kind === 'cafe') ? bolangCafeMap_6F : (kind === 'ticket' ? bolangTicketMap : bolangWorkMap_6E);
   m.delete(id);
   try{ await supabase.from('bolang_jobs').delete().eq('user_id', id).eq('kind', kind); }catch(e){}
 }
@@ -450,18 +451,60 @@ app.post('/api/bolang-cafe-claim', async (req,res)=>{
 // Kalo di index.txt lu ada harga yang beda, samain tabel ini sama index.txt lu.
 let BOLANG_TICKET_TABLE = [
   [0,0,1,0,'BUS',50000,50000],
-  [1,0,1,1,'SILVER',50000,100000],
+  [1,0,1,1,'BRONZE',50000,100000],
   [1,1,1,2,'SILVER',80000,200000],
-  [1,2,1,3,'SILVER',100000,300000],
-  [1,3,1,4,'GOLD',150000,400000],
-  [1,4,1,5,'GOLD',200000,500000],
-  [1,5,2,0,'PESAWAT',300000,500000],
-  [2,0,2,1,'SILVER',100000,200000],
-  [2,1,2,2,'SILVER',150000,300000],
-  [2,2,2,3,'GOLD',200000,400000],
-  [2,3,2,4,'GOLD',250000,500000],
-  [2,4,2,5,'PLATINUM',300000,600000],
-  [2,5,3,0,'PESAWAT',400000,600000]
+  [1,2,1,3,'GOLD',100000,300000],
+  [1,3,1,4,'PLATINUM',150000,500000],
+  [1,4,1,5,'VIP',200000,750000],
+  [1,5,2,0,'PESAWAT',750000,250000],
+  [2,0,2,1,'BRONZE',100000,500000],
+  [2,1,2,2,'SILVER',200000,750000],
+  [2,2,2,3,'GOLD',300000,1000000],
+  [2,3,2,4,'PLATINUM',400000,1250000],
+  [2,4,2,5,'VIP',500000,1500000],
+  [2,5,3,0,'PESAWAT',1000000,500000],
+  [3,0,3,1,'SILVER',200000,750000],
+  [3,1,3,2,'GOLD',300000,1000000],
+  [3,2,3,3,'PLATINUM',400000,1250000],
+  [3,3,3,4,'VIP',500000,1500000],
+  [3,4,3,5,'VIP',750000,1750000],
+  [3,5,4,0,'PESAWAT',1500000,750000],
+  [4,0,4,1,'GOLD',300000,1000000],
+  [4,1,4,2,'PLATINUM',400000,1250000],
+  [4,2,4,3,'VIP',500000,1500000],
+  [4,3,4,4,'VIP',750000,1750000],
+  [4,4,4,5,'VIP',1000000,2000000],
+  [4,5,5,0,'PESAWAT',2000000,1000000],
+  [5,0,5,1,'PLATINUM',400000,1250000],
+  [5,1,5,2,'VIP',500000,1500000],
+  [5,2,5,3,'VIP',750000,1750000],
+  [5,3,5,4,'VIP',1000000,2000000],
+  [5,4,5,5,'VIP',1250000,2250000],
+  [5,5,6,0,'PESAWAT',2500000,1500000],
+  [6,0,6,1,'VIP',500000,1500000],
+  [6,1,6,2,'VIP',750000,1750000],
+  [6,2,6,3,'VIP',1000000,2000000],
+  [6,3,6,4,'VIP',1250000,2250000],
+  [6,4,6,5,'VIP',1500000,2500000],
+  [6,5,7,0,'PESAWAT',3000000,2000000],
+  [7,0,7,1,'VIP',1000000,1750000],
+  [7,1,7,2,'VIP',2000000,3000000],
+  [7,2,7,3,'VIP',3000000,3500000],
+  [7,3,7,4,'VIP',5000000,5000000],
+  [7,4,7,5,'VIP',7500000,7500000],
+  [7,5,8,0,'PESAWAT',3500000,7500000],
+  [8,0,8,1,'VIP',2000000,3000000],
+  [8,1,8,2,'VIP',3000000,3500000],
+  [8,2,8,3,'VIP',5000000,5000000],
+  [8,3,8,4,'VIP',7500000,7500000],
+  [8,4,8,5,'VIP',10000000,10000000],
+  [8,5,9,0,'PESAWAT',5000000,15000000],
+  [9,0,9,1,'VIP',3000000,3500000],
+  [9,1,9,2,'VIP',5000000,5000000],
+  [9,2,9,3,'VIP',7500000,7500000],
+  [9,3,9,4,'VIP',10000000,10000000],
+  [9,4,9,5,'VIP',20000000,15000000],
+  [9,5,10,0,'PESAWAT+TOKEN',30000000,10000000]
 ];
 function bolangFindTicket(fromLevel, fromFloor){
   for(let r of BOLANG_TICKET_TABLE){
