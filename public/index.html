@@ -5491,6 +5491,24 @@ function groupHuTiles(tiles){
   return groups;
 }
 socket.on('youHu', async d=>{
+socket.on('achProof', d=>{
+  if(d && d.proofToken) window._lastAchProof = d.proofToken;
+  if(d && d.achId === 'hu_langit'){
+    let _d2 = getAchData();
+    if(!_d2.unlocked.includes('hu_langit')){
+      _d2.unlocked.push('hu_langit');
+      saveAchData(_d2);
+      setTimeout(()=>{
+        let _sp2 = SPECIAL_AVATARS.find(x=>x.cat==='hu_langit');
+        if(_sp2 && typeof showAchRewardPopup === 'function'){
+          showAchRewardPopup(_sp2, false);
+          let _k2 = document.getElementById('achRewardKicker'); if(_k2) _k2.innerText = '👑👑 HU LANGIT! TANGAN DEWA!';
+          let _dd2 = document.getElementById('achRewardDesc'); if(_dd2) _dd2.innerText = 'Baru dapet 14 tile pertama, belum buang apa-apa, langsung HU! Avatar paling langka ini udah kebuka, pakai sekarang?';
+        }
+      }, 600);
+    }
+  }
+});
   achOnWin(d);
   let oldHu = Number(currentUser ? currentUser.hu : 0) || 0;
   // Kalau HU lama belum ke-load, ambil dulu dari server biar perbandingannya bener
@@ -5515,6 +5533,12 @@ socket.on('youHu', async d=>{
     setTimeout(() => showRankUp(newHu), 800);
   }
   refreshMyGelar();
+});
+socket.on('achProof', d=>{
+  if(d && d.proofToken) window._lastAchProof = d.proofToken;
+  if(d && d.achId === 'hu_langit'){
+    window._pendingHuLangitProof = d.proofToken;
+  }
 });
 socket.on('gameOver', d=>{
   try{ bolangSettleGame(d); }catch(e){}
@@ -6286,9 +6310,10 @@ function syncAchToServer(d){
   let payload = JSON.parse(JSON.stringify(d || {unlocked:[], stats:{}}));
   clearTimeout(window._achSyncTimer);
   window._achSyncTimer = setTimeout(()=>{
-    // Kalo udah ganti akun pas timer jalan, JANGAN kirim, buang aja
     if(!currentUser || String(currentUser.id).toLowerCase() !== ownerId) return;
-    fetch('/api/save-ach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:ownerId,authToken:_tok,ach:payload})}).catch(()=>{});
+    let proof = window._lastAchProof || '';
+    window._lastAchProof = '';
+    fetch('/api/save-ach',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:ownerId,authToken:_tok,ach:payload,proofToken:proof})}).catch(()=>{});
   }, 500);
 }
 async function loadAchFromServer(){
@@ -6502,20 +6527,8 @@ function achOnWin(d){
   if(window._achGame && window._achGame.discardOpens>=10) unlockAch('tukang_intip');
   if(!myFlowers || myFlowers.length===0) unlockAch('no_flower_win');
   unlockAch('first_hu');
-    if(window._achGame && window._achGame.discards===0 && (window._achGame.myPongChow||0)===0 && (window._achGame.myMeldTaken||0)===0 && !window._achLastHuFromDiscard){
-    let _d = getAchData();
-    if(!_d.unlocked.includes('hu_langit')){
-      _d.unlocked.push('hu_langit'); saveAchData(_d);
-      setTimeout(()=>{
-        let _sp = SPECIAL_AVATARS.find(x=>x.cat==='hu_langit');
-        if(_sp && typeof showAchRewardPopup === 'function'){
-          showAchRewardPopup(_sp, false);
-          let _k = document.getElementById('achRewardKicker'); if(_k) _k.innerText = '👑👑 HU LANGIT! TANGAN DEWA!';
-          let _dd = document.getElementById('achRewardDesc'); if(_dd) _dd.innerText = 'Baru dapet 14 tile pertama, belum buang apa-apa, langsung HU! Avatar paling langka ini udah kebuka, pakai sekarang?';
-        }
-      }, 600);
-    }
-  }
+  // HU LANGIT DIKUNCI DI SINI. HP DILARANG NGECATET SENDIRI.
+  // Nunggu server yang bilang "iya lu beneran dapet" lewat achProof. Kalo gak ada kabar dari server, ya gak dapet.
   // MATA ELANG - cuma kalo HU-nya dari buangan lawan
   if(window._achLastHuFromDiscard){ if(addAchStat('hu_discard',1)>=5) unlockAch('hu_from_discard'); }
   // RAJA BUNGA - myFlowers itu isi bunga lu, udah ke-update otomatis
