@@ -4430,6 +4430,33 @@ function bolangCityAssets(){
     ticketName: 'BUS'
   };
 }
+// ===== SEMENTARA: SLIDER GEDUNG JAKARTA - HAPUS NANTI KALO UDAH PAS =====
+let bolangJktTune = { balai:{x:50,y:18,size:64,z:6}, rumah:{x:64,y:46,size:32,z:6}, loket:{x:50,y:68,size:42,z:6}, bus:{x:3,y:44,size:50,z:6} };
+try{ let _t = JSON.parse(localStorage.getItem('bolang_jkt_tune')||'null'); if(_t) bolangJktTune = _t; }catch(e){}
+function bolangJktSave(){ try{ localStorage.setItem('bolang_jkt_tune', JSON.stringify(bolangJktTune)); }catch(e){} }
+function bolangJktApply(){
+  if(bolangLevelObj().city !== 'JAKARTA') return;
+  let map = { balai:'bolangWorldBalaiImg', rumah:'bolangWorldRumahImg', loket:'bolangWorldLoketImg', bus:'bolangWorldBusImg' };
+  for(let k in map){
+    let el2 = document.getElementById(map[k]); if(!el2) continue;
+    let v = bolangJktTune[k] || {};
+    el2.style.left = (v.x ?? 50) + '%';
+    el2.style.top = (v.y ?? 50) + '%';
+    el2.style.width = (v.size ?? 50) + '%';
+    el2.style.zIndex = (v.z ?? 6);
+    el2.style.transform = 'translateX(-50%)';
+  }
+}
+function bolangJktRenderSliders(){
+  let pick = document.getElementById('bolangJktPick').value;
+  let v = bolangJktTune[pick];
+  let row = (label, key, min, max, unit) => '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between"><span>'+label+'</span><b>'+v[key]+unit+'</b></div><input type="range" min="'+min+'" max="'+max+'" value="'+v[key]+'" oninput="bolangJktSet(\''+pick+'\',\''+key+'\',this.value)" style="width:100%"></div>';
+  document.getElementById('bolangJktSliders').innerHTML = row('↔️ X (kiri-kanan)','x',0,100,'%') + row('↕️ Y (atas-bawah)','y',0,100,'%') + row('🔍 SIZE (gede-kecil)','size',10,150,'%') + row('🧱 Z (depan-belakang)','z',1,20,'');
+}
+function bolangJktSet(k, key, val){ bolangJktTune[k][key] = Number(val); bolangJktSave(); bolangJktApply(); bolangJktRenderSliders(); }
+function bolangJktReset(){ localStorage.removeItem('bolang_jkt_tune'); bolangJktTune = { balai:{x:50,y:18,size:64,z:6}, rumah:{x:64,y:46,size:32,z:6}, loket:{x:50,y:68,size:42,z:6}, bus:{x:3,y:44,size:50,z:6} }; bolangRenderWorld(); bolangJktRenderSliders(); toast('🔄 Posisi Jakarta di-reset ke awal'); }
+function bolangJktCopy(){ let out = document.getElementById('bolangJktOut'); out.style.display='block'; out.innerText = JSON.stringify(bolangJktTune, null, 2); try{ navigator.clipboard.writeText(JSON.stringify(bolangJktTune)); toast('📋 Udah ke-copy, kirim ke gua!'); }catch(e){} }
+// ===== /SEMENTARA =====
 function bolangRenderWorld(){
   try{ bolangRenderTasks(); }catch(e){}
   let c = document.getElementById('bolangWorldCoins'); if(c) c.innerText = bolangCoins.toLocaleString('id-ID');
@@ -4449,10 +4476,13 @@ function bolangRenderWorld(){
   let imgLoket = document.getElementById('bolangWorldLoketImg');
   let imgBus = document.getElementById('bolangWorldBusImg');
   let isJkt = (bolangLevelObj().city === 'JAKARTA');
-  if(imgRumah){ imgRumah.src = ca.rumah; imgRumah.alt = ca.rumahName; imgRumah.style.left = isJkt ? '64%' : '57%'; imgRumah.style.top = isJkt ? '46%' : '58%'; imgRumah.style.width = isJkt ? '32%' : '50%'; }
-  if(imgBalai){ imgBalai.src = ca.balai; imgBalai.alt = ca.balaiName; imgBalai.style.left = isJkt ? '50%' : '0%'; imgBalai.style.top = isJkt ? '18%' : '45%'; imgBalai.style.width = isJkt ? '64%' : '53%'; if(isJkt) imgBalai.style.transform = 'translateX(-50%)'; else imgBalai.style.transform = ''; }
-  if(imgLoket){ imgLoket.src = ca.loket; imgLoket.alt = ca.loketName; imgLoket.style.left = isJkt ? '50%' : '0%'; imgLoket.style.top = isJkt ? '68%' : '73%'; imgLoket.style.width = isJkt ? '42%' : '40%'; if(isJkt) imgLoket.style.transform = 'translateX(-50%)'; else imgLoket.style.transform = ''; }
-  if(imgBus){ imgBus.src = ca.bus; imgBus.alt = ca.transportName; imgBus.style.left = isJkt ? '3%' : '50%'; imgBus.style.top = isJkt ? '44%' : '80%'; imgBus.style.width = isJkt ? '50%' : '53%'; }
+  if(isJkt){ if(imgRumah) imgRumah.src = ca.rumah; if(imgBalai) imgBalai.src = ca.balai; if(imgLoket) imgLoket.src = ca.loket; if(imgBus) imgBus.src = ca.bus; try{ bolangJktApply(); bolangJktRenderSliders(); }catch(e){} }
+  else {
+    if(imgRumah){ imgRumah.src = ca.rumah; imgRumah.alt = ca.rumahName; imgRumah.style.left = '57%'; imgRumah.style.top = '58%'; imgRumah.style.width = '50%'; imgRumah.style.transform = ''; }
+    if(imgBalai){ imgBalai.src = ca.balai; imgBalai.alt = ca.balaiName; imgBalai.style.left = '0%'; imgBalai.style.top = '45%'; imgBalai.style.width = '53%'; imgBalai.style.transform = ''; }
+    if(imgLoket){ imgLoket.src = ca.loket; imgLoket.alt = ca.loketName; imgLoket.style.left = '0%'; imgLoket.style.top = '73%'; imgLoket.style.width = '40%'; imgLoket.style.transform = ''; }
+    if(imgBus){ imgBus.src = ca.bus; imgBus.alt = ca.transportName; imgBus.style.left = '50%'; imgBus.style.top = '80%'; imgBus.style.width = '53%'; }
+  }
   let titleEl = document.getElementById('bolangWorldTitle'); if(titleEl) titleEl.innerText = '🏆 ' + (bolangActiveTitle || '???');
   try{ bolangRenderTitleList(); }catch(e){}
   let shopInfo = document.getElementById('bolangWorldShopInfo');
@@ -6919,6 +6949,24 @@ updateAchLabel();
   <img id="bolangWorldLoketImg" src="assets/desa/loket.png" class="klik-bangunan" onclick="bolangOpenShop()" alt="Loket Tiket Bus" style="position:absolute;left:0%;top:73%;width:40%">
   <img id="bolangWorldBusImg" src="assets/desa/bus.png" class="klik-bangunan" onclick="bolangClickBus()" alt="Bus" style="position:absolute;left:50%;top:80%;width:53%">
 </div>
+<!-- SEMENTARA: SLIDER ATUR BANGUNAN JAKARTA - HAPUS NANTI KALO UDAH PAS -->
+<button onclick="document.getElementById('bolangJktTune').style.display = (document.getElementById('bolangJktTune').style.display==='none'?'block':'none')" style="position:absolute;left:10px;bottom:10px;z-index:99;background:#f59e0b;color:#000;border:none;border-radius:999px;padding:8px 12px;font-weight:900;font-size:12px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.5)">🎛️ ATUR GEDUNG JKT</button>
+<div id="bolangJktTune" style="display:none;position:absolute;left:10px;right:10px;bottom:50px;z-index:99;background:rgba(0,0,0,.88);border:2px solid #f59e0b;border-radius:14px;padding:12px;color:#fff;font-size:11px;max-height:55vh;overflow:auto">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b>🎛️ JAKARTA — SEMENTARA</b><button onclick="bolangJktReset()" style="background:#ef4444;color:#fff;border:none;border-radius:8px;padding:4px 8px;font-weight:800;cursor:pointer">RESET</button></div>
+  <div style="opacity:.7;margin:2px 0 8px">Cuma jalan di JAKARTA. Geser, liat langsung. Kalo udah pas, pencet COPY, kirim ke gua.</div>
+  <div style="margin-bottom:6px">Pilih bangunan:
+    <select id="bolangJktPick" onchange="bolangJktRenderSliders()" style="background:#fff;color:#000;border-radius:8px;padding:4px;font-weight:800;width:100%;margin-top:4px">
+      <option value="balai">🏢 BALAI / NOIR ENTERTAINT</option>
+      <option value="rumah">🏠 RUMAH JAKARTA</option>
+      <option value="loket">🎟️ LOKET / AGEN TIKET</option>
+      <option value="bus">✈️ BANDARA / BUS</option>
+    </select>
+  </div>
+  <div id="bolangJktSliders"></div>
+  <button onclick="bolangJktCopy()" style="width:100%;margin-top:8px;background:#22c55e;color:#000;border:none;border-radius:10px;padding:10px;font-weight:900;cursor:pointer">📋 COPY HASIL BUAT DITEMPEL PERMANEN</button>
+  <div id="bolangJktOut" style="margin-top:6px;background:#111;padding:8px;border-radius:8px;white-space:pre-wrap;word-break:break-all;font-family:monospace;font-size:10px;display:none"></div>
+</div>
+<!-- /SEMENTARA -->
        <div style="max-width:480px;margin:0 auto">
       <div style="display:flex;justify-content:space-between;align-items:center">
 <div style="display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.4);backdrop-filter:blur(10px);padding:8px 14px;border-radius:999px;color:#fff;font-weight:800;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.3)">🪙 <span id="bolangWorldCoins">0</span> <span style="color:#FDE68A">KOIN</span></div>
