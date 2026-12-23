@@ -4431,7 +4431,7 @@ function bolangCityAssets(){
   };
 }
 // ===== SEMENTARA: SLIDER GEDUNG JAKARTA - HAPUS NANTI KALO UDAH PAS =====
-let bolangJktTune = { balai:{x:50,y:18,size:64,z:6}, rumah:{x:64,y:46,size:32,z:6}, loket:{x:50,y:68,size:42,z:6}, bus:{x:3,y:44,size:50,z:6} };
+let bolangJktTune = { balai:{x:50,y:18,size:64,z:6,r:0}, rumah:{x:64,y:46,size:32,z:6,r:0}, loket:{x:50,y:68,size:42,z:6,r:0}, bus:{x:3,y:44,size:50,z:6,r:0} };
 try{ let _t = JSON.parse(localStorage.getItem('bolang_jkt_tune')||'null'); if(_t) bolangJktTune = _t; }catch(e){}
 function bolangJktSave(){ try{ localStorage.setItem('bolang_jkt_tune', JSON.stringify(bolangJktTune)); }catch(e){} }
 function bolangJktApply(){
@@ -4444,17 +4444,17 @@ function bolangJktApply(){
     el2.style.top = (v.y ?? 50) + '%';
     el2.style.width = (v.size ?? 50) + '%';
     el2.style.zIndex = (v.z ?? 6);
-    el2.style.transform = 'translateX(-50%)';
+    el2.style.transform = 'translateX(-50%) rotate(' + (v.r ?? 0) + 'deg)';
   }
 }
 function bolangJktRenderSliders(){
   let pick = document.getElementById('bolangJktPick').value;
   let v = bolangJktTune[pick];
   let row = (label, key, min, max, unit) => '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between"><span>'+label+'</span><b>'+v[key]+unit+'</b></div><input type="range" min="'+min+'" max="'+max+'" value="'+v[key]+'" oninput="bolangJktSet(\''+pick+'\',\''+key+'\',this.value)" style="width:100%"></div>';
-  document.getElementById('bolangJktSliders').innerHTML = row('↔️ X (kiri-kanan)','x',0,100,'%') + row('↕️ Y (atas-bawah)','y',0,100,'%') + row('🔍 SIZE (gede-kecil)','size',10,150,'%') + row('🧱 Z (depan-belakang)','z',1,20,'');
+  document.getElementById('bolangJktSliders').innerHTML = row('↔️ X (kiri-kanan)','x',0,100,'%') + row('↕️ Y (atas-bawah)','y',0,100,'%') + row('🔍 SIZE (gede-kecil)','size',10,150,'%') + row('🧱 Z (depan-belakang)','z',1,20,'') + row('🔄 ROTASI (puter)','r',-180,180,'°');
 }
 function bolangJktSet(k, key, val){ bolangJktTune[k][key] = Number(val); bolangJktSave(); bolangJktApply(); bolangJktRenderSliders(); }
-function bolangJktReset(){ localStorage.removeItem('bolang_jkt_tune'); bolangJktTune = { balai:{x:50,y:18,size:64,z:6}, rumah:{x:64,y:46,size:32,z:6}, loket:{x:50,y:68,size:42,z:6}, bus:{x:3,y:44,size:50,z:6} }; bolangRenderWorld(); bolangJktRenderSliders(); toast('🔄 Posisi Jakarta di-reset ke awal'); }
+function bolangJktReset(){ localStorage.removeItem('bolang_jkt_tune'); bolangJktTune = { balai:{x:50,y:18,size:64,z:6,r:0}, rumah:{x:64,y:46,size:32,z:6,r:0}, loket:{x:50,y:68,size:42,z:6,r:0}, bus:{x:3,y:44,size:50,z:6,r:0} }; bolangRenderWorld(); bolangJktRenderSliders(); toast('🔄 Posisi Jakarta di-reset ke awal'); }
 function bolangJktCopy(){ let out = document.getElementById('bolangJktOut'); out.style.display='block'; out.innerText = JSON.stringify(bolangJktTune, null, 2); try{ navigator.clipboard.writeText(JSON.stringify(bolangJktTune)); toast('📋 Udah ke-copy, kirim ke gua!'); }catch(e){} }
 // ===== /SEMENTARA =====
 function bolangRenderWorld(){
