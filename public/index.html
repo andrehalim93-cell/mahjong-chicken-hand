@@ -3717,7 +3717,7 @@ const BOLANG_TOTAL_CHECKPOINT = 56;
 const BOLANG_LEVELS = [
   { level:0, city:'DESA', title:'SANG PETUALANG', desc:'Sebuah desa kecil yang tenang. Dari sinilah perjalanan Bolang dimulai.', work:{ job:'BERTANI', minutes:15, reward:10000, emoji:'🌾' },
     floors:[
-      { floor:0, name:'BALAI DESA', bet:2000, bots:['easy','easy','easy'], checkpoint:1, next:{ kind:'city', ticket:'BUS', price:50000, minMoney:50000, toLevel:1, toFloor:0 } }
+      { floor:0, name:'BALAI DESA', bet:3000, bots:['easy','easy','easy'], checkpoint:1, next:{ kind:'city', ticket:'BUS', price:50000, minMoney:50000, toLevel:1, toFloor:0 } }
     ]},
   { level:1, city:'JAKARTA', title:'JAWARA JAKARTA', desc:'Gedung di perkotaan Jakarta.', work:{ job:'BERJUALAN KORAN', minutes:20, reward:50000, emoji:'📰' },
     floors:[
@@ -3827,6 +3827,8 @@ function bolangLevelObj(){ return BOLANG_LEVELS[bolangLevel] || BOLANG_LEVELS[0]
 function bolangFloorObj(){ let L = bolangLevelObj(); return (L.floors||[])[bolangFloor] || L.floors[0]; }
 function bolangBet(){ let b = bolangFloorObj().bet; return (typeof b === 'number') ? b : 1000; }
 function bolangWin(){ return bolangBet() * 4; }
+function bolangDrawRefund(){ if(bolangLevel === 0) return bolangBet(); if(bolangLevel === 1) return Math.floor(bolangBet() / 2); if(bolangLevel >= 10) return 0; return 0; }
+function bolangDrawRefundText(){ if(bolangLevel === 0) return 'Refund ' + bolangBet().toLocaleString('id-ID') + ' (Seri = balik full)'; if(bolangLevel === 1) return 'Refund ' + bolangDrawRefund().toLocaleString('id-ID') + ' (Seri = balik setengah)'; if(bolangLevel >= 10) return 'Turnamen: Seri = ulang, gak pake koin'; return 'Seri = kalah, gak ada refund'; }
 function bolangTurnTime(){ if(bolangLevel === 0) return 30; if(bolangLevel <= 3) return 20; return 15; }
 function bolangShowLoading(txt){ let o = document.getElementById('bolangLoadingOverlay'); if(!o){ o = document.createElement('div'); o.id = 'bolangLoadingOverlay'; o.style.cssText = 'position:fixed;inset:0;z-index:500;background:radial-gradient(ellipse at 50% 30%,#2f7a44,#07130c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center;padding:20px'; document.body.appendChild(o); } o.innerHTML = '<div style="font-size:64px">🀄</div><div style="font-size:20px;font-weight:900">' + (txt || '🔍 NYARI LAWAN...') + '</div><div style="font-size:13px;color:#a7f3d0">Bentar ya, meja lagi disiapin...</div><button onclick="bolangCancelLoading()" style="margin-top:12px;padding:12px 24px;border-radius:999px;border:0;background:#facc15;color:#422006;font-weight:900;font-size:14px">❌ BATAL - BALIK KE DUNIA</button>'; o.style.display = 'flex'; }
 function bolangCancelLoading(){ try{ clearInterval(bolangAutoTimer); }catch(e){} bolangHideLoading(); let wasTourney = !!bolangInTourney; bolangInGame = false; bolangInTourney = false; bolangSettled = true; try{ if(myCode) socket.emit('leaveRoom', {code: myCode}); }catch(e){} myCode = ''; currentPlayers = []; try{ sessionStorage.removeItem('mahjong_room'); }catch(e){} if(!wasTourney){ bolangCoins += BOLANG_BET(); bolangSaveNow(); toast('❌ Dibatalin, taruhan dibalikin.'); } else { toast('❌ Turnamen dibatalin.'); } bolangEnterWorld(); }
@@ -3931,7 +3933,7 @@ function bolangOpenBalaiDesa(){
   if(w) w.style.display = (bolangCoins < BOLANG_BET()) ? 'block' : 'none';
   let bb = document.getElementById('bolangBalaiBet'); if(bb) bb.innerText = '-' + BOLANG_BET().toLocaleString('id-ID');
   let bw = document.getElementById('bolangBalaiWin'); if(bw) bw.innerText = '+' + BOLANG_WIN().toLocaleString('id-ID');
-  let br = document.getElementById('bolangBalaiRefund'); if(br) br.innerText = 'Refund ' + BOLANG_BET().toLocaleString('id-ID');
+  let br = document.getElementById('bolangBalaiRefund'); if(br) br.innerText = bolangDrawRefundText();
   let bm = document.getElementById('bolangBalaiMasukBtn'); if(bm) bm.innerText = '✅ MASUK - BAYAR ' + BOLANG_BET().toLocaleString('id-ID');
   if(m) m.style.display = 'flex';
 }
@@ -4308,7 +4310,10 @@ function bolangSettleGame(d){
   }
   try{ clearInterval(bolangAutoTimer); }catch(e){}
   if(!d || !d.winner){
-  toast('😐 SERI! Taruhan ' + BOLANG_BET().toLocaleString('id-ID') + ' dibalikin.');
+  let _refund = (d && typeof d.drawRefund === 'number') ? d.drawRefund : bolangDrawRefund();
+  if(_refund >= BOLANG_BET() && _refund > 0) toast('😐 SERI! Taruhan ' + _refund.toLocaleString('id-ID') + ' dibalikin full (Desa).');
+  else if(_refund > 0) toast('😐 SERI! Di Jakarta balik setengah: +' + _refund.toLocaleString('id-ID') + '.');
+  else toast('😐 SERI! Di sini seri dianggap KALAH. Taruhan ' + BOLANG_BET().toLocaleString('id-ID') + ' hangus.');
 } else if(d.winner === myName){
   toast('🏆 MENANG! +' + BOLANG_WIN().toLocaleString('id-ID') + ' KOIN! Net +' + (BOLANG_WIN() - BOLANG_BET()).toLocaleString('id-ID') + '.');
 } else {
