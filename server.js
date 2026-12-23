@@ -563,7 +563,7 @@ app.post('/api/bolang-depart', async (req,res)=>{
   }catch(e){ console.log('BOLANG-DEPART EX:', e); return res.json({ok:false, error:'Server error'}); }
 });
 const BOLANG_BET = [
-  [2000], // 0 DESA
+  [3000], // 0 DESA - diubah dari 2000 ke 3000
   [5000,10000,20000,30000,50000,100000], // 1 JAKARTA
   [50000,100000,150000,200000,250000,300000], // 2 SINGAPURA
   [100000,150000,200000,250000,300000,500000], // 3 MALAYSIA
@@ -1410,11 +1410,11 @@ function buildFinalHands(room, winnerName, winningTile){
     return { name: p.name, avatar: p.avatar||'🧑', isWinner: isWinner, isBot: !!p.isBot, hand: sortHand(full), winTileId: (isWinner && winningTile) ? winningTile.id : null };
   });
 }
-function endGameDraw(room){
+async function endGameDraw(room){
   clearTurnTimer(room);
   room.phase='finished';
-  bolangServerAddWin(room, null, true);
-  emitToRoom(room, 'gameOver', { winner:null, message:'Tembok habis! Seri!', reason:'draw', msg:'Tembok habis! Seri!', finalHands: buildFinalHands(room, null, null) });
+  let refund = await bolangServerAddWin(room, null, true);
+  emitToRoom(room, 'gameOver', { winner:null, message:'Tembok habis! Seri!', reason:'draw', msg:'Tembok habis! Seri!', drawRefund: refund || 0, finalHands: buildFinalHands(room, null, null) });
   addLog(room, '🏳️ Tembok habis, seri!');
   room.players.forEach(p=>{
     if(p.isBot || !p.userId) return;
@@ -1424,19 +1424,27 @@ function endGameDraw(room){
 }
 async function bolangServerAddWin(room, winnerName, isDraw){
   try{
-    if(!room.isBolang) return;
-    if(room.bolangLevel >= 10) return; // Australia turnamen, gak pake koin
+    if(!room.isBolang) return 0;
+    if(room.bolangLevel >= 10) return 0; // Australia turnamen, gak pake koin
     let bet = (BOLANG_BET[room.bolangLevel] && BOLANG_BET[room.bolangLevel][room.bolangFloor]) || 0;
-    if(!bet) return;
+    if(!bet) return 0;
     if(isDraw){
-      // Seri: balikin taruhan ke semua pemain asli
+      // ATURAN SERI BARU:
+      // DESA (0) = balik FULL, JAKARTA (1) = balik SETENGAH, LAINNYA (2-9) = SERI DIANGGAP KALAH, 0
+      let refund = 0;
+      if(room.bolangLevel === 0) refund = bet;
+      else if(room.bolangLevel === 1) refund = Math.floor(bet / 2);
+      else refund = 0;
+      room._lastDrawRefund = refund;
+      if(refund <= 0) return 0; // seri = kalah, gak ada yang dibalikin
       for(let p of room.players){
         if(p.isBot || !p.userId) continue;
         let { data: u } = await supabase.from('bolang_progress').select('coins').eq('user_id', p.userId).maybeSingle();
-        let c = Number(u?.coins||0) + bet;
+        let c = Number(u?.coins||0) + refund;
         await supabase.from('bolang_progress').update({ coins: c }).eq('user_id', p.userId);
+        io.to(p.id).emit('bolangCoinsUpdated', { coins: c, win: refund });
       }
-      return;
+      return refund;
     }
     let w = room.players.find(p=>p.name===winnerName);
     if(!w || w.isBot || !w.userId) return;
